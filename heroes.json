@@ -1,0 +1,685 @@
+{
+  "source": "blood-throne-all-hero-sheets.pdf",
+  "leveling_guide": {
+    "level_2": "May now use Level 2 Class Skills; select a Level 2 Class Feat.",
+    "level_3": "Select a Level 3 General Feat and gain HP.",
+    "level_4": "May now use Level 4 Class Skills; select a Level 4 Class Feat.",
+    "level_5": "Gain a Boost Stat Point and gain HP.",
+    "level_6": "May now use Level 6 Class Skills; select a Level 6 Class Feat.",
+    "level_7": "Select a Level 7 General Feat and gain HP.",
+    "level_8": "May now use Level 8 Class Skills; select a Level 8 Class Feat.",
+    "level_9": "Gain a Boost Stat Point and gain HP.",
+    "level_10": "Gain Ultimate Class Skill."
+  },
+  "heroes": [
+    {
+      "name": "Ajax Aurelius",
+      "class": "Fighter",
+      "archetype": "Martial",
+      "faction": "The Last Accord",
+      "heritage": "Titanborn",
+      "level": 1,
+      "attributes": {
+        "might": 3,
+        "constitution": 2,
+        "perception": 0,
+        "dexterity": 2,
+        "resolve": 0,
+        "intelligence": 0
+      },
+      "stats": {
+        "hp": 22,
+        "accuracy": 2,
+        "metaphysics": 1,
+        "finesse": 0,
+        "denial": 0,
+        "evasion": 7,
+        "fortitude": 5,
+        "will": 1,
+        "initiative": 2,
+        "movement": 4,
+        "class_skills": 3,
+        "hp_gained_per_odd_level": 3
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Gladius",
+          "options": ["Blessed Gladius", "Swift Gladius (Initiative +1)"]
+        },
+        "off_hand": {
+          "item": "Heavy Shield",
+          "options": ["Shield Spikes", "Sturdy Construction"]
+        },
+        "armor": {
+          "item": "Heavy Armor",
+          "options": ["Custom Fit (Movement +1)", "Swift Armor (Initiative +1)"]
+        }
+      },
+      "level_1_feats": ["Weapon Focus (Accuracy +1)", "Extended Training (Class Skills +2)"],
+      "feat_options": {
+        "level_2": ["Shield Adept", "Weapon Adept"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Shield Specialist", "Weapon Specialist"],
+        "level_6": ["Armor Master", "Weapon Master"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Supreme Conditioning", "Shield Master", "Armor: Extra Pockets"]
+      },
+      "class_ability": "Untiring: This model heals +2 HP when it activates."
+    },
+    {
+      "name": "Amara",
+      "class": "Warlord",
+      "archetype": "Skill",
+      "faction": "The Last Accord",
+      "heritage": "Ancestral Elf",
+      "level": 1,
+      "attributes": {
+        "might": 1,
+        "constitution": 2,
+        "perception": 0,
+        "dexterity": 2,
+        "resolve": 0,
+        "intelligence": 0
+      },
+      "stats": {
+        "hp": 15,
+        "accuracy": 3,
+        "metaphysics": 2,
+        "finesse": 1,
+        "denial": 3,
+        "evasion": 6,
+        "fortitude": 3,
+        "will": 3,
+        "initiative": 6,
+        "movement": 6,
+        "class_skills": 5,
+        "hp_gained_per_odd_level": 2
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Javelin",
+          "options": ["Blessed Javelin", "Swift Javelin (Initiative +1)"]
+        },
+        "off_hand": {
+          "item": "Medium Shield",
+          "options": ["Shield Spikes", "Sturdy"]
+        },
+        "armor": {
+          "item": "Class Garb",
+          "options": ["Pockets (+1 Consumable Card)", "Fortified (DR +1)"]
+        }
+      },
+      "level_1_feats": ["Weapon Focus (Accuracy +1)", "Extended Training (Class Skills +2)"],
+      "feat_options": {
+        "level_2": ["Skillful Counters", "Predictable Outcome"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Reaching Commands", "Skillful Commands"],
+        "level_6": ["Strike With All Your Might", "Blitzkrieg"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Mass Halt", "Masterful Counters"]
+      },
+      "class_ability": "Move with Haste: This model grants an ally within Short Range the Hasted status effect."
+    },
+    {
+      "name": "Brother Boldstand",
+      "class": "Priest",
+      "archetype": "Arcane",
+      "faction": "The Last Accord",
+      "heritage": "Urban Gnome",
+      "level": 1,
+      "attributes": {
+        "might": 2,
+        "constitution": 1,
+        "perception": 1,
+        "dexterity": 0,
+        "resolve": 1,
+        "intelligence": 2
+      },
+      "stats": {
+        "hp": 15,
+        "accuracy": 3,
+        "metaphysics": 3,
+        "finesse": 2,
+        "denial": 1,
+        "evasion": 3,
+        "fortitude": 3,
+        "will": 4,
+        "initiative": 4,
+        "movement": 4,
+        "class_skills": 3,
+        "hp_gained_per_odd_level": 2
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Incense Maul",
+          "options": ["Blessed", "Enhanced"]
+        },
+        "off_hand": {
+          "item": "Fist",
+          "options": ["None"]
+        },
+        "armor": {
+          "item": "Medium (DR 2)",
+          "options": ["Custom Fit (Movement +1)", "Swift Armor (Initiative +1)"]
+        }
+      },
+      "level_1_feats": [
+        "Combat Casting",
+        "Mule (ignores armor movement penalties; carries +1 additional object)"
+      ],
+      "feat_options": {
+        "level_2": ["Pious Priest", "Reaching Spells"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Greater Celestial Blessings", "Master of Mending"],
+        "level_6": ["Reaching Touch", "Greater Protection of Faith"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Greater Touch", "Favored By The Gods"]
+      },
+      "class_ability": "Healing Touch: Casting action at Short Range. An affected friendly model heals 4 RD + Power HP."
+    },
+    {
+      "name": "Dalnon the Dashing",
+      "class": "Rogue",
+      "archetype": "Martial",
+      "faction": "The Last Accord",
+      "heritage": "Sea Elf",
+      "level": 1,
+      "attributes": {
+        "might": 3,
+        "constitution": 0,
+        "perception": 2,
+        "dexterity": 2,
+        "resolve": 0,
+        "intelligence": 0
+      },
+      "stats": {
+        "hp": 14,
+        "accuracy": 3,
+        "metaphysics": 0,
+        "finesse": 3,
+        "denial": 0,
+        "evasion": 6,
+        "fortitude": 4,
+        "will": 4,
+        "initiative": 10,
+        "movement": 6,
+        "class_skills": 2,
+        "hp_gained_per_odd_level": 1
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Rapier",
+          "options": ["Blessed Rapier", "Sturdy Rapier"]
+        },
+        "off_hand": {
+          "item": "Parrying Dagger",
+          "options": ["Blessed", "Sturdy"]
+        },
+        "armor": {
+          "item": "Protective Garb",
+          "options": ["Pockets (+1 Consumable Card)", "Fortified (DR +1)"]
+        }
+      },
+      "level_1_feats": [
+        "Dual Wield",
+        "Blinding Speed (Initiative +2; may rotate in place as a simple action)"
+      ],
+      "feat_options": {
+        "level_2": ["Shadow Runner", "Backstabber"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Moving Shadow", "Defensive Fencer"],
+        "level_6": ["Master Backstabber", "One with the Shadows"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Incredible Agility", "Lightening Reflexes"]
+      },
+      "class_ability": "Backstab: If this model is in the target model's rear arc, it may make an attack that adds 2 RD to the damage dice pool. This skill may be used up to twice in an activation."
+    },
+    {
+      "name": "Grey Wolf",
+      "class": "Ranger",
+      "archetype": "Martial",
+      "faction": "The Last Accord",
+      "heritage": "Human",
+      "level": 1,
+      "attributes": {
+        "might": 3,
+        "constitution": 0,
+        "perception": 3,
+        "dexterity": 1,
+        "resolve": 0,
+        "intelligence": 0
+      },
+      "stats": {
+        "hp": 16,
+        "accuracy": 4,
+        "metaphysics": 0,
+        "finesse": 4,
+        "denial": 0,
+        "evasion": 6,
+        "fortitude": 3,
+        "will": 2,
+        "initiative": 5,
+        "movement": 5,
+        "class_skills": 3,
+        "hp_gained_per_odd_level": 1
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Long Bow",
+          "options": ["Blessed Long Bow", "Swift Long Bow (Initiative +1)"]
+        },
+        "off_hand": {
+          "item": "Ranger Weapons",
+          "options": ["Blessed", "Swift (Initiative +1)"]
+        },
+        "armor": {
+          "item": "Class Garb",
+          "options": ["Pockets (+1 Consumable Card)", "Fortified (DR +1)"]
+        }
+      },
+      "level_1_feats": [
+        "Great Weapon Training (Great Weapon gains +1 RD and, if not a Long Range weapon, gains the Defensive keyword)",
+        "Agile (Evasion +2)"
+      ],
+      "feat_options": {
+        "level_2": ["Sniper", "Hook and Slash"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Precise Aim", "Run and Gun"],
+        "level_6": ["Dead Eye", "Master Scout"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Ignore Cover", "Biting Ranger Weapons"]
+      },
+      "class_ability": "Scout: At the end of Deployment but before the first Tactical Scenario Turn begins, this model may make a 3 MP Movement Action."
+    },
+    {
+      "name": "Inquisitor Daegon Kalth",
+      "class": "Inquisitor",
+      "archetype": "Skill",
+      "faction": "The Last Accord",
+      "heritage": "Sathanian",
+      "level": 1,
+      "attributes": {
+        "might": 1,
+        "constitution": 1,
+        "perception": 1,
+        "dexterity": 1,
+        "resolve": 2,
+        "intelligence": 1
+      },
+      "stats": {
+        "hp": 15,
+        "accuracy": 3,
+        "metaphysics": 2,
+        "finesse": 1,
+        "denial": 4,
+        "evasion": 4,
+        "fortitude": 3,
+        "will": 4,
+        "initiative": 5,
+        "movement": 4,
+        "class_skills": 3,
+        "hp_gained_per_odd_level": 2
+      },
+      "notes": [
+        "The sheet's HP total is printed as 15, while its displayed components (Starting 16, Heritage -2, Constitution +2) sum to 16; the printed total is preserved."
+      ],
+      "equipment": {
+        "main_hand": {
+          "item": "Whip",
+          "options": ["Blessed Whip", "Sturdy Whip"]
+        },
+        "off_hand": {
+          "item": "Hand Crossbow",
+          "options": ["Blessed", "Swift (Initiative +1)"]
+        },
+        "armor": {
+          "item": "Medium (DR 2)",
+          "options": ["Custom Fit (Movement +1)", "Swift Armor (Initiative +1)"]
+        }
+      },
+      "level_1_feats": ["Weapon Focus (Accuracy +1)", "Counter Tactics (Denial +1)"],
+      "feat_options": {
+        "level_2": ["Soul Disruption", "Slayer of the Blessed"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Reaching Denial", "Unrelenting"],
+        "level_6": ["Skilled Denial", "Blessed Bane"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Endless Denial", "Punishing Denial"]
+      },
+      "class_ability": "Inquisitorial Training: When an opposing model uses a Special Action within Medium Range and Line of Sight, this model may make a free Denial Action against an AT of 4 RD. If successful, the action fails."
+    },
+    {
+      "name": "Jib Job",
+      "class": "Alchemist",
+      "archetype": "Skill",
+      "faction": "The Last Accord",
+      "heritage": "Hive Goblin",
+      "level": 1,
+      "attributes": {
+        "might": 0,
+        "constitution": 1,
+        "perception": 2,
+        "dexterity": 2,
+        "resolve": 0,
+        "intelligence": 2
+      },
+      "stats": {
+        "hp": 16,
+        "accuracy": 4,
+        "metaphysics": 0,
+        "finesse": 4,
+        "denial": 0,
+        "evasion": 8,
+        "fortitude": 4,
+        "will": 4,
+        "initiative": 6,
+        "movement": 4,
+        "class_skills": 3,
+        "hp_gained_per_odd_level": 3
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Alchemy Set",
+          "options": ["Reinforced", "Enhanced"]
+        },
+        "off_hand": {
+          "item": "Stiletto",
+          "options": ["Blessed", "Sturdy"]
+        },
+        "armor": {
+          "item": "Light (DR 1)",
+          "options": ["Pockets (+1 Consumable Card)", "Fortified (DR +1)"]
+        }
+      },
+      "level_1_feats": [
+        "Agile (Evasion +2)",
+        "Eye for the Good Stuff (may redraw a Treasure Card if on the table at the end of a Scenario)"
+      ],
+      "feat_options": {
+        "level_2": ["Long Bomb", "Accurate Bombs"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Extra Strength", "Close Quarters Tosser"],
+        "level_6": ["Massive Explosions", "Precise Bombs"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Potent Mix", "Inferno Bombs"]
+      },
+      "class_ability": "Alchemist's Bomb: Throw Action at Medium Range targeting all models within a Melee Range AoE of the target square. All affected models take 2 RD damage."
+    },
+    {
+      "name": "Kar Bjornson",
+      "class": "Shaman",
+      "archetype": "Arcane",
+      "faction": "The Last Accord",
+      "heritage": "Mountain Dwarf",
+      "level": 1,
+      "attributes": {
+        "might": 1,
+        "constitution": 2,
+        "perception": 1,
+        "dexterity": 0,
+        "resolve": 1,
+        "intelligence": 2
+      },
+      "stats": {
+        "hp": 18,
+        "accuracy": 3,
+        "metaphysics": 2,
+        "finesse": 2,
+        "denial": 1,
+        "evasion": 1,
+        "fortitude": 5,
+        "will": 4,
+        "initiative": 5,
+        "movement": 4,
+        "class_skills": 3,
+        "hp_gained_per_odd_level": 3
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Claw",
+          "options": ["Blessed Claw", "Swift Claw (Initiative +1)"]
+        },
+        "off_hand": {
+          "item": "Claw",
+          "options": ["Blessed Claw", "Swift Claw (Initiative +1)"]
+        },
+        "armor": {
+          "item": "Light (DR 1)",
+          "options": ["Pockets (+1 Consumable Card)", "Fortified (DR +1)"]
+        }
+      },
+      "level_1_feats": ["Combat Casting", "Gifted (Stat Boost Point +1)"],
+      "feat_options": {
+        "level_2": ["Reaching Spells", "Hungry Spirit Claws"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Animal Might", "Prepared Summon"],
+        "level_6": ["Powerful Blessings", "Summon Greater War Bear"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Shared Spirit Claws", "Pitiless Nature"]
+      },
+      "class_ability": "Spirit Claws: Casting Action at Short Range. An affected friendly model gains a unique Blessing: its natural weapons add an additional +1 RD to the damage dice pool per successful Attack Action roll."
+    },
+    {
+      "name": "Kijo",
+      "class": "Barbarian",
+      "archetype": "Martial",
+      "faction": "The Last Accord",
+      "heritage": "Onikin",
+      "level": 1,
+      "attributes": {
+        "might": 3,
+        "constitution": 1,
+        "perception": 3,
+        "dexterity": 0,
+        "resolve": 0,
+        "intelligence": 0
+      },
+      "stats": {
+        "hp": 24,
+        "accuracy": 4,
+        "metaphysics": 1,
+        "finesse": 3,
+        "denial": 0,
+        "evasion": 1,
+        "fortitude": 4,
+        "will": 2,
+        "initiative": 3,
+        "movement": 4,
+        "class_skills": 2,
+        "hp_gained_per_odd_level": 3
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Tetsubo",
+          "options": ["Blessed Tetsubo", "Swift Claw (Initiative +1)"]
+        },
+        "off_hand": {
+          "item": "Fist",
+          "options": ["None"]
+        },
+        "armor": {
+          "item": "Medium (DR 2)",
+          "options": ["Custom Fit (Movement +1)", "Swift Armor (Initiative +1)"]
+        }
+      },
+      "level_1_feats": [
+        "Great Weapon Training (Great Weapon gains +1 RD and, if not a Ranged weapon, gains the Defensive keyword)",
+        "Tough (HP +3 at level 1 and +1 HP at levels 3, 5, 7, and 9)"
+      ],
+      "feat_options": {
+        "level_2": ["Blood Lust", "Weapon Adept"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Berserker", "One Stands Alone"],
+        "level_6": ["Mighty Barbarian", "Savage Defiance"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Bloody Slaughter", "Resist the Witch"]
+      },
+      "class_ability": "Cleave: When this model hits an opposing model, it may make an additional free Attack Action against a different opposing model it is engaging."
+    },
+    {
+      "name": "Moss Beard",
+      "class": "Druid",
+      "archetype": "Arcane",
+      "faction": "The Last Accord",
+      "heritage": "Greenwood Dwarf",
+      "level": 1,
+      "attributes": {
+        "might": 3,
+        "constitution": 0,
+        "perception": 0,
+        "dexterity": 0,
+        "resolve": 3,
+        "intelligence": 1
+      },
+      "stats": {
+        "hp": 19,
+        "accuracy": 0,
+        "metaphysics": 5,
+        "finesse": 0,
+        "denial": 4,
+        "evasion": 1,
+        "fortitude": 3,
+        "will": 4,
+        "initiative": 7,
+        "movement": 4,
+        "class_skills": 4,
+        "hp_gained_per_odd_level": 2
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Arcane Staff",
+          "options": ["Sturdy", "Enhanced"]
+        },
+        "off_hand": {
+          "item": "Fist",
+          "options": ["None"]
+        },
+        "armor": {
+          "item": "Class Garb",
+          "options": ["Pockets (+1 Consumable Card)", "Fortified (DR +1)"]
+        }
+      },
+      "level_1_feats": [
+        "Familiar (has a Familiar; LoS and range for Casting Actions may be drawn from it)",
+        "Tough (HP +3 at level 1 and +1 HP at levels 3, 5, 7, and 9)"
+      ],
+      "feat_options": {
+        "level_2": ["Nature's Resilience", "Reaching Spells"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Adept of the Storm", "Prepared Summon"],
+        "level_6": ["Storm Resonance", "Greater Forest Guardian"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Lord of the Storm", "Nature's Sting"]
+      },
+      "class_ability": "Call Lightning: Casting Action at Medium Range targeting opposing models within a Melee Range AoE of the target square. All affected opposing models take 3 RD + Power damage."
+    },
+    {
+      "name": "Song of the Phoenix",
+      "class": "Bard",
+      "archetype": "Skill",
+      "faction": "The Last Accord",
+      "heritage": "Zri'san",
+      "level": 1,
+      "attributes": {
+        "might": 0,
+        "constitution": 1,
+        "perception": 0,
+        "dexterity": 2,
+        "resolve": 2,
+        "intelligence": 2
+      },
+      "stats": {
+        "hp": 14,
+        "accuracy": 0,
+        "metaphysics": 5,
+        "finesse": 1,
+        "denial": 2,
+        "evasion": 9,
+        "fortitude": 4,
+        "will": 6,
+        "initiative": 7,
+        "movement": 5,
+        "class_skills": 3,
+        "hp_gained_per_odd_level": 3
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Instrument",
+          "options": ["Reinforced", "Enhanced"]
+        },
+        "off_hand": {
+          "item": "Dagger",
+          "options": ["Blessed", "Sturdy"]
+        },
+        "armor": {
+          "item": "Protective Garb",
+          "options": ["Pockets (+1 Consumable Card)", "Fortified (DR +1)"]
+        }
+      },
+      "level_1_feats": ["Metaphysics Focus (Metaphysics +1)", "Agile (Evasion +2)"],
+      "feat_options": {
+        "level_2": ["Projected Chant", "Bellowing Shout"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Song of Defense Mastery", "Song of Striking Mastery"],
+        "level_6": ["Charismatic Performance", "Shattering Shout"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Virtuoso Chanter", "Reverberating Shout"]
+      },
+      "class_ability": "Song of Striking: Shout Action in a Short Range Aura. Affected friendly models gain a unique Inspiration: they gain +1 to Action Modifier Dice. LoS is not required for this class skill."
+    },
+    {
+      "name": "Tatianne",
+      "class": "Dread Mage",
+      "archetype": "Arcane",
+      "faction": "The Last Accord",
+      "heritage": "Revenant",
+      "level": 1,
+      "attributes": {
+        "might": 2,
+        "constitution": 1,
+        "perception": 0,
+        "dexterity": 0,
+        "resolve": 3,
+        "intelligence": 1
+      },
+      "stats": {
+        "hp": 16,
+        "accuracy": 0,
+        "metaphysics": 6,
+        "finesse": 0,
+        "denial": 4,
+        "evasion": 1,
+        "fortitude": 4,
+        "will": 4,
+        "initiative": 6,
+        "movement": 5,
+        "class_skills": 4,
+        "hp_gained_per_odd_level": 3
+      },
+      "equipment": {
+        "main_hand": {
+          "item": "Arcane Staff",
+          "options": ["Sturdy", "Enhanced"]
+        },
+        "off_hand": {
+          "item": "Fist",
+          "options": ["None"]
+        },
+        "armor": {
+          "item": "Light (DR 1)",
+          "options": ["Pockets (+1 Consumable Card)", "Fortified (DR +1)"]
+        }
+      },
+      "level_1_feats": ["Metaphysics Focus (Metaphysics +1)", "Extended Training (Class Skills +2)"],
+      "feat_options": {
+        "level_2": ["Unnatural Vitality", "Reaching Spells"],
+        "level_3": ["Defensive Training", "Journeyman Training", "Long Stride", "Improved Parry"],
+        "level_4": ["Necrothaumatic Resonance", "Life Siphon"],
+        "level_6": ["Greater Pain Link", "Reactive Dread Armor"],
+        "level_7": ["Master Training", "Defensive Mastery", "Critical Master", "Zenithae Feedback"],
+        "level_8": ["Revenge Beyond Death", "Life Stealer"]
+      },
+      "class_ability": "Drain Vitality: Casting Action at Medium Range, 4 DD + Power. If this class skill deals any damage, this model or an allied model within Short Range of the target model heals 2 RD. If this model heals, it may gain Temporary HP."
+    }
+  ]
+}

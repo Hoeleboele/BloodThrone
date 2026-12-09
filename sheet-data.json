@@ -1,0 +1,2401 @@
+{
+  "Ajax Aurelius": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Weapon Focus",
+            "value": 1
+          }
+        ]
+      },
+      "hp": {
+        "starting": 18,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 2
+          },
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "finesse": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "denial": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "evasion": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -1
+          },
+          {
+            "label": "Dexterity",
+            "value": 2
+          },
+          {
+            "label": "Shield",
+            "value": 4
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -3
+          },
+          {
+            "label": "Main-hand",
+            "value": -1
+          },
+          {
+            "label": "Off-hand",
+            "value": -2
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Extended Training",
+            "value": 2
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "will": {
+        "starting": 1,
+        "modifiers": []
+      }
+    },
+    "feats": {
+      "Shield Adept": {
+        "text": "Evasion +1",
+        "bonuses": {
+          "evasion": 1
+        }
+      },
+      "Weapon Adept": {
+        "text": "Accuracy +1",
+        "bonuses": {
+          "accuracy": 1
+        }
+      },
+      "Shield Specialist": {
+        "text": "This model may re-roll any block die result of when making block actions",
+        "bonuses": {}
+      },
+      "Weapon Specialist": {
+        "text": "PD +1",
+        "bonuses": {
+          "pd": 1
+        }
+      },
+      "Armor Master": {
+        "text": "Damage reduction +1",
+        "bonuses": {
+          "dr": 1
+        }
+      },
+      "Weapon Master": {
+        "text": "This model may make a melee attack action as a simple action.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Supreme Conditioning": {
+        "text": "Untiring now heals an additional +2 HP.",
+        "bonuses": {}
+      },
+      "Shield Master": {
+        "text": "When blocking, this model adds one RD to their dice pool. This may block any matching symbol in the opposing model's damage dice pool.",
+        "bonuses": {}
+      },
+      "Armor: Extra Pockets": {
+        "text": "This model may carry +1 consumable item cards in their hero deck.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Amara": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 1
+          },
+          {
+            "label": "Weapon Focus",
+            "value": 1
+          }
+        ]
+      },
+      "hp": {
+        "starting": 16,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -2
+          },
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 2
+          }
+        ]
+      },
+      "finesse": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 1
+          }
+        ]
+      },
+      "denial": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 2
+          }
+        ]
+      },
+      "evasion": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Dexterity",
+            "value": 1
+          },
+          {
+            "label": "Shield",
+            "value": 3
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Main-hand",
+            "value": -1
+          },
+          {
+            "label": "Off-hand",
+            "value": -1
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          },
+          {
+            "label": "Level 1 Feat",
+            "value": 2
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "will": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Skillful Counters": {
+        "text": "Denial +1",
+        "bonuses": {
+          "denial": 1
+        }
+      },
+      "Predictable Outcome": {
+        "text": "If any model within medium range has a critical success on an attack roll, this model gains the hasted status effect.",
+        "bonuses": {}
+      },
+      "Reaching Commands": {
+        "text": "Increase the range of missiles with haste, strike with might!, brace yourself and charge! To medium range",
+        "bonuses": {}
+      },
+      "Skillful Commands": {
+        "text": "When this model uses strike with might! Or brace yourself, it gains the benefit",
+        "bonuses": {}
+      },
+      "Strike With All Your Might": {
+        "text": "Strike with might now grants +1 power.",
+        "bonuses": {}
+      },
+      "Blitzkrieg": {
+        "text": "Move with haste may be used twice on activation, but if so, this model is stunned.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Mass Halt": {
+        "text": "You fool! Can now target 2 targets each is rolled with disadvantage.",
+        "bonuses": {}
+      },
+      "Masterful Counters": {
+        "text": "This model treats as when using counter strategy.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Brother Boldstand": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 2
+          }
+        ]
+      },
+      "hp": {
+        "starting": 14,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 1
+          },
+          {
+            "label": "Main-hand",
+            "value": 1
+          }
+        ]
+      },
+      "finesse": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 2
+          }
+        ]
+      },
+      "denial": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 1
+          }
+        ]
+      },
+      "evasion": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 1
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -2
+          },
+          {
+            "label": "Main-hand",
+            "value": -2
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -1
+          },
+          {
+            "label": "Armor",
+            "value": -1
+          },
+          {
+            "label": "Mule",
+            "value": 1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "will": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Pious Priest": {
+        "text": "Metaphysics +1",
+        "bonuses": {
+          "metaphysics": 1
+        }
+      },
+      "Reaching Spells": {
+        "text": "This model increases range of casting actionsby +1 square.",
+        "bonuses": {}
+      },
+      "Greater Celestial Blessings": {
+        "text": "Celestial blessing grants +2 to fortitude and will.",
+        "bonuses": {}
+      },
+      "Master of Mending": {
+        "text": "Increase class healing special actions +1 RD.",
+        "bonuses": {}
+      },
+      "Reaching Touch": {
+        "text": "Healing touch can target an additional target in short range of the first model but at half of the healing dice pool.",
+        "bonuses": {}
+      },
+      "Greater Protection of Faith": {
+        "text": "Protection of faith now grants +2 evasion.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Greater Touch": {
+        "text": "Healing touch can target an additional target in short range of the first model but at half of the healing dice pool.",
+        "bonuses": {}
+      },
+      "Favored By The Gods": {
+        "text": "The first time this model is knocked out, revive with 1 HP and stunned.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Dalnon the Dashing": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 2
+          }
+        ]
+      },
+      "hp": {
+        "starting": 16,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -2
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "finesse": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 2
+          }
+        ]
+      },
+      "denial": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "evasion": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Dexterity",
+            "value": 2
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": 1
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Blinding",
+            "value": 2
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "will": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Shadow Runner": {
+        "text": "This model gains invisible instead of hidden when using step in to the shadows.",
+        "bonuses": {}
+      },
+      "Backstabber": {
+        "text": "Increase backstab damage by +1 RD.",
+        "bonuses": {}
+      },
+      "Moving Shadow": {
+        "text": "Step into the shadows is now a compound action: movement action + step into the shadows.",
+        "bonuses": {}
+      },
+      "Defensive Fencer": {
+        "text": "This model may re-roll any when making block or parry actions.",
+        "bonuses": {}
+      },
+      "Master Backstabber": {
+        "text": "Increase backstab damage by +1 RD.",
+        "bonuses": {}
+      },
+      "One with the Shadows": {
+        "text": "This model may now only be spotted while invisible or hidden by an opposing model within 2 squares of this model.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Incredible Agility": {
+        "text": "This model may dash as part of a charge action.",
+        "bonuses": {}
+      },
+      "Lightening Reflexes": {
+        "text": "This model does not gain the disarmed or hobbled status after parrying or blocking.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Grey Wolf": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 3
+          }
+        ]
+      },
+      "hp": {
+        "starting": 16,
+        "modifiers": []
+      },
+      "metaphysics": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "finesse": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 3
+          }
+        ]
+      },
+      "denial": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "evasion": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Dexterity",
+            "value": 1
+          },
+          {
+            "label": "Agile",
+            "value": 2
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 3,
+        "modifiers": []
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Main-hand",
+            "value": -2
+          },
+          {
+            "label": "Off-hand",
+            "value": -1
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": []
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "will": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Sniper": {
+        "text": "This model ignores distant target when using ranged weapons at long range.",
+        "bonuses": {}
+      },
+      "Hook and Slash": {
+        "text": "When making melee attack actions this model treats as .",
+        "bonuses": {}
+      },
+      "Precise Aim": {
+        "text": "This model ignores firing into combat rule when making ranged attacks.",
+        "bonuses": {}
+      },
+      "Run and Gun": {
+        "text": "This model may make a compound move action + ranged attack action with disadvantage.",
+        "bonuses": {}
+      },
+      "Dead Eye": {
+        "text": "Power +1",
+        "bonuses": {
+          "power": 1
+        }
+      },
+      "Master Scout": {
+        "text": "Scout allows this model to move an additional +2 mp.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Ignore Cover": {
+        "text": "This model ignores cover when making ranged attack actions.",
+        "bonuses": {}
+      },
+      "Biting Ranger Weapons": {
+        "text": "This model's ranger weapons gain the deep wounds keyword.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Inquisitor Daegon Kalth": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 1
+          },
+          {
+            "label": "Weapon Focus",
+            "value": 1
+          }
+        ]
+      },
+      "hp": {
+        "starting": 16,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -2
+          },
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 2
+          }
+        ]
+      },
+      "finesse": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 1
+          }
+        ]
+      },
+      "denial": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 2
+          },
+          {
+            "label": "Level 1 Feat",
+            "value": 1
+          }
+        ]
+      },
+      "evasion": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 1
+          },
+          {
+            "label": "Dexterity",
+            "value": 1
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -2
+          },
+          {
+            "label": "Off-hand",
+            "value": -1
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "will": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Soul Disruption": {
+        "text": "Denial +1",
+        "bonuses": {
+          "denial": 1
+        }
+      },
+      "Slayer of the Blessed": {
+        "text": "This model gains +1 advantage to action rolls against enemies with blessings and/or inspirations.",
+        "bonuses": {}
+      },
+      "Reaching Denial": {
+        "text": "This model increases the range of their inquisitorial training by 1 square.",
+        "bonuses": {}
+      },
+      "Unrelenting": {
+        "text": "If the target of a curse, this model may attempt to deny without gaining the denied status effect.",
+        "bonuses": {}
+      },
+      "Skilled Denial": {
+        "text": "This model treats as when using inquisitorial training.",
+        "bonuses": {}
+      },
+      "Blessed Bane": {
+        "text": "This model gains +1 advantage to action rolls against enemies with blessings and/or inspirations.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Endless Denial": {
+        "text": "This model may use inquisitorial training a second time per activation, but if so, is stunned.",
+        "bonuses": {}
+      },
+      "Punishing Denial": {
+        "text": "When this model denies a special action, the acting model takes 3 RD.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Jib Job": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 2
+          },
+          {
+            "label": "Main-Hand",
+            "value": 1
+          }
+        ]
+      },
+      "hp": {
+        "starting": 14,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "finesse": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 3
+          }
+        ]
+      },
+      "denial": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "evasion": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 1
+          },
+          {
+            "label": "Dexterity",
+            "value": 2
+          },
+          {
+            "label": "Agile",
+            "value": 2
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -1
+          },
+          {
+            "label": "Main-hand",
+            "value": -1
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "will": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Long Bomb": {
+        "text": "Increase range of throw by 1 square.",
+        "bonuses": {}
+      },
+      "Accurate Bombs": {
+        "text": "Accuracy +1.",
+        "bonuses": {
+          "accuracy": 1
+        }
+      },
+      "Extra Strength": {
+        "text": "Alchemist's bomb deals +1 RD",
+        "bonuses": {}
+      },
+      "Close Quarters Tosser": {
+        "text": "This model may make throw actions while engaged, but must target models within reach range.",
+        "bonuses": {}
+      },
+      "Massive Explosions": {
+        "text": "Alchemist's bombs now targets all models within reach range of the target square.",
+        "bonuses": {}
+      },
+      "Precise Bombs": {
+        "text": "Damage from bombs only affects enemy models.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Potent Mix": {
+        "text": "Alchemist concoctions deal an additional +1 RD per turn.",
+        "bonuses": {}
+      },
+      "Inferno Bombs": {
+        "text": "Alchemist's bomb deals +1 RD",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Kar Bjornson": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 2
+          }
+        ]
+      },
+      "hp": {
+        "starting": 14,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 2
+          },
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 1
+          }
+        ]
+      },
+      "finesse": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 2
+          }
+        ]
+      },
+      "denial": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 1
+          }
+        ]
+      },
+      "evasion": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "fortitude": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -1
+          },
+          {
+            "label": "Main-hand",
+            "value": -1
+          },
+          {
+            "label": "Off-hand",
+            "value": -1
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "will": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Reaching Spells": {
+        "text": "This model increases range of casting actions by +1 square.",
+        "bonuses": {}
+      },
+      "Hungry Spirit Claws": {
+        "text": "The model affected by spirit claws now heals 1 RD HP per successful attack actaon roll with their natural weapons.",
+        "bonuses": {}
+      },
+      "Animal Might": {
+        "text": "Bull's strength now grants the target model an additional +1 power.",
+        "bonuses": {}
+      },
+      "Prepared Summon": {
+        "text": "Summon war bear is now a casting action instead of a ritual action.",
+        "bonuses": {}
+      },
+      "Powerful Blessings": {
+        "text": "If an opposing model attempts to remove a blessing this model placed on a model, they do so with disadvantage.",
+        "bonuses": {}
+      },
+      "Summon Greater War Bear": {
+        "text": "Summon war bear now summons a greater war bear.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Shared Spirit Claws": {
+        "text": "Spirit claws now effects this model and this model's summon.",
+        "bonuses": {}
+      },
+      "Pitiless Nature": {
+        "text": "If this model or their summon targets an opposing model which has a curse applied by this model, they gain +1 advantage.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Kijo": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 3
+          }
+        ]
+      },
+      "hp": {
+        "starting": 18,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 2
+          },
+          {
+            "label": "Constitution",
+            "value": 1
+          },
+          {
+            "label": "Tough",
+            "value": 3
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "finesse": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Perception",
+            "value": 3
+          }
+        ]
+      },
+      "denial": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "evasion": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -1
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -2
+          },
+          {
+            "label": "Main-hand",
+            "value": -3
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 1
+          },
+          {
+            "label": "Tough",
+            "value": 1
+          }
+        ]
+      },
+      "will": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Blood Lust": {
+        "text": "When this model knocks out an opposing model, this model makes a free move action towards the nearest opposing model.",
+        "bonuses": {}
+      },
+      "Weapon Adept": {
+        "text": "Accuracy +1",
+        "bonuses": {
+          "accuracy": 1
+        }
+      },
+      "Berserker": {
+        "text": "When this model takes damage from an action that targeted them, this model gains the berserk inspiration.",
+        "bonuses": {}
+      },
+      "One Stands Alone": {
+        "text": "Barbaric battlecry now stops flanking and grants panoptic.",
+        "bonuses": {}
+      },
+      "Mighty Barbarian": {
+        "text": "Power +1",
+        "bonuses": {
+          "power": 1
+        }
+      },
+      "Savage Defiance": {
+        "text": "Damage reduction +1",
+        "bonuses": {
+          "dr": 1
+        }
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Bloody Slaughter": {
+        "text": "This model may cleave twice per activation.",
+        "bonuses": {}
+      },
+      "Resist the Witch": {
+        "text": "Will +2",
+        "bonuses": {
+          "will": 2
+        }
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Moss Beard": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "hp": {
+        "starting": 14,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 2
+          },
+          {
+            "label": "Tough",
+            "value": 3
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 3
+          },
+          {
+            "label": "Main-hand",
+            "value": 1
+          }
+        ]
+      },
+      "finesse": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "denial": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 3
+          }
+        ]
+      },
+      "evasion": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "fortitude": {
+        "starting": 3,
+        "modifiers": []
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Main-hand",
+            "value": -1
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -1
+          }
+        ]
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Tough",
+            "value": 1
+          }
+        ]
+      },
+      "will": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Nature's Resilience": {
+        "text": "This model heals 1 RD HP at when it activates.",
+        "bonuses": {}
+      },
+      "Reaching Spells": {
+        "text": "This model increases range of casting actions by +1 square.",
+        "bonuses": {}
+      },
+      "Adept of the Storm": {
+        "text": "Increase call lightening by +1 DD.",
+        "bonuses": {}
+      },
+      "Prepared Summon": {
+        "text": "This model may summon their forest guardian as a casting action instead of a ritual action.",
+        "bonuses": {}
+      },
+      "Storm Resonance": {
+        "text": "Call lightning now targets all squares within reach range of the target square.",
+        "bonuses": {}
+      },
+      "Greater Forest Guardian": {
+        "text": "This model may now summon a greater forest guardian.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Lord of the Storm": {
+        "text": "Increase call lightening by +1 DD.",
+        "bonuses": {}
+      },
+      "Nature's Sting": {
+        "text": "Increase the damage of insect swarm and infestation of maggots by",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Song of the Phoenix": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "hp": {
+        "starting": 14,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": -2
+          },
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 2
+          },
+          {
+            "label": "Meta. Focus",
+            "value": 1
+          },
+          {
+            "label": "Main-Hand",
+            "value": 1
+          }
+        ]
+      },
+      "finesse": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "denial": {
+        "starting": 0,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 2
+          }
+        ]
+      },
+      "evasion": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Heritage",
+            "value": 1
+          },
+          {
+            "label": "Dexterity",
+            "value": 2
+          },
+          {
+            "label": "Agile",
+            "value": 2
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      },
+      "fortitude": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Main-hand",
+            "value": -1
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": []
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "will": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 2
+          },
+          {
+            "label": "Armor",
+            "value": 1
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Projected Chant": {
+        "text": "Increases chant radius by +1 square.",
+        "bonuses": {}
+      },
+      "Bellowing Shout": {
+        "text": "This model increases the range of ocean's roar, banshee's shriek and soul shriveling wail by +1 square.",
+        "bonuses": {}
+      },
+      "Song of Defense Mastery": {
+        "text": "Song of defense grants +2 defensive modifier dice",
+        "bonuses": {}
+      },
+      "Song of Striking Mastery": {
+        "text": "Song of striking grants +2 to action modifier dice.",
+        "bonuses": {}
+      },
+      "Charismatic Performance": {
+        "text": "Song of striking, song of defense, song of mending or song of metal may be used at medium range, but gain hobbled.",
+        "bonuses": {}
+      },
+      "Shattering Shout": {
+        "text": "+1 RD to ocean's roar, banshee's shriek, and song of metal.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Virtuoso Chanter": {
+        "text": "Two of the following chants as a single simple action: song of striking, defense, mending or metal, but gain stunned.",
+        "bonuses": {}
+      },
+      "Reverberating Shout": {
+        "text": "Ocean's roar/banshee's shriek/soul shriveling wail are medium range.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  },
+  "Tatianne": {
+    "breakdown": {
+      "accuracy": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "hp": {
+        "starting": 14,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "metaphysics": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 3
+          },
+          {
+            "label": "Meta. Focus",
+            "value": 1
+          },
+          {
+            "label": "Main-Hand",
+            "value": 1
+          }
+        ]
+      },
+      "finesse": {
+        "starting": 0,
+        "modifiers": []
+      },
+      "denial": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Resolve",
+            "value": 3
+          }
+        ]
+      },
+      "evasion": {
+        "starting": 1,
+        "modifiers": []
+      },
+      "fortitude": {
+        "starting": 2,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "initiative": {
+        "starting": 8,
+        "modifiers": [
+          {
+            "label": "Armor",
+            "value": -1
+          },
+          {
+            "label": "Main-hand",
+            "value": -1
+          }
+        ]
+      },
+      "movement": {
+        "starting": 5,
+        "modifiers": []
+      },
+      "class_skills": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          },
+          {
+            "label": "Level 1 Feat",
+            "value": 2
+          }
+        ]
+      },
+      "hp_gained_per_odd_level": {
+        "starting": 1,
+        "modifiers": [
+          {
+            "label": "Constitution",
+            "value": 2
+          }
+        ]
+      },
+      "will": {
+        "starting": 3,
+        "modifiers": [
+          {
+            "label": "Intelligence",
+            "value": 1
+          }
+        ]
+      }
+    },
+    "feats": {
+      "Unnatural Vitality": {
+        "text": "Drain vitality can grant allied models temporary HP.",
+        "bonuses": {}
+      },
+      "Reaching Spells": {
+        "text": "This model increases the range of casting actions by +1 square.",
+        "bonuses": {}
+      },
+      "Necrothaumatic Resonance": {
+        "text": "Metaphysics +1",
+        "bonuses": {
+          "metaphysics": 1
+        }
+      },
+      "Life Siphon": {
+        "text": "Drain vitality deals +1 RD damage and heals +1 RD HP.",
+        "bonuses": {}
+      },
+      "Greater Pain Link": {
+        "text": "Pain link now adds an additional +1 RD to the damage dice pool.",
+        "bonuses": {}
+      },
+      "Reactive Dread Armor": {
+        "text": "Dread armor now deals 2 RD to enemies that deal melee damage to this model.",
+        "bonuses": {}
+      },
+      "Master Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Defensive Mastery": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Critical Master": {
+        "text": "Activate one to a critical hit.",
+        "bonuses": {}
+      },
+      "Zenithae Feedback": {
+        "text": "If denied, denying model takes 2 RD damage.",
+        "bonuses": {}
+      },
+      "Revenge Beyond Death": {
+        "text": "When an allied model within medium range and los is knocked out, the opposing model responsible takes 3 RD.",
+        "bonuses": {}
+      },
+      "Life Stealer": {
+        "text": "Drain vitality deals +1 RD damage and heals +1 RD HP.",
+        "bonuses": {}
+      },
+      "Defensive Training": {
+        "text": "Evasion, fortitude, will +1",
+        "bonuses": {
+          "evasion": 1,
+          "fortitude": 1,
+          "will": 1
+        }
+      },
+      "Journeyman Training": {
+        "text": "Class skills +1",
+        "bonuses": {
+          "class_skills": 1
+        }
+      },
+      "Long Stride": {
+        "text": "Movement +1",
+        "bonuses": {
+          "movement": 1
+        }
+      },
+      "Improved Parry": {
+        "text": "No disarmed on parry",
+        "bonuses": {}
+      }
+    }
+  }
+}

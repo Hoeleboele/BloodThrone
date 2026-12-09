@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#140d0f">
+  <meta name="description" content="Track Blood Throne hero sheets: levels, XP, HP, feats, stat boosts and equipment upgrades.">
+  <title>Blood Throne Hero Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="back" class="icon-btn" type="button" aria-label="Back to heroes" hidden>&#8592;</button>
+    <h1 id="title">Blood Throne Heroes</h1>
+    <button id="menu-btn" class="icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#8942;</button>
+  </header>
+
+  <nav id="menu" class="menu" hidden>
+    <button type="button" data-action="export">Export progress (JSON)</button>
+    <label class="menu-file">Import progress
+      <input type="file" id="import-file" accept="application/json,.json">
+    </label>
+    <button type="button" data-action="reset-all" class="danger">Reset all heroes</button>
+  </nav>
+
+  <main id="app" aria-live="polite">
+    <p class="loading">Loading heroes…</p>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
