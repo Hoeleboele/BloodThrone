@@ -11,17 +11,12 @@
 <body>
   <header class="topbar">
     <button id="back" class="icon-btn" type="button" aria-label="Back to heroes" hidden>&#8592;</button>
-    <h1 id="title">Blood Throne Heroes</h1>
+    <h1 id="title">Blood Throne</h1>
     <button id="menu-btn" class="icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#8942;</button>
   </header>
 
-  <nav id="menu" class="menu" hidden>
-    <button type="button" data-action="export">Export progress (JSON)</button>
-    <label class="menu-file">Import progress
-      <input type="file" id="import-file" accept="application/json,.json">
-    </label>
-    <button type="button" data-action="reset-all" class="danger">Reset all heroes</button>
-  </nav>
+  <nav id="menu" class="menu" hidden></nav>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
 
   <main id="app" aria-live="polite">
     <p class="loading">Loading heroes…</p>

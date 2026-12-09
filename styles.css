@@ -81,7 +81,7 @@ p { margin: 0.4rem 0; }
   overflow: hidden;
 }
 .menu[hidden] { display: none; }
-.menu button, .menu-file {
+.menu button {
   min-height: var(--tap);
   padding: 0.7rem 1rem;
   border: 0;
@@ -92,12 +92,31 @@ p { margin: 0.4rem 0; }
   text-align: left;
   cursor: pointer;
 }
-.menu-file input { display: block; margin-top: 0.4rem; font-size: 0.8rem; max-width: 100%; }
-.menu .danger { color: var(--accent-2); border-bottom: 0; }
+.menu .danger { color: var(--accent-2); }
+.menu button:last-child { border-bottom: 0; }
 
 main { padding: 0.75rem; max-width: 1100px; margin: 0 auto; }
 .loading, .error { text-align: center; color: var(--muted); padding: 2rem 1rem; }
 .error { color: var(--accent-2); }
+
+/* ---------- start menu ---------- */
+
+.start { margin-bottom: 1rem; }
+.new-campaign { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem; }
+.section-title { margin: 0.5rem 0.2rem 0.6rem; }
+.campaign { display: flex; flex-direction: column; }
+.campaign .hero-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; flex: 1; }
+.campaign-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 0.1rem 0.9rem;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--card-2);
+}
+.campaign-actions .link { min-height: 36px; }
 
 /* ---------- hero list ---------- */
 
@@ -275,7 +294,6 @@ textarea { resize: vertical; }
   font-size: 0.9rem;
 }
 .extras li { flex-direction: column; gap: 0; }
-.mods li.boost span:first-child::before { content: "⬆ "; color: var(--gold); }
 .mods li.feat span:first-child::before { content: "★ "; color: var(--gold); }
 .mods li.upgrade span:first-child::before { content: "⚒ "; color: var(--gold); }
 .custom-row { align-items: center; }
@@ -295,13 +313,7 @@ textarea { resize: vertical; }
 }
 .attr-name { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .attr-val { font-size: 1.5rem; font-weight: bold; }
-.boost-dot {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  font-size: 0.7rem;
-  color: var(--gold);
-}
+.attr-val.changed, .boosted { color: var(--gold); font-weight: 600; }
 .boosts { display: grid; gap: 0.5rem; }
 .boost { display: grid; gap: 0.25rem; font-size: 0.9rem; }
 .boost.locked { opacity: 0.5; }

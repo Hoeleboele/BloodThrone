@@ -1,7 +1,8 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "bloodthrone-tracker-v1";
+  const STORAGE_KEY = "bloodthrone-campaigns-v2";
+  const LEGACY_KEY = "bloodthrone-tracker-v1";
   const MAX_LEVEL = 10;
   const XP_PER_LEVEL = 100;
   const HP_GAIN_LEVELS = [3, 5, 7, 9];
@@ -64,7 +65,8 @@
   let heroes = [];
   let sheetData = {};
   let leveling = {};
-  let store = { version: 1, heroes: {} };
+  let db = { version: 2, campaigns: [] };
+  let campaign = null;
 
   const app = document.getElementById("app");
   const titleEl = document.getElementById("title");
@@ -153,15 +155,31 @@
 
   function stateFor(hero) {
     const slug = slugify(hero.name);
-    const saved = store.heroes[slug];
+    const saved = campaign.heroes[slug];
     const state = Object.assign(defaultState(hero), saved || {});
-    store.heroes[slug] = state;
+    campaign.heroes[slug] = state;
     return state;
   }
 
+  function newCampaign(name, heroesState) {
+    const now = Date.now();
+    return {
+      id: now.toString(36) + Math.random().toString(36).slice(2, 6),
+      name: (name || "").trim() || `Campaign ${db.campaigns.length + 1}`,
+      created: now,
+      updated: now,
+      heroes: heroesState || {},
+    };
+  }
+
+  function findCampaign(id) {
+    return db.campaigns.find((c) => c.id === id) || null;
+  }
+
   function save() {
+    if (campaign) campaign.updated = Date.now();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     } catch (err) {
       toast("Could not save – storage is unavailable.");
     }
@@ -172,10 +190,17 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.heroes === "object") store = parsed;
+        if (parsed && Array.isArray(parsed.campaigns)) db = parsed;
+        return;
+      }
+      // Carry progress from the single-campaign version over as the first campaign.
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "null");
+      if (legacy && legacy.heroes && Object.keys(legacy.heroes).length) {
+        db.campaigns.push(newCampaign("My campaign", legacy.heroes));
+        save();
       }
     } catch (err) {
-      store = { version: 1, heroes: {} };
+      db = { version: 2, campaigns: [] };
     }
   }
 
@@ -234,7 +259,23 @@
       if (!attr || slot.level > level || !attributes[attr]) return;
       attributes[attr].boost += 1;
       attributes[attr].total += 1;
-      ATTRIBUTE_STATS[attr].forEach((statKey) => addBonus(statKey, 1, `${ATTR_LABEL[attr]} boost`, "boost"));
+    });
+    // A boosted attribute raises its own modifier line on every stat it feeds (e.g. "Constitution +2" becomes +3).
+    ATTRIBUTES.forEach(([attr, label]) => {
+      const n = attributes[attr].boost;
+      if (!n) return;
+      ATTRIBUTE_STATS[attr].forEach((statKey) => {
+        const s = stats[statKey];
+        let line = s.sheetMods.find((m) => m.label.toLowerCase() === label.toLowerCase());
+        if (!line) {
+          line = { label, value: 0, boost: 0 };
+          const adj = s.sheetMods.findIndex((m) => m.label === "Sheet adjustment");
+          s.sheetMods.splice(adj < 0 ? s.sheetMods.length : adj, 0, line);
+        }
+        line.value += n;
+        line.boost = (line.boost || 0) + n;
+        s.total += n;
+      });
     });
 
     Object.entries(state.custom || {}).forEach(([statKey, list]) => {
@@ -264,12 +305,58 @@
     return count;
   }
 
+  // ---------- rendering: start menu ----------
+
+  function campaignSummary(c) {
+    const started = Object.values(c.heroes || {}).filter((s) => (s.level || 1) > 1 || s.xp > 0 || s.damage > 0);
+    if (!started.length) return "Fresh start";
+    const top = Math.max(...started.map((s) => s.level || 1));
+    return `${started.length} hero${started.length > 1 ? "es" : ""} played · highest Lv ${top}`;
+  }
+
+  function renderStart() {
+    titleEl.textContent = "Blood Throne";
+    backBtn.hidden = true;
+    document.title = "Blood Throne Hero Tracker";
+
+    const list = [...db.campaigns].sort((a, b) => b.updated - a.updated).map((c) => `
+      <li class="campaign">
+        <a class="hero-card" href="#/c/${esc(c.id)}">
+          <div class="hero-card-head">
+            <span class="hero-name">${esc(c.name)}</span>
+          </div>
+          <div class="hero-meta">${esc(campaignSummary(c))}</div>
+          <div class="hero-foot muted">
+            <span>Last played ${new Date(c.updated).toLocaleDateString()}</span>
+          </div>
+        </a>
+        <div class="campaign-actions">
+          <button type="button" class="link" data-action="rename-campaign" data-id="${esc(c.id)}">Rename</button>
+          <button type="button" class="link" data-action="export-campaign" data-id="${esc(c.id)}">Export</button>
+          <button type="button" class="link danger" data-action="delete-campaign" data-id="${esc(c.id)}">Delete</button>
+        </div>
+      </li>`).join("");
+
+    app.innerHTML = `
+      <section class="card start">
+        <h2>New campaign</h2>
+        <form class="new-campaign">
+          <input name="name" type="text" maxlength="60" placeholder="Campaign name" aria-label="Campaign name">
+          <button class="btn accent" type="submit">Start</button>
+        </form>
+        <p class="muted small">Every new campaign starts with all heroes fresh at level 1.</p>
+      </section>
+      <h2 class="section-title">${db.campaigns.length ? "Continue a campaign" : "No campaigns yet"}</h2>
+      ${list ? `<ul class="hero-list">${list}</ul>` : ""}`;
+  }
+
   // ---------- rendering: hero list ----------
 
   function renderList() {
-    titleEl.textContent = "Blood Throne Heroes";
-    backBtn.hidden = true;
-    document.title = "Blood Throne Hero Tracker";
+    titleEl.textContent = campaign.name;
+    backBtn.hidden = false;
+    backBtn.setAttribute("aria-label", "Back to campaigns");
+    document.title = `${campaign.name} – Blood Throne`;
 
     const cards = heroes.map((hero) => {
       const state = stateFor(hero);
@@ -279,7 +366,7 @@
       const ready = xpLevel(state.xp) > state.level;
       return `
         <li>
-          <a class="hero-card" href="#/hero/${slugify(hero.name)}">
+          <a class="hero-card" href="#/c/${esc(campaign.id)}/hero/${slugify(hero.name)}">
             <div class="hero-card-head">
               <span class="hero-name">${esc(hero.name)}</span>
               <span class="badge">Lv ${state.level}</span>
@@ -308,8 +395,9 @@
     const c = compute(hero, state);
     const slug = slugify(hero.name);
     titleEl.textContent = hero.name;
-    document.title = `${hero.name} – Blood Throne`;
+    document.title = `${hero.name} – ${campaign.name}`;
     backBtn.hidden = false;
+    backBtn.setAttribute("aria-label", `Back to ${campaign.name}`);
 
     app.innerHTML = `
       <article class="sheet" data-slug="${slug}">
@@ -347,7 +435,10 @@
 
   function renderVitals(hero, state, c) {
     const pct = Math.round((c.currentHp / c.maxHp) * 100);
-    const gainText = c.gains ? ` (${c.stats.hp.total} + ${c.perGain} × ${c.gains} level-up${c.gains > 1 ? "s" : ""})` : "";
+    const reached = HP_GAIN_LEVELS.filter((l) => l <= state.level);
+    const gainText = c.gains
+      ? ` = HP ${c.stats.hp.total} + ${c.perGain} HP gained × ${c.gains} (level${c.gains > 1 ? "s" : ""} ${reached.join(", ")})`
+      : "";
     return `
       <section class="card vitals">
         <h2>Hit Points</h2>
@@ -397,7 +488,9 @@
   function renderStats(hero, state, c) {
     const rows = STATS.map(([key, label]) => {
       const s = c.stats[key];
-      const sheetLine = [`Starting ${s.starting}`].concat(s.sheetMods.map((m) => `${esc(m.label)} ${signed(m.value)}`)).join(" · ");
+      const sheetLine = [`Starting ${s.starting}`].concat(s.sheetMods.map((m) => (m.boost
+        ? `<span class="boosted">${esc(m.label)} ${signed(m.value)}</span> <span class="muted">(boost +${m.boost})</span>`
+        : `${esc(m.label)} ${signed(m.value)}`))).join(" · ");
       const modLines = s.mods.filter((m) => m.source !== "custom").map((m) => `
         <li class="${m.source}">
           <span>${esc(m.label)}</span><span>${signed(m.value)}</span>
@@ -415,7 +508,8 @@
             <span class="stat-val ${changed ? "changed" : ""}">${s.total}</span>
           </summary>
           <div class="stat-body">
-            <p class="small"><strong>Sheet (Lv 1): ${s.printed}</strong> = ${sheetLine}</p>
+            <p class="small">${sheetLine}</p>
+            ${changed ? `<p class="muted small">Printed on level-1 sheet: ${s.printed}</p>` : ""}
             ${modLines ? `<ul class="mods">${modLines}</ul>` : ""}
             ${custom ? `<ul class="mods">${custom}</ul>` : ""}
             <form class="custom-form" data-stat="${key}">
@@ -445,8 +539,7 @@
       return `
         <div class="attr">
           <span class="attr-name">${label}</span>
-          <span class="attr-val">${a.total}</span>
-          ${a.boost ? `<span class="boost-dot" title="Boosted">+${a.boost}</span>` : ""}
+          <span class="attr-val ${a.boost ? "changed" : ""}" ${a.boost ? `title="Boosted from ${a.base}"` : ""}>${a.total}</span>
         </div>`;
     }).join("");
 
@@ -454,7 +547,7 @@
       const locked = slot.level > state.level;
       const options = ATTRIBUTES.map(([key, label]) => {
         const linked = ATTRIBUTE_STATS[key].map((s) => STAT_LABEL[s]).join(", ");
-        return `<option value="${key}" ${state.boosts[slot.key] === key ? "selected" : ""}>${label}${linked ? ` (+1 ${linked})` : ""}</option>`;
+        return `<option value="${key}" ${state.boosts[slot.key] === key ? "selected" : ""}>${label}${linked ? ` (${linked})` : ""}</option>`;
       }).join("");
       return `
         <label class="boost ${locked ? "locked" : ""}">
@@ -471,7 +564,7 @@
         <h2>Attributes</h2>
         <div class="attrs">${tiles}</div>
         <h3>Stat Boost Points</h3>
-        <p class="muted small">A boost adds +1 to the attribute and to the stats it feeds on the sheet.</p>
+        <p class="muted small">A boost raises the attribute by 1, and every stat it feeds goes up with it. A higher HP Gained counts for every odd level already reached.</p>
         <div class="boosts">${slots}</div>
       </section>`;
   }
@@ -574,13 +667,26 @@
 
   // ---------- routing ----------
 
+  function parseRoute() {
+    const m = /^#\/c\/([a-z0-9]+)(?:\/hero\/([a-z0-9-]+))?/.exec(location.hash);
+    return m ? { campaignId: m[1], heroSlug: m[2] || null } : { campaignId: null, heroSlug: null };
+  }
+
   function currentHero() {
-    const m = /^#\/hero\/([a-z0-9-]+)/.exec(location.hash);
-    return m ? heroes.find((h) => slugify(h.name) === m[1]) : null;
+    const { heroSlug } = parseRoute();
+    return campaign && heroSlug ? heroes.find((h) => slugify(h.name) === heroSlug) : null;
   }
 
   function route() {
     closeMenu();
+    const { campaignId } = parseRoute();
+    campaign = campaignId ? findCampaign(campaignId) : null;
+    if (campaignId && !campaign) {
+      location.replace("#/");
+      return;
+    }
+    renderMenu();
+    if (!campaign) return renderStart();
     const hero = currentHero();
     if (hero) renderSheet(hero);
     else renderList();
@@ -646,13 +752,22 @@
       case "reset-hero": {
         const hero = currentHero();
         if (hero && confirm(`Reset all progress for ${hero.name}?`)) {
-          store.heroes[slugify(hero.name)] = defaultState(hero);
+          campaign.heroes[slugify(hero.name)] = defaultState(hero);
           save();
           rerenderSheet();
           toast(`${hero.name} reset.`);
         }
         break;
       }
+      case "rename-campaign":
+        renameCampaign(findCampaign(btn.dataset.id));
+        break;
+      case "export-campaign":
+        exportCampaign(findCampaign(btn.dataset.id));
+        break;
+      case "delete-campaign":
+        deleteCampaign(findCampaign(btn.dataset.id));
+        break;
       default:
         break;
     }
@@ -690,6 +805,14 @@
   });
 
   app.addEventListener("submit", (e) => {
+    if (e.target.classList.contains("new-campaign")) {
+      e.preventDefault();
+      const c = newCampaign(e.target.elements.name.value);
+      db.campaigns.push(c);
+      save();
+      location.hash = `#/c/${c.id}`;
+      return;
+    }
     const form = e.target.closest(".custom-form");
     if (!form) return;
     e.preventDefault();
@@ -702,7 +825,54 @@
     });
   });
 
-  // ---------- menu: export / import / reset ----------
+  // ---------- campaigns & menu ----------
+
+  function renameCampaign(c) {
+    if (!c) return;
+    const name = prompt("Campaign name", c.name);
+    if (name === null || !name.trim()) return;
+    c.name = name.trim().slice(0, 60);
+    save();
+    route();
+  }
+
+  function deleteCampaign(c) {
+    if (!c || !confirm(`Delete the campaign "${c.name}" and all its progress? This cannot be undone.`)) return;
+    db.campaigns = db.campaigns.filter((x) => x !== c);
+    save();
+    toast(`"${c.name}" deleted.`);
+    if (location.hash === "#/" || !location.hash) route();
+    else location.hash = "#/";
+  }
+
+  function exportCampaign(c) {
+    if (!c) return;
+    const data = { app: "blood-throne-tracker", version: 2, name: c.name, heroes: c.heroes };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `blood-throne-${slugify(c.name) || "campaign"}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderMenu() {
+    const items = campaign
+      ? [
+        ["switch", "Switch campaign"],
+        ["export", "Export this campaign"],
+        ["import", "Import campaign"],
+        ["rename", "Rename campaign"],
+        ["reset-all", "Reset all heroes", "danger"],
+        ["delete", "Delete campaign", "danger"],
+      ]
+      : [["import", "Import campaign"]];
+    menu.innerHTML = items.map(([action, label, cls]) =>
+      `<button type="button" data-action="${action}" class="${cls || ""}">${label}</button>`).join("");
+  }
 
   function closeMenu() {
     menu.hidden = true;
@@ -715,25 +885,26 @@
   });
 
   backBtn.addEventListener("click", () => {
-    location.hash = "#/";
+    location.hash = currentHero() ? `#/c/${campaign.id}` : "#/";
   });
 
   menu.addEventListener("click", (e) => {
     const action = e.target.dataset && e.target.dataset.action;
-    if (action === "export") {
-      const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `blood-throne-progress-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      closeMenu();
+    if (!action) return;
+    closeMenu();
+    if (action === "switch") {
+      location.hash = "#/";
+    } else if (action === "import") {
+      importInput.click();
+    } else if (action === "export") {
+      exportCampaign(campaign);
+    } else if (action === "rename") {
+      renameCampaign(campaign);
+    } else if (action === "delete") {
+      deleteCampaign(campaign);
     } else if (action === "reset-all") {
-      if (confirm("Reset progress for ALL heroes? This cannot be undone.")) {
-        store = { version: 1, heroes: {} };
+      if (confirm(`Reset ALL heroes in "${campaign.name}"? This cannot be undone.`)) {
+        campaign.heroes = {};
         save();
         route();
         toast("All heroes reset.");
@@ -741,20 +912,23 @@
     }
   });
 
-  document.getElementById("import-file").addEventListener("change", (e) => {
+  const importInput = document.getElementById("import-file");
+  importInput.addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (!parsed || typeof parsed.heroes !== "object") throw new Error("bad file");
-        store = { version: 1, heroes: parsed.heroes };
+        if (!parsed || !parsed.heroes || typeof parsed.heroes !== "object") throw new Error("bad file");
+        const fallback = file.name.replace(/\.json$/i, "");
+        const c = newCampaign(parsed.name || fallback, parsed.heroes);
+        db.campaigns.push(c);
         save();
-        route();
-        toast("Progress imported.");
+        toast(`Imported "${c.name}".`);
+        location.hash = `#/c/${c.id}`;
       } catch (err) {
-        toast("That file is not a valid progress export.");
+        toast("That file is not a valid campaign export.");
       }
       e.target.value = "";
     };
