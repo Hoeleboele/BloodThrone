@@ -74,7 +74,7 @@
     ] },
     { id: "idle", title: "Resolve previous idle heroes", tasks: [
       "Resolve remaining idle effects and return those heroes to the roster.",
-      "Add 30 XP on each hero sheet for an archetype idle task, then check for level-ups.",
+      "Archetype idle heroes receive 30 XP when you continue; check their sheets for level-ups.",
     ] },
     { id: "prepare", title: "Choose and prepare a scenario", tasks: [
       "Choose an available or mandatory scenario; check expansion priorities if applicable.",
@@ -85,8 +85,8 @@
       "Play the chosen scenario and record its result and rewards.",
     ] },
     { id: "resolve", title: "Resolve heroes and rewards", tasks: [
-      "Give each crisis responder 50 XP and update their hero state as a participant.",
-      "Update hero states: available participants become tired, tired participants become exhausted, and knocked-out heroes become injured. Kalth does not become exhausted.",
+      "Continuing awards each crisis responder 50 XP and updates hero states automatically.",
+      "Knocked-out heroes become injured; Kalth does not become exhausted.",
       "Heroes who did not participate or respond to a crisis become available.",
       "Apply XP, level-ups, scenario resources and changes to average party level.",
     ] },
@@ -100,6 +100,7 @@
   let leveling = {};
   let db = { version: 2, campaigns: [] };
   let campaign = null;
+  let strategyError = "";
 
   const app = document.getElementById("app");
   const titleEl = document.getElementById("title");
@@ -388,11 +389,24 @@
   }
 
   function newStrategicRound() {
-    return { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {} };
+    return { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {},
+      crisis: "", knockedOut: {}, idleResolved: false, turnResolved: false, automationVersion: 1 };
   }
 
   function strategicState() {
     if (!campaign.strategic) campaign.strategic = newStrategicState();
+    const s = campaign.strategic;
+    const r = s.round;
+    if (!r.automationVersion) {
+      r.legacy = !["opening", "ready"].includes(s.phase);
+      r.automationVersion = 1;
+      r.crisis = Object.values(r.assignments).includes("crisis") ? "yes" : "";
+      r.knockedOut = {};
+      r.idleResolved = ["prepare", "scenario", "resolve", "end"].includes(s.phase);
+      r.turnResolved = s.phase === "end";
+      r.legacyCrisisXp = r.checks["resolve-0"] ? "yes" : "";
+      r.legacyHeroStates = r.checks["resolve-1"] && r.checks["resolve-2"] ? "yes" : "";
+    }
     return campaign.strategic;
   }
 
@@ -623,6 +637,7 @@
   function renderStrategy() {
     const s = strategicState();
     const round = s.round;
+    const previousIdle = StrategicFlow.previousIdle(s, heroes);
     const stepIndex = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
     const step = STRATEGIC_STEPS[stepIndex];
     titleEl.textContent = "Campaign board";
@@ -659,21 +674,44 @@
     } else if (step) {
       const tasks = step.tasks.map((task, index) => {
         const key = `${step.id}-${index}`;
+        if (key === "idle-1" || ["resolve-0", "resolve-1", "resolve-2"].includes(key)) {
+          return `<p class="small">${esc(task)}</p>`;
+        }
         return `<label class="strategy-check"><input type="checkbox" data-strategy-check="${key}" ${round.checks[key] ? "checked" : ""}><span>${esc(task)}</span></label>`;
       }).join("");
+      const previousBlocked = (step.id === "prepare" && round.idleResolved) || (step.id === "end" && round.turnResolved);
       phaseContent = `
         <p class="muted small">Turn ${s.turn} · Step ${stepIndex + 1} of ${STRATEGIC_STEPS.length}</p>
         <h2>${esc(step.title)}</h2>
         <div class="strategy-checks">${tasks}</div>
         ${step.id === "event" ? `<p class="callout">${esc(eventGuide)}</p>` : ""}
+        ${step.id === "event" ? `<label class="strategy-field">Does the event require a crisis response?
+          <select data-strategy-crisis>
+            <option value="" ${!round.crisis ? "selected" : ""}>Choose yes or no</option>
+            <option value="yes" ${round.crisis === "yes" ? "selected" : ""}>Yes</option>
+            <option value="no" ${round.crisis === "no" ? "selected" : ""}>No</option>
+          </select></label>` : ""}
         ${step.id === "prepare" ? '<p class="muted small">If using Ghorgantus, check its mandatory scenarios at morale 20, 60 and 100; they take priority over other required scenarios.</p>' : ""}
-        ${step.id === "idle" && s.history.length && s.history[s.history.length - 1].idleHeroes
-          ? `<p class="small">Previous archetype idle: ${esc(s.history[s.history.length - 1].idleHeroes)}</p>` : ""}
+        ${step.id === "resolve" && round.legacy ? `
+          <p class="muted small">This turn began before automatic resolution was added. Confirm any work already done to avoid applying it twice.</p>
+          ${Object.values(round.assignments).includes("crisis") ? `<label class="strategy-field">Was crisis XP already added?
+            <select data-strategy-legacy-crisis><option value="" ${!round.legacyCrisisXp ? "selected" : ""}>Choose yes or no</option>
+              <option value="yes" ${round.legacyCrisisXp === "yes" ? "selected" : ""}>Yes</option>
+              <option value="no" ${round.legacyCrisisXp === "no" ? "selected" : ""}>No</option></select></label>` : ""}
+          <label class="strategy-field">Were hero states already updated?
+            <select data-strategy-legacy-states><option value="" ${!round.legacyHeroStates ? "selected" : ""}>Choose yes or no</option>
+              <option value="yes" ${round.legacyHeroStates === "yes" ? "selected" : ""}>Yes</option>
+              <option value="no" ${round.legacyHeroStates === "no" ? "selected" : ""}>No</option></select></label>` : ""}
+        ${step.id === "idle" && previousIdle.length
+          ? `<p class="small">Previous idle heroes: ${esc(previousIdle.map((hero) => hero.name).join(", "))}.</p>
+            ${!s.history[s.history.length - 1].idleAssignments ? '<p class="muted small">Pre-update tasks are assumed to have already received XP.</p>' : ""}` : ""}
         ${step.id === "end" ? '<p class="muted small">Finishing applies −2 morale and −1 reinforcement clock exactly once. Enter both current values first.</p>' : ""}
+        ${strategyError ? `<p class="strategy-warning" role="alert">${esc(strategyError)}</p>` : ""}
         <div class="strategy-actions">
-          ${stepIndex > 0 ? '<button type="button" class="btn" data-action="previous-step">Previous</button>' : ""}
+          ${stepIndex > 0 && !previousBlocked ? '<button type="button" class="btn" data-action="previous-step">Previous</button>' : ""}
           <button type="button" class="btn accent" data-action="${step.id === "end" ? "finish-turn" : "next-step"}">${step.id === "end" ? "Finish turn" : "Next step"}</button>
-        </div>`;
+        </div>
+        ${previousBlocked ? '<p class="muted small">Earlier steps are locked because their automatic resolution has been applied.</p>' : ""}`;
     } else {
       phaseContent = '<p class="error">This campaign has an unrecognized strategic phase.</p>';
     }
@@ -682,15 +720,32 @@
       const slug = slugify(hero.name);
       const state = s.heroStates[slug] || "Available";
       const assignment = round.assignments[slug] || "";
+      const waitingOnIdle = previousIdle.includes(hero) && !assignment;
+      const roleEditable = s.phase === "opening" || s.phase === "event" ||
+        (s.phase === "prepare" && assignment !== "crisis");
+      const stateLocked = ["scenario", "resolve"].includes(s.phase) && ["scenario", "crisis"].includes(assignment);
+      const options = [["", "Unassigned"], ["scenario", "Scenario"], ["crisis", "Crisis"], ["idle", "Archetype idle"], ["other", "Other idle / forging"]];
+      const optionMarkup = waitingOnIdle ? '<option value="" selected>Previous idle task</option>' : options.map(([value, label]) => {
+        const allowed = s.phase === "opening" || value === "" || value === assignment ||
+          (s.phase === "event" ? value === "crisis" : s.phase === "prepare" && value !== "crisis");
+        return `<option value="${value}" ${assignment === value ? "selected" : ""} ${allowed ? "" : "disabled"}>${label}</option>`;
+      }).join("");
       return `<div class="strategy-hero">
         <a href="#/c/${esc(campaign.id)}/hero/${slug}">${esc(hero.name)}</a>
         <span class="muted small">${esc(hero.archetype)}</span>
-        <label><span class="sr-only">${esc(hero.name)} state</span><select data-strategy-hero-state="${slug}">
+        <label><span class="sr-only">${esc(hero.name)} state</span><select data-strategy-hero-state="${slug}" ${stateLocked ? "disabled" : ""}>
           ${["Available", "Tired", "Exhausted", "Injured"].map((value) => `<option ${state === value ? "selected" : ""}>${value}</option>`).join("")}
         </select></label>
-        <label><span class="sr-only">${esc(hero.name)} assignment</span><select data-strategy-assignment="${slug}">
-          ${[["", "Unassigned"], ["scenario", "Scenario"], ["crisis", "Crisis"], ["idle", "Archetype idle"], ["other", "Other idle / forging"]].map(([value, label]) => `<option value="${value}" ${assignment === value ? "selected" : ""}>${label}</option>`).join("")}
+        <label><span class="sr-only">${esc(hero.name)} assignment</span><select data-strategy-assignment="${slug}" ${roleEditable && !waitingOnIdle ? "" : "disabled"}>
+          ${optionMarkup}
         </select></label>
+        ${previousIdle.includes(hero) ? '<span class="muted small strategy-hero-detail">Previous idle task (until idle resolution)</span>' : ""}
+        ${["scenario", "resolve"].includes(s.phase) && assignment === "scenario" ? `<label class="strategy-hero-detail">Was ${esc(hero.name)} knocked out?
+          <select data-strategy-knocked-out="${slug}">
+            <option value="" ${!round.knockedOut[slug] ? "selected" : ""}>Choose yes or no</option>
+            <option value="yes" ${round.knockedOut[slug] === "yes" ? "selected" : ""}>Yes</option>
+            <option value="no" ${round.knockedOut[slug] === "no" ? "selected" : ""}>No</option>
+          </select></label>` : ""}
       </div>`;
     }).join("");
     const assignmentWarnings = [];
@@ -744,7 +799,7 @@
         </section>` : ""}
         <section class="card">
           <h2>Hero states &amp; assignments</h2>
-          <p class="muted small">Update these manually as the turn progresses. Assignments are recorded in the turn history and cleared after the turn; use hero sheets for XP and level-ups.</p>
+          <p class="muted small">Assign crisis responders during the event and choose the party and idle tasks during preparation. Scenario and crisis heroes return at resolution; idle tasks finish next turn. Level-ups and scenario XP are managed on hero sheets.</p>
           ${partyLevel === null ? "" : `<p class="small">Selected party average level: <strong>${partyLevel}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>`}
           ${["prepare", "scenario"].includes(s.phase) ? assignmentWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("") : ""}
           <div class="strategy-heroes">${heroRows}</div>
@@ -1057,6 +1112,7 @@
 
   function route() {
     closeMenu();
+    strategyError = "";
     const { campaignId, strategy } = parseRoute();
     campaign = campaignId ? findCampaign(campaignId) : null;
     if (campaignId && !campaign) {
@@ -1096,12 +1152,19 @@
 
   function recordScenario(s, label, resources) {
     const r = s.round;
-    const assignments = heroes.filter((hero) => r.assignments[slugify(hero.name)]).map((hero) => {
+    const recordedAssignments = r.completedAssignments || r.assignments;
+    const assignments = heroes.filter((hero) => recordedAssignments[slugify(hero.name)]).map((hero) => {
       const labels = { scenario: "scenario", crisis: "crisis", idle: "archetype idle", other: "other idle / forging" };
-      return `${hero.name}: ${labels[r.assignments[slugify(hero.name)]]}`;
+      return `${hero.name}: ${labels[recordedAssignments[slugify(hero.name)]]}`;
     }).join("; ");
-    const idleHeroes = heroes.filter((hero) => r.assignments[slugify(hero.name)] === "idle").map((hero) => hero.name).join(", ");
-    s.history.push({ label, scenario: r.scenario.trim(), outcome: r.outcome.trim(), event: r.event.trim(), notes: r.notes.trim(), assignments, idleHeroes, resources });
+    const idleHeroes = heroes.filter((hero) => recordedAssignments[slugify(hero.name)] === "idle").map((hero) => hero.name).join(", ");
+    const idleAssignments = {};
+    if (s.phase !== "opening") {
+      Object.entries(recordedAssignments).forEach(([id, role]) => {
+        if (role === "idle" || role === "other") idleAssignments[id] = role;
+      });
+    }
+    s.history.push({ label, scenario: r.scenario.trim(), outcome: r.outcome.trim(), event: r.event.trim(), notes: r.notes.trim(), assignments, idleHeroes, idleAssignments, idleXpResolved: Boolean(r.legacy), resources });
     s.round = newStrategicRound();
   }
 
@@ -1116,6 +1179,7 @@
     if (!campaign || !parseRoute().strategy) return false;
     const s = strategicState();
     const index = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
+    strategyError = "";
     if (action === "skip-opening" && s.phase === "opening") {
       if (!confirm("Skip the remaining opening scenarios? Use this for a campaign that has already finished them.")) return true;
       s.openingCompleted = 2;
@@ -1126,19 +1190,44 @@
         toast("Enter the scenario name first.");
         return true;
       }
+      if (!s.round.outcome.trim()) {
+        toast("Enter the scenario outcome first.");
+        return true;
+      }
       recordScenario(s, `Opening ${s.openingCompleted + 1}`, null);
       s.openingCompleted += 1;
       if (s.openingCompleted === 2) s.phase = "ready";
     } else if (action === "start-turn" && s.phase === "ready") {
       s.turn += 1;
       s.phase = STRATEGIC_STEPS[0].id;
-    } else if (action === "previous-step" && index > 0) {
+    } else if (action === "previous-step" && index > 0 &&
+      !(s.phase === "prepare" && s.round.idleResolved) && !(s.phase === "end" && s.round.turnResolved)) {
       s.phase = STRATEGIC_STEPS[index - 1].id;
     } else if (action === "next-step" && index >= 0 && index < STRATEGIC_STEPS.length - 1) {
+      const error = s.phase === "event" ? StrategicFlow.crisisError(s)
+        : s.phase === "prepare" ? (!s.round.scenario.trim() ? "Enter the scenario name first." : StrategicFlow.partyError(s, heroes))
+          : ["scenario", "resolve"].includes(s.phase) ? StrategicFlow.resultError(s, heroes) : "";
+      if (error) {
+        strategyError = error;
+        refreshStrategy();
+        return true;
+      }
+      if (s.phase === "resolve" && s.round.legacy &&
+        ((!s.round.legacyCrisisXp && Object.values(s.round.assignments).includes("crisis")) || !s.round.legacyHeroStates)) {
+        strategyError = "Confirm which crisis XP and hero state updates were already completed.";
+        refreshStrategy();
+        return true;
+      }
+      if (s.phase === "idle") StrategicFlow.resolveIdle(s, heroes, stateFor);
+      if (s.phase === "resolve") StrategicFlow.resolveTurn(s, heroes, stateFor);
       s.phase = STRATEGIC_STEPS[index + 1].id;
     } else if (action === "finish-turn" && s.phase === "end") {
       if (!s.round.scenario.trim()) {
         toast("Enter the scenario name first.");
+        return true;
+      }
+      if (!s.round.outcome.trim()) {
+        toast("Enter the scenario outcome first.");
         return true;
       }
       if (s.resources.morale === null || s.resources.clock === null) {
@@ -1245,11 +1334,54 @@
         refreshStrategy();
         return;
       }
-      if (el.dataset.strategyCheck) s.round.checks[el.dataset.strategyCheck] = el.checked;
-      else if (el.dataset.strategyHeroState) s.heroStates[el.dataset.strategyHeroState] = el.value;
-      else if (el.dataset.strategyAssignment) {
-        if (el.value) s.round.assignments[el.dataset.strategyAssignment] = el.value;
-        else delete s.round.assignments[el.dataset.strategyAssignment];
+      strategyError = "";
+      if ("strategyCrisis" in el.dataset) {
+        if (el.value !== "yes" && Object.values(s.round.assignments).includes("crisis")) {
+          strategyError = "Remove crisis responders before changing the event.";
+        } else {
+          s.round.crisis = el.value;
+          delete s.round.checks["event-1"];
+        }
+      } else if ("strategyLegacyCrisis" in el.dataset) {
+        s.round.legacyCrisisXp = el.value;
+      } else if ("strategyLegacyStates" in el.dataset) {
+        s.round.legacyHeroStates = el.value;
+      } else if (el.dataset.strategyCheck) {
+        const key = el.dataset.strategyCheck;
+        const error = !el.checked ? ""
+          : key === "event-1" ? StrategicFlow.crisisError(s)
+            : key === "prepare-0" && !s.round.scenario.trim() ? "Enter the scenario name first."
+              : key === "prepare-1" ? StrategicFlow.partyError(s, heroes)
+                : key === "scenario-0" ? StrategicFlow.resultError(s, heroes) : "";
+        if (error) strategyError = error;
+        else s.round.checks[key] = el.checked;
+      } else if (el.dataset.strategyHeroState) {
+        const hero = heroes.find((h) => slugify(h.name) === el.dataset.strategyHeroState);
+        const role = s.round.assignments[el.dataset.strategyHeroState];
+        const error = hero && ["scenario", "idle"].includes(role)
+          ? StrategicFlow.assignmentError(s, heroes, hero, role, el.value) : "";
+        if (error) strategyError = error;
+        else {
+          s.heroStates[el.dataset.strategyHeroState] = el.value;
+          delete s.round.checks["prepare-1"];
+        }
+      } else if (el.dataset.strategyAssignment) {
+        const id = el.dataset.strategyAssignment;
+        const hero = heroes.find((h) => slugify(h.name) === id);
+        const error = hero ? StrategicFlow.assignmentError(s, heroes, hero, el.value) : "Unknown hero.";
+        if (error) strategyError = error;
+        else {
+          if (el.value) s.round.assignments[id] = el.value;
+          else delete s.round.assignments[id];
+          delete s.round.knockedOut[id];
+          delete s.round.checks["event-1"];
+          delete s.round.checks["prepare-1"];
+          delete s.round.checks["scenario-0"];
+        }
+      } else if (el.dataset.strategyKnockedOut) {
+        if (el.value) s.round.knockedOut[el.dataset.strategyKnockedOut] = el.value;
+        else delete s.round.knockedOut[el.dataset.strategyKnockedOut];
+        delete s.round.checks["scenario-0"];
       } else return;
       refreshStrategy();
       return;
@@ -1278,7 +1410,15 @@
   app.addEventListener("input", (e) => {
     if (campaign && parseRoute().strategy) {
       const el = e.target;
-      if (el.dataset.strategyRound) strategicState().round[el.dataset.strategyRound] = el.value;
+      if (el.dataset.strategyRound) {
+        const round = strategicState().round;
+        round[el.dataset.strategyRound] = el.value;
+        if (["scenario", "outcome"].includes(el.dataset.strategyRound)) {
+          delete round.checks["scenario-0"];
+          const checkbox = app.querySelector('[data-strategy-check="scenario-0"]');
+          if (checkbox) checkbox.checked = false;
+        }
+      }
       else if (el.dataset.strategyField === "boardNotes") strategicState().boardNotes = el.value;
       else return;
       save();

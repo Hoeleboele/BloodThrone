@@ -184,6 +184,7 @@ main { padding: 0.75rem; max-width: 1100px; margin: 0 auto; }
 .strategy-warning { color: var(--accent-2); font-weight: 600; }
 .strategy-heroes { display: grid; gap: 0.6rem; }
 .strategy-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 0.5rem; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.strategy-hero-detail { grid-column: 1 / -1; }
 .strategy-hero a { color: var(--gold); font-weight: 600; }
 .strategy-sheet-link { color: var(--gold); }
 .strategy-history { padding-left: 1.4rem; }
