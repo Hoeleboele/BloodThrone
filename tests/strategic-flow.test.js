@@ -61,6 +61,18 @@ test("requires a scenario outcome and knockout result for each participating her
   assert.equal(flow.resultError(b, heroes), "");
 });
 
+test("derives knockout status from survived turns", () => {
+  const b = board();
+  flow.setKnockedOutFromSurvival(b.round, "kijo", 0);
+  assert.equal(b.round.knockedOut.kijo, "yes");
+  flow.setKnockedOutFromSurvival(b.round, "kijo", 5);
+  assert.equal(b.round.knockedOut.kijo, "yes");
+  flow.setKnockedOutFromSurvival(b.round, "kijo", 6);
+  assert.equal(b.round.knockedOut.kijo, "no");
+  flow.setKnockedOutFromSurvival(b.round, "kijo", undefined);
+  assert.equal(b.round.knockedOut.kijo, undefined);
+});
+
 test("final battle includes every hero without losing crisis XP or carrying idle tasks forward", () => {
   const b = board();
   const { states, stateFor } = sheets();

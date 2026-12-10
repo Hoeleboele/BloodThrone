@@ -894,6 +894,11 @@
     const result = ScenarioFlow.reconcile(previous, next, scenario, party, round.outcome, roster, stateFor);
     if (result.error) return result.error;
     round.scenarioSheets[scenarioKey(round)] = next;
+    party.forEach((id) => {
+      if (next.survivalTurns[id] !== undefined) {
+        StrategicFlow.setKnockedOutFromSurvival(round, id, next.survivalTurns[id]);
+      }
+    });
     return "";
   }
 
@@ -1734,6 +1739,7 @@
             else next.survivalTurns[id] = Number(el.value);
           });
           if (error) toast(error);
+          else if (el.value === "") StrategicFlow.setKnockedOutFromSurvival(s.round, id, undefined);
         }
         deferStrategyRefresh();
         return;
@@ -1814,7 +1820,9 @@
             else delete s.round.assignments[id];
             strategyError = xpError;
           } else {
-            delete s.round.knockedOut[id];
+            if (!scenarioHeroes(s.round).some((item) => slugify(item.name) === id)) {
+              delete s.round.knockedOut[id];
+            }
             delete s.round.checks["event-1"];
             delete s.round.checks["prepare-1"];
             delete s.round.checks["scenario-0"];

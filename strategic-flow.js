@@ -69,6 +69,14 @@ const StrategicFlow = (() => {
     return missing ? `Record whether ${missing.name} was knocked out.` : "";
   }
 
+  function setKnockedOutFromSurvival(round, heroId, survivedTurns) {
+    if (survivedTurns === undefined) {
+      delete round.knockedOut[heroId];
+      return;
+    }
+    round.knockedOut[heroId] = survivedTurns === 6 ? "no" : "yes";
+  }
+
   function resolveIdle(board, heroes, stateFor) {
     if (board.round.idleResolved) return;
     const previous = board.history[board.history.length - 1];
@@ -114,7 +122,10 @@ const StrategicFlow = (() => {
     round.turnResolved = true;
   }
 
-  return { previousIdle, assignmentError, crisisError, partyError, resultError, resolveIdle, resolveTurn };
+  return {
+    previousIdle, assignmentError, crisisError, partyError, resultError,
+    setKnockedOutFromSurvival, resolveIdle, resolveTurn,
+  };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = StrategicFlow;
