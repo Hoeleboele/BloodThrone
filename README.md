@@ -13,7 +13,7 @@ A mobile-first web app for tracking the 12 Blood Throne heroes through a campaig
 - **HP tracker**: damage and heal buttons. Max HP includes the HP gained at levels 3, 5, 7 and 9.
 - **Stats**: every derived stat is shown with its full breakdown  on the sheet (Starting + modifiers). Feat, stat boost and equipment bonuses are added automatically, and you can add your own modifiers.
 - **Feats**: level-1 feats are pre-selected. Class feats (levels 2/4/6/8) and general feats (levels 3/7) are chosen with their rules text shown. Choices above the hero's current level are locked.
-- **Stat boosts**: boost points at levels 5 and 9, plus Gifted for Kar Bjornson. A boost raises the attribute by 1, and the attribute's modifier on every stat it feeds goes up with it (for example *Constitution +2* becomes *+3*). A higher HP Gained counts for every odd level already reached. Attributes feed these stats:
+- **Stat boosts**: boost points at levels 5 and 9, plus Gifted for Kar Bjornson. Each hero can boost an attribute only once, including with Gifted; existing duplicate selections are flagged for correction. A boost raises the attribute by 1, and the attribute's modifier on every stat it feeds goes up with it (for example *Constitution +2* becomes *+3*). A higher HP Gained counts for every odd level already reached. Attributes feed these stats:
   - Constitution → HP, Fortitude and HP gained
   - Perception → Accuracy and Finesse
   - Resolve → Metaphysics and Denial

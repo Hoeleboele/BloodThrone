@@ -346,6 +346,10 @@
     return slots;
   }
 
+  function boostUsedElsewhere(hero, state, slotKey, attribute) {
+    return boostSlots(hero).some((slot) => slot.key !== slotKey && state.boosts[slot.key] === attribute);
+  }
+
   // ---------- state ----------
 
   function defaultState(hero) {
@@ -973,11 +977,16 @@
         </div>`;
     }).join("");
 
-    const slots = boostSlots(hero).map((slot) => {
+    const boostChoices = boostSlots(hero);
+    const hasDuplicateBoost = boostChoices.some((slot) => state.boosts[slot.key] &&
+      boostUsedElsewhere(hero, state, slot.key, state.boosts[slot.key]));
+    const slots = boostChoices.map((slot) => {
       const locked = slot.level > state.level;
       const options = ATTRIBUTES.map(([key, label]) => {
         const linked = ATTRIBUTE_STATS[key].map((s) => STAT_LABEL[s]).join(", ");
-        return `<option value="${key}" ${state.boosts[slot.key] === key ? "selected" : ""}>${label}${linked ? ` (${linked})` : ""}</option>`;
+        const selected = state.boosts[slot.key] === key;
+        const unavailable = !selected && boostUsedElsewhere(hero, state, slot.key, key);
+        return `<option value="${key}" ${selected ? "selected" : ""} ${unavailable ? "disabled" : ""}>${label}${linked ? ` (${linked})` : ""}${unavailable ? " — already boosted" : ""}</option>`;
       }).join("");
       return `
         <label class="boost ${locked ? "locked" : ""}">
@@ -994,7 +1003,8 @@
         <h2>Attributes</h2>
         <div class="attrs">${tiles}</div>
         <h3>Stat Boost Points</h3>
-        <p class="muted small">A boost raises the attribute by 1, and every stat it feeds goes up with it. A higher HP Gained counts for every odd level already reached.</p>
+        <p class="muted small">Each attribute can be boosted only once. A boost raises the attribute by 1, and every stat it feeds goes up with it. A higher HP Gained counts for every odd level already reached.</p>
+        ${hasDuplicateBoost ? '<p class="error" role="alert">This hero has duplicate attribute boosts. Change or clear a selection to fix them.</p>' : ""}
         <div class="boosts">${slots}</div>
       </section>`;
   }
@@ -1393,6 +1403,13 @@
     } else if (field === "feat") {
       update((s) => { s.feats[`level_${el.dataset.level}`] = el.value; });
     } else if (field === "boost") {
+      const hero = currentHero();
+      if (!hero) return;
+      if (el.value && boostUsedElsewhere(hero, stateFor(hero), el.dataset.slot, el.value)) {
+        toast("Each attribute can be boosted only once.");
+        rerenderSheet();
+        return;
+      }
       update((s) => {
         if (el.value) s.boosts[el.dataset.slot] = el.value;
         else delete s.boosts[el.dataset.slot];
