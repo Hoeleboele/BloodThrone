@@ -39,6 +39,29 @@ test("enforces 0–6 survived turns and the scenario-specific survival rate", ()
   }
 });
 
+test("adds entered scenario resource rewards to campaign totals", () => {
+  const resources = { clock: 4, morale: 12, supplies: 2, gold: 7 };
+  const result = flow.applyResourceRewards(resources, {
+    time: "1", morale: "3", supplies: "2", gold: "",
+  });
+  assert.deepEqual(result, {
+    error: "", resources: { clock: 5, morale: 15, supplies: 4, gold: 7 },
+  });
+  assert.deepEqual(resources, { clock: 4, morale: 12, supplies: 2, gold: 7 });
+});
+
+test("rejects resource rewards without a known starting total or with invalid totals", () => {
+  assert.match(flow.applyResourceRewards(
+    { clock: null, morale: 12, supplies: 2, gold: 7 }, { time: "1" },
+  ).error, /Set the current reinforcement clock/);
+  assert.match(flow.applyResourceRewards(
+    { clock: Number.MAX_SAFE_INTEGER, morale: 12, supplies: 2, gold: 7 }, { time: "1" },
+  ).error, /reinforcement clock total/);
+  assert.match(flow.applyResourceRewards(
+    { clock: 4, morale: 12, supplies: 2, gold: 7 }, { gold: "1.5" },
+  ).error, /whole-number/);
+});
+
 test("reconciles party changes and repeated calculations without double awards", () => {
   const { states, stateFor } = setup();
   const first = { kills: { one: { hero: "", xp: 11 } }, survivalTurns: { amara: 2 } };

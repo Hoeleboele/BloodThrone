@@ -798,7 +798,7 @@
       <div class="strategy-board">
         <section class="card">
           <h2>Strategic resources</h2>
-          <p class="muted small">Enter the values from your campaign board. Apply event, building and scenario effects manually.</p>
+          <p class="muted small">Enter the values from your campaign board. Apply event and building effects manually; scenario rewards are added when recorded.</p>
           <div class="strategy-resources">${resourceFields}</div>
           ${lost ? '<p class="strategy-warning" role="alert">Morale or the reinforcement clock is zero: the campaign is lost unless a scenario has already won it.</p>' : ""}
         </section>
@@ -897,11 +897,15 @@
     return "";
   }
 
+  function scenarioResourceUpdate(s, round) {
+    return ScenarioFlow.applyResourceRewards(s.resources, currentScenarioSheet(round).fields);
+  }
+
   function scenarioCompletionError(round) {
     const scenario = scenarioFor(round);
     if (!scenario) return "Choose or enter a scenario first.";
     const party = scenarioHeroes(round);
-    if (!party.length) return "Select the heroes who participated on the scenario screen.";
+    if (!party.length) return "Select the heroes who participated on the campaign board.";
     const sheet = currentScenarioSheet(round);
     const missing = party.find((hero) => !Number.isInteger((sheet.survivalTurns || {})[slugify(hero.name)]));
     if (missing) return `Enter the full turns survived by ${missing.name} on the scenario screen.`;
@@ -947,19 +951,13 @@
     const eligible = round ? scenarioHeroes(round) : heroes.filter((hero) => Object.prototype.hasOwnProperty.call(state.appliedXp || {}, slugify(hero.name)));
     const eligibleIds = eligible.map((hero) => slugify(hero.name));
     const result = ScenarioFlow.calculate(state, scenario, eligibleIds, round ? round.outcome : recordedOutcome);
-    const phase = round ? strategicState().phase : "";
-    const partyEditable = round && !round.allHeroesScenario && !round.turnResolved &&
-      ["opening", "prepare", "scenario", "resolve"].includes(phase);
-    const partyRows = (readonly ? eligible : heroes).map((hero) => {
+    const partyRows = eligible.map((hero) => {
       const id = slugify(hero.name);
-      const selected = eligible.includes(hero);
-      const role = round && round.assignments[id];
-      const canChoose = partyEditable && (!role || role === "scenario");
       const turns = (state.survivalTurns || {})[id];
       return `<div class="scenario-party-row">
-        <label><input type="checkbox" data-scenario-party="${esc(id)}" ${selected ? "checked" : ""} ${canChoose ? "" : "disabled"}> ${esc(hero.name)}</label>
-        ${selected ? `<label>Full turns survived <input type="number" min="0" max="6" step="1" inputmode="numeric"
-          data-scenario-turns="${esc(id)}" value="${turns === undefined ? "" : esc(turns)}" placeholder="0–6" ${disabled}></label>` : ""}
+        <strong>${esc(hero.name)}</strong>
+        <label>Full turns survived <input type="number" min="0" max="6" step="1" inputmode="numeric"
+          data-scenario-turns="${esc(id)}" value="${turns === undefined ? "" : esc(turns)}" placeholder="0–6" ${disabled}></label>
       </div>`;
     }).join("");
     const monsters = scenarioMonsters(scenario, state).map(({ key, monster, extra }) => {
@@ -1011,9 +1009,9 @@
       <div class="scenario-monsters">${monsters}</div>
       ${extras}
       <h4>Party and survival</h4>
-      <p class="muted small">Select all participating heroes and enter 0–6 full turns survived. Each earns ${esc(scenario.survivalXp || 6)} individual XP per turn (maximum ${(scenario.survivalXp || 6) * 6}).</p>
+      <p class="muted small">The party is selected on the campaign board. Enter each participating hero's 0–6 full turns survived; each earns ${esc(scenario.survivalXp || 6)} individual XP per turn (maximum ${(scenario.survivalXp || 6) * 6}).</p>
       ${partyRows}
-      ${!readonly && !eligible.length ? '<p class="strategy-warning">Select the participating heroes to distribute party XP.</p>' : ""}
+      ${!readonly && !eligible.length ? '<p class="strategy-warning">Select the participating heroes on the campaign board to distribute party XP.</p>' : ""}
       <h4>Party XP</h4>
       ${legacyHistory ? '<p class="muted small">This completed scenario was recorded under the previous XP rules and has not been recalculated.</p>' : `
         ${numberField("other-party-xp", "Other party XP (additional objectives or bonuses)")}
@@ -1023,7 +1021,9 @@
       <p class="muted small">The amounts below have been applied to hero XP${state.xpVersion ? " and include individual survival XP" : ""}.</p>
       ${heroAwards ? `<ul>${heroAwards}</ul>` : ""}
       <h4>Other rewards</h4>
-      <p class="muted small">These resource fields are notes and must be applied to the campaign board manually.</p>
+      <p class="muted small">${readonly
+        ? "Resource gains are shown below; previously completed scenarios were not updated."
+        : "Enter resource gains here; they are added to the campaign board when the scenario is recorded. Clear any gains already applied manually."}</p>
       <div class="scenario-fields">${rewards}</div>
       ${oldNotes.length ? `<details><summary>Previous manual XP notes</summary>${oldNotes.map(([key, value]) => `<p>${esc(key)}: ${esc(value)}</p>`).join("")}</details>` : ""}
       <details><summary>Victory, failure and aftermath</summary>
@@ -1469,11 +1469,22 @@
         toast("Enter the scenario outcome first.");
         return true;
       }
-      const completionError = scenarioCompletionError(s.round) || changeScenario(s.round);
+      const completionError = scenarioCompletionError(s.round);
       if (completionError) {
         toast(completionError);
         return true;
       }
+      const resourceUpdate = scenarioResourceUpdate(s, s.round);
+      if (resourceUpdate.error) {
+        toast(resourceUpdate.error);
+        return true;
+      }
+      const xpError = changeScenario(s.round);
+      if (xpError) {
+        toast(xpError);
+        return true;
+      }
+      s.resources = resourceUpdate.resources;
       recordScenario(s, `Opening ${s.openingCompleted + 1}`, null);
       s.openingCompleted += 1;
       if (s.openingCompleted === 2) s.phase = "ready";
@@ -1524,12 +1535,18 @@
         toast(completionError);
         return true;
       }
+      const resourceUpdate = scenarioResourceUpdate(s, s.round);
+      if (resourceUpdate.error) {
+        toast(resourceUpdate.error);
+        return true;
+      }
       if (!confirm("Finish this turn and reduce morale by 2 and the reinforcement clock by 1?")) return true;
       const xpError = changeScenario(s.round);
       if (xpError) {
         toast(xpError);
         return true;
       }
+      s.resources = resourceUpdate.resources;
       s.resources.morale = Math.max(0, s.resources.morale - 2);
       s.resources.clock = Math.max(0, s.resources.clock - 1);
       recordScenario(s, `Turn ${s.turn}`, { ...s.resources });
@@ -1729,30 +1746,6 @@
           s.round.outcome = previous;
           toast(error);
         } else delete s.round.checks["scenario-0"];
-        refreshStrategy();
-        return;
-      }
-      if ("scenarioParty" in el.dataset) {
-        const id = el.dataset.scenarioParty;
-        const hero = heroes.find((item) => slugify(item.name) === id);
-        const assignment = el.checked ? "scenario" : "";
-        const previous = s.round.assignments[id];
-        const error = hero ? StrategicFlow.assignmentError(s, heroes, hero, assignment) : "Unknown hero.";
-        if (error) toast(error);
-        else {
-          if (assignment) s.round.assignments[id] = assignment;
-          else delete s.round.assignments[id];
-          const xpError = changeScenario(s.round);
-          if (xpError) {
-            if (previous) s.round.assignments[id] = previous;
-            else delete s.round.assignments[id];
-            toast(xpError);
-          } else {
-            delete s.round.knockedOut[id];
-            delete s.round.checks["prepare-1"];
-            delete s.round.checks["scenario-0"];
-          }
-        }
         refreshStrategy();
         return;
       }

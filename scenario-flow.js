@@ -45,6 +45,35 @@ const ScenarioFlow = (() => {
     return { error: "", monsterXp, objectiveXp, otherXp, successXp, partyXp, share, byHero };
   }
 
+  function applyResourceRewards(resources, fields) {
+    const rewards = [
+      ["time", "clock", "reinforcement clock"],
+      ["morale", "morale", "morale"],
+      ["supplies", "supplies", "supplies"],
+      ["gold", "gold", "gold"],
+    ];
+    const next = { ...resources };
+    for (const [field, resource, label] of rewards) {
+      const raw = (fields || {})[field];
+      if (raw === undefined || raw === null || (typeof raw === "string" && raw.trim() === "")) continue;
+      const amount = Number(raw);
+      if (!Number.isSafeInteger(amount) || amount < 0) {
+        return { error: "Enter non-negative whole-number scenario resource rewards." };
+      }
+      if (amount === 0) continue;
+      const current = resources[resource];
+      if (!Number.isSafeInteger(current) || current < 0) {
+        return { error: `Set the current ${label} on the campaign board before applying this scenario reward.` };
+      }
+      const total = current + amount;
+      if (!Number.isSafeInteger(total)) {
+        return { error: `The ${label} total is invalid or too large.` };
+      }
+      next[resource] = total;
+    }
+    return { error: "", resources: next };
+  }
+
   function reconcile(previous, next, scenario, participants, outcome, heroes, stateFor) {
     const result = calculate(next, scenario, participants, outcome);
     if (result.error) return result;
@@ -70,7 +99,7 @@ const ScenarioFlow = (() => {
     return result;
   }
 
-  return { isVictory, hasKnownOutcome, previousAwards, calculate, reconcile };
+  return { isVictory, hasKnownOutcome, previousAwards, calculate, applyResourceRewards, reconcile };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = ScenarioFlow;
