@@ -1,0 +1,3202 @@
+[
+  {
+    "id": 1,
+    "title": "Save the Caravan",
+    "plot": 1,
+    "allHeroes": false,
+    "part": 1,
+    "page": 1,
+    "map": "scenario-maps/scenario-01.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite. This Scenario sticker is added to square (G,5) of the Campaign Map."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must secure at least 2 of the Treasure Chests and defeat all of the Monsters.",
+      "Special Requirements: None.",
+      "Benefits of Success: Morale +1.",
+      "Consequence of Failure: The Campaign is lost and the players must start over.",
+      "Scenario Overview: See pages 70-71 Blood Throne Rulebook.",
+      "Treasure Chest Bonus: Each Treasure Chest secured grants the Party 18 party Exp and 1 Supply."
+    ],
+    "checks": [
+      "Treasure Chest 1",
+      "Treasure Chest 2",
+      "Treasure Chest 3",
+      "Defeat all Monsters"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Campaign Loss"
+    ],
+    "aftermath": "Ajax, Amara and Brother Boldstand join the Party Roster. The Party must play the Scenario: ‘Save the Commander’ (E, 3). The letter and number in parenthesis indicates the square on the map to place the Scenario sticker. This is done on the next Campaign Turn.",
+    "rule_image": null,
+    "objectiveXp": [
+      18,
+      18,
+      18,
+      0
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 2,
+    "title": "Save the Commander",
+    "plot": 2,
+    "allHeroes": false,
+    "part": 1,
+    "page": 3,
+    "map": "scenario-maps/scenario-02.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must save Commander Qa’Dan. Treat him as an Objective. The Party must Control or have Secured this Objective at the end of the Scenario.",
+      "Special Requirements: None.",
+      "Benefits of Success: Morale +1.",
+      "Consequence of Failure: The campaign is lost and the Players must start over.",
+      "Scenario Overview: See pages 72-73 Blood Throne Rulebook.",
+      "Treasure Chest Bonus: Each secured chest is worth 18 party XP. For each, roll 1 red die and use the printed result symbols below to determine whether the party gains 1 Supply or draws 1 Treasure Card."
+    ],
+    "checks": [
+      "Save Commander Qa’Dan",
+      "Treasure Chest 1",
+      "Treasure Chest 2",
+      "Treasure Chest 3",
+      "Treasure Chest 4"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "3: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Campaign Loss"
+    ],
+    "aftermath": "Grey Wolf, Moss Beard and Jib Job join the Party Roster. Add the following scenarios to the Campaign Map: ‘The Berserker of Stamford Pass’ (I, 2), ‘Supply Depot Raid 1’ (U, 4), ‘Free the Captives 1’ (X, 18).",
+    "rule_image": "scenario-maps/scenario-02-dice.png",
+    "objectiveXp": [
+      0,
+      18,
+      18,
+      18,
+      18
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 3,
+    "title": "Free the Captives 1",
+    "plot": null,
+    "allHeroes": false,
+    "part": 1,
+    "page": 5,
+    "map": "scenario-maps/scenario-03.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite.",
+      "Captives: Place a captive token in each of the indicated squares."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must free at least 3 captives. To free a captive, a Hero within Melee Range must unlock the Captives’ shackles. Make a Mechanics Action vs AT 4 BD. If a Captive is freed, they run for their life. Remove their token from the Tactical Scenario Map.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 106-107 Blood Throne Rulebook.",
+      "Freed Captive Bonus: Each captive freed grants 1 Morale and 10 Party Exp."
+    ],
+    "checks": [
+      "Captive 1",
+      "Captive 4",
+      "Captive 2",
+      "Captive 5",
+      "Captive 3",
+      "Captive 6"
+    ],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 4,
+    "title": "Capture the Intel",
+    "plot": 3,
+    "allHeroes": false,
+    "part": 1,
+    "page": 7,
+    "map": "scenario-maps/scenario-04.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite. The Trickster of Malifica comes on the board from the square indicated at their Initiative step."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must defeat the Trickster of Malifica. When it is killed, place an Objective Token in the square it occupied. The Party must Control or have Secured this Objective at the end of the Scenario.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 74-75 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 60 party Exp.",
+      "Reinforcements Clock: Add 3 turns to the Reinforcements Clock.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Intel",
+      "Treasure Chest 1",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Trickster of Malifica (Initiative 6/3):",
+        "name": "1. Trickster",
+        "hp": "20/28/36",
+        "xp": 30
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "The Party must play the Scenario: ‘Assault on the Siege Camp’ (F, 3), in the next Campaign Turn.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      18,
+      18
+    ],
+    "successXp": 60,
+    "survivalXp": 6
+  },
+  {
+    "id": 5,
+    "title": "Supply Depot Raid 1",
+    "plot": null,
+    "allHeroes": false,
+    "part": 1,
+    "page": 9,
+    "map": "scenario-maps/scenario-05.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must Secure or Control the Supply Chest containing the Supplies by the Scenario’s end.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 100-101 Blood Throne Rulebook.",
+      "Benefit of Success: The Party receives 5 Supplies.",
+      "Supply Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Supply Chest",
+      "Treasure Chest 1",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      18,
+      18,
+      18
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 6,
+    "title": "Assault on the Siege Camp",
+    "plot": null,
+    "allHeroes": false,
+    "part": 1,
+    "page": 11,
+    "map": "scenario-maps/scenario-06.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: Have 2 or more Buildings left by the end of the Scenario. Each Building is treated as an Opposing Character by the Monsters. For targeting purposes, Buildings are treated as having higher Defensive stats than any Heroes. If targeted, the Buildings are automatically hit. The Medium and Small buildings have 30 HP, the Large Buildings have 40 HP. If a Building is destroyed, remove the Terrain Feature from the Tactical Scenario Board.",
+      "Special Requirements: Kar Bjornson joins the Party Roster. The Party must contain Kar Bjornson.",
+      "Scenario Overview: See pages 122-123 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "Reinforcements Clock: Add 1 turn to the Reinforcements Clock."
+    ],
+    "checks": [],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "Add the Scenarios ‘Supply Depot Raid! 2’ (S, 7), ‘Free the Captives 2’ (P, 6), ‘Revive the Grove’ (S, 10), ‘Freed from Bondage’ (O, 19), and ‘Secure Smuggler’s Bay’ (X, 12) to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 7,
+    "title": "Secure Smuggler's Bay",
+    "plot": null,
+    "allHeroes": false,
+    "part": 1,
+    "page": 13,
+    "map": "scenario-maps/scenario-07.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must defeat all of the Monsters.",
+      "Special Requirements: The Party must contain Dalnon the Dashing.",
+      "Scenario Overview: See pages 112-113 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "Add the Gold +2 Per Turn Token to the Campaign Management Board which grants +2 Gold per Campaign Turn.",
+      "Reaper Bonus: If the Party defeats the Sphinct of Ruin and the Witness of Malifica, they draw 1 Card from the Treasure Deck."
+    ],
+    "checks": [],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 8,
+    "title": "Revive the Grove",
+    "plot": null,
+    "allHeroes": false,
+    "part": 1,
+    "page": 15,
+    "map": "scenario-maps/scenario-08.png",
+    "setup": [
+      "Monster Deployment: All non-Ambushing Monster Mobs are placed on the Game Board in the zone marked Monster Reinforcements when their initiative step is reached on turn 1 - as close to Hero Models as possible. They then act normally."
+    ],
+    "rules": [
+      "Scenario Objectives: Moss Beard must perform a Ritual Action in the designated square.",
+      "Special Requirements: The Party must contain Moss Beard.",
+      "Scenario Overview: See pages 128-129 Blood Throne Rulebook.",
+      "Benefit of Success: Add the Supplies +1 Per Turn Token to the Campaign Management Board which adds +1 Supply per Campaign Turn.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Perform the Ritual",
+      "Treasure Chest 1",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      18,
+      18
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 9,
+    "title": "Freed from Bondage!",
+    "plot": null,
+    "allHeroes": false,
+    "part": 1,
+    "page": 17,
+    "map": "scenario-maps/scenario-09.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must destroy the Dehvathae distillers. The pillar terrain represents the distillers. A Hero must be within Melee range of a distiller and use a Standard Action to destroy one.",
+      "Special Requirements: The Party must contain Brother Boldstand.",
+      "Scenario Overview: See pages 126-127 Blood Throne Rulebook.",
+      "Benefit of Success: Add the Morale +1 Per Turn token to the Campaign management Board which adds +1 Morale per Campaign Turn.",
+      "Freed Captive Bonus: Each captive freed grants 1 Morale and 10 Party Exp."
+    ],
+    "checks": [
+      "Captive 1",
+      "Captive 4",
+      "Captive 2",
+      "Captive 5",
+      "Captive 3",
+      "Captive 6"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 10,
+    "title": "The Berserker of Stamford Pass",
+    "plot": null,
+    "allHeroes": false,
+    "part": 1,
+    "page": 19,
+    "map": "scenario-maps/scenario-10.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite.",
+      "Reinforcements: Tier 1 Monsters."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must have at least 1 Hero on the board at Scenario’s end.",
+      "Special Requirements: Kijo joins the party Roster. The Party must contain Kijo.",
+      "Scenario Overview: See pages 124-125 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "Reinforcements Clock: Add 1 turn to the Reinforcements Clock.",
+      "Reaper Bonus: If the Party defeats all Tier 2 Monsters, they may draw a Treasure Card."
+    ],
+    "checks": [
+      "Defeat all Tier 2 Monsters"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "Kijo joins the Party.",
+    "rule_image": null,
+    "objectiveXp": [
+      0
+    ],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 11,
+    "title": "Supply Depot Raid 2",
+    "plot": null,
+    "allHeroes": false,
+    "part": 1,
+    "page": 21,
+    "map": "scenario-maps/scenario-11.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must Secure or Control the Supply Chest containing the Supplies by the Scenario’s end.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 102-103 Blood Throne Rulebook.",
+      "Benefit of Success: The Party receives 5 Supplies.",
+      "Supply Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Supply Chest",
+      "Treasure Chest 1",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "Add ‘Supply Depot Raid! 3’ (F, 16) to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      18,
+      18,
+      18
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 12,
+    "title": "Capture the VIP",
+    "plot": 4,
+    "allHeroes": false,
+    "part": 1,
+    "page": 23,
+    "map": "scenario-maps/scenario-12.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must Secure or Control the VIP by Scenario’s end.",
+      "*To capture the VIP a Hero in melee range of him must use",
+      "a Standard Action to knock him out. Once knocked out, he",
+      "can be secured as an Objective. The Party must have secured",
+      "him, or be within melee range of him after knocking him out",
+      "with no Monsters within melee range at Scenario’s end.",
+      "Special Requirements: This Scenario cannot be attempted before Campaign Turn 9.",
+      "Scenario Overview: See pages 76-77 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 60 party Exp.",
+      "Reinforcements Clock: Add 3 turns to the Reinforcements Clock.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "VIP",
+      "Treasure Chest 1",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Noble of Ecstasy Mob (Initiative 7/3):",
+        "name": "1: Noble of Ecstasy",
+        "hp": "18/26/34",
+        "xp": 30
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "Add the Scenario ‘Steal the Glyph Key’ (Q, 24) to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      18,
+      18
+    ],
+    "successXp": 60,
+    "survivalXp": 6
+  },
+  {
+    "id": 13,
+    "title": "Free the Captives 2",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 1,
+    "map": "scenario-maps/scenario-13.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite.",
+      "Captives: Place a captive token at each of the indicated places."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must free at least 3 captives. To free a captive, a Hero within Melee Range must unlock the Captives’ shackles. Make a Mechanics Action vs AT 4 BD. If a Captive is freed, they run for their life. Remove their token from the Tactical Scenario Map.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 106-107 Blood Throne Rulebook.",
+      "Freed Captive Bonus: Each captive freed grants 1 Morale and 10 Party Exp."
+    ],
+    "checks": [
+      "Captive 1",
+      "Captive 4",
+      "Captive 2",
+      "Captive 5",
+      "Captive 3",
+      "Captive 6"
+    ],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "Add the Scenario ‘Free the Captives 3’ (B, 18) to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 14,
+    "title": "Steal the Glyph Key",
+    "plot": 5,
+    "allHeroes": false,
+    "part": 2,
+    "page": 3,
+    "map": "scenario-maps/scenario-14.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must Secure the Objective in the Treasure Chest by Scenario’s end. This is the Glyph Key.",
+      "Special Requirements: This Scenario cannot be attempted before Campaign Turn 11.",
+      "Scenario Overview: See pages 78-79 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 60 Party Exp.",
+      "Reinforcements Clock: Add 3 turns to the Reinforcements Clock.",
+      "Reaper Bonus: If the Party defeats the Berserker of Onslaught they draw 1 Treasure Card."
+    ],
+    "checks": [
+      "Glyph Key",
+      "Berserker of Onslaught"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Berserker of Onslaught Mob (Initiative 6/0):",
+        "name": "1: Berserker",
+        "hp": "44/52/60",
+        "xp": 30
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "Add the Scenario ‘We Have the Key, but to What Lock?’ (F, 19) to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      0
+    ],
+    "successXp": 60,
+    "survivalXp": 6
+  },
+  {
+    "id": 15,
+    "title": "We Have the Key, But to What Lock?",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 5,
+    "map": "scenario-maps/scenario-15.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must investigate the 3 designated squares. A Hero must be within Melee range of a designated square and use a Standard Action to investigate it.",
+      "Special Requirements: The Party must contain Grey Wolf.",
+      "Scenario Overview: See pages 115-116 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "Reinforcements Clock: Add 1 turn to the Reinforcements Clock.",
+      "Reaper Bonus: If the Party defeats the Sphinct of Ruin and the Witness of Malifica, they draw 1 Card from the Treasure Deck."
+    ],
+    "checks": [
+      "Investigate all locations",
+      "Sphinct of Ruin",
+      "Witness of Malifica"
+    ],
+    "monsters": [
+      {
+        "group": "Beasts of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beasts of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      },
+      {
+        "group": "Butchers of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butchers of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "Add the Scenario ‘Breach the Aegis’ (L, 16) to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      0,
+      0
+    ],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 16,
+    "title": "Loot Raid 1",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 7,
+    "map": "scenario-maps/scenario-16.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must Secure or Control 1 Treasure Chest at Scenario’s end.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 94-95 Blood Throne Rulebook.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 random Legendary Deck Card."
+    ],
+    "checks": [
+      "Treasure Chest 1",
+      "Treasure Chest 3",
+      "Treasure Chest 2",
+      "Treasure Chest 4"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      18,
+      18,
+      18,
+      18
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 17,
+    "title": "Breach the Aegis",
+    "plot": 6,
+    "allHeroes": false,
+    "part": 2,
+    "page": 9,
+    "map": "scenario-maps/scenario-17.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The NPC Mage must be in the designated square at Scenario’s end. The NPC Mage is treated as an Opposing Model by Monsters. The Mage has Evasion, Will and Fortitude of 1 with 10 HP.",
+      "Special Requirements: This Scenario cannot be attempted before Campaign Turn 13.",
+      "Scenario Overview: See pages 80-81 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 60 Party Exp.",
+      "Reinforcements Clock: Add 3 turns to the Reinforcements Clock.",
+      "Reaper Bonus: If the Party defeats the Berserker of Onslaught they draw 1 Treasure Card."
+    ],
+    "checks": [
+      "NPC Mage completes the spell.",
+      "Berserker of Onslaught"
+    ],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Berserker of Onslaught Mob (Initiative 6/0):",
+        "name": "1: Berserker",
+        "hp": "44/52/60",
+        "xp": 30
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "The Party must play the Scenario: ‘Belphegore Strikes Back’ (D, 5) in the next Campaign Turn.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      0
+    ],
+    "successXp": 60,
+    "survivalXp": 6
+  },
+  {
+    "id": 18,
+    "title": "Belphegore Strikes Back!",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 11,
+    "map": "scenario-maps/scenario-18.png",
+    "setup": [
+      "Monster Deployment: Belphegore is placed in his starting position as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must have at least one Hero on the board at Scenario’s end.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 90-92 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "Reinforcements Clock: Add 3 turns to the Reinforcements Clock.",
+      "Survival Bonus: For each full Tactical Scenario Turn a Hero survives, they gain 12 individual Exp instead of 6."
+    ],
+    "checks": [],
+    "monsters": [
+      {
+        "group": "Belphagore, Lord of Sacrifice Mob (Initiative 5/2):",
+        "name": "1: Belphagore",
+        "hp": "180",
+        "xp": 180
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +10",
+      "Scenario Failure: Morale -10"
+    ],
+    "aftermath": "Add the Scenario ‘A New Leader Emerges’ (Q, 10) to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [],
+    "successXp": 30,
+    "survivalXp": 12
+  },
+  {
+    "id": 19,
+    "title": "Free the Captives 3",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 13,
+    "map": "scenario-maps/scenario-19.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite.",
+      "Captives: Place a captive token in each of the indicated squares."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must free at least 3 captives. To free a captive, a Hero within Melee Range must unlock the Captives’ shackles. Make a Mechanics Action vs AT 4 BD. If a Captive is freed, they run for their life. Remove their token from the Tactical Scenario Map.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 106-107 Blood Throne Rulebook.",
+      "Freed Captive Bonus: Each captive freed grants 1 Morale and 10 Party Exp."
+    ],
+    "checks": [
+      "Captive 1",
+      "Captive 4",
+      "Captive 2",
+      "Captive 5",
+      "Captive 3",
+      "Captive 6"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 20,
+    "title": "A New Leader Emerges",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 15,
+    "map": "scenario-maps/scenario-20.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must defeat all Tier 4 Monsters.",
+      "Special Requirements: The Party must contain Amara.",
+      "Scenario Overview: See pages 118-119 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "Reinforcements Clock: Add 1 turn to the Reinforcements Clock.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Berserker of Onslaught",
+      "Treasure Chest 1",
+      "Treasure Chest 2",
+      "Siren of Ecstasy",
+      "Treasure Chest 3",
+      "Trickster of Malifica"
+    ],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Noble of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Noble of Ecstasy",
+        "hp": "18/26/34",
+        "xp": 30
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Trickster of Malifica (Initiative 6/3):",
+        "name": "1. Trickster",
+        "hp": "20/28/36",
+        "xp": 30
+      },
+      {
+        "group": "Berserker of Onslaught Mob (Initiative 6/0):",
+        "name": "1: Berserker",
+        "hp": "44/52/60",
+        "xp": 30
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "Add the Scenarios ‘Take Ground!’ (P, 16), ‘Secrets of the Necroscroll’ (H, 9), ‘The Goddess’ Tear’ (T, 14), ‘A Song to Remember’ (C, 25), and ‘A Bulwark Against Tyranny’ (J, 12), to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      18,
+      18,
+      0,
+      18,
+      0
+    ],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 21,
+    "title": "Secrets of the Necroscroll",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 17,
+    "map": "scenario-maps/scenario-21.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must secure the Objective in the indicated Treasure Chest by the Scenario’s end. This is the Necroscroll.",
+      "Special Requirements: The Party must contain Tatianne.",
+      "Scenario Overview: See pages 130-131 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "The Party gains the ‘Necroscroll’ Quest Item.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Necroscroll",
+      "Treasure Chest 2",
+      "Treasure Chest 1",
+      "Treasure Chest 3"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Noble of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Noble of Ecstasy",
+        "hp": "18/26/34",
+        "xp": 30
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      18,
+      18,
+      18
+    ],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 22,
+    "title": "Take Ground!",
+    "plot": 7,
+    "allHeroes": false,
+    "part": 2,
+    "page": 19,
+    "map": "scenario-maps/scenario-22.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must defeat all Monsters.",
+      "Special Requirements: This Scenario cannot be attempted before Campaign Turn 15.",
+      "Scenario Overview: See pages 82-83 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 60 Party Exp.",
+      "Reinforcements Clock: Add 3 turns to the Reinforcements Clock.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Treasure Chest 1",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Noble of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Noble of Ecstasy",
+        "hp": "18/26/34",
+        "xp": 30
+      },
+      {
+        "group": "Trickster of Malifica (Initiative 6/3):",
+        "name": "1. Trickster",
+        "hp": "20/28/36",
+        "xp": 30
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "Add the Scenario ‘Bring Down the Walls!’ (O, 17), to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      18,
+      18
+    ],
+    "successXp": 60,
+    "survivalXp": 6
+  },
+  {
+    "id": 23,
+    "title": "A Song to Remember",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 21,
+    "map": "scenario-maps/scenario-23.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must secure the Song of the Phoenix dropped by the Noble of Ecstasy. When the Noble of Ecstasy is defeated, place an Objective Token in the square it occupied.",
+      "Special Requirements: The Party must contain Song of the Phoenix.",
+      "Scenario Overview: See pages 134-135 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "The Party gains the “Song of the Phoenix” Quest Item.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Song of the Phoenix",
+      "Treasure Chest 1",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Noble of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Noble of Ecstasy",
+        "hp": "18/26/34",
+        "xp": 30
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      18,
+      18
+    ],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 24,
+    "title": "A Bulwark Against Tyranny",
+    "plot": null,
+    "allHeroes": false,
+    "part": 2,
+    "page": 23,
+    "map": "scenario-maps/scenario-24.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must secure the Objective in the Treasure Chest by the Scenario’s end. This is the Chrysomallen.",
+      "Special Requirements: The Party must contain Ajax.",
+      "Scenario Overview: See pages 114-115 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "The Party gains the ‘Chrysomallen’ Quest Item.",
+      "Reaper Bonus: Defeat all Tier 3 Monsters for 1 Treasure Card."
+    ],
+    "checks": [
+      "Secure the Chrysomallen",
+      "Defeat all Monsters"
+    ],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Berserker of Onslaught Mob (Initiative 6/0):",
+        "name": "1: Berserker",
+        "hp": "44/52/60",
+        "xp": 30
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      0
+    ],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 25,
+    "title": "Supply Depot Raid 3",
+    "plot": null,
+    "allHeroes": false,
+    "part": 3,
+    "page": 2,
+    "map": "scenario-maps/scenario-25.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must Secure or Control the Treasure Chest containing the Supplies by the Scenario’s end.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 102-103 Blood Throne Rulebook.",
+      "Benefit of Success: The Party receives 5 Supplies.",
+      "Supply Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Supply Chest",
+      "Treasure Chest 1",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "1: Goblin Slinger",
+        "hp": "11/15/19",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Slinger Mob (Initiative 7/0):",
+        "name": "2: Goblin Slinger",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      18,
+      18,
+      18
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 26,
+    "title": "Bring Down the Walls!",
+    "plot": 8,
+    "allHeroes": false,
+    "part": 3,
+    "page": 4,
+    "map": "scenario-maps/scenario-26.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite.",
+      "Reinforcements: Tier 1 and Tier 2 Monsters."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must have at least 1 Hero on the board at Scenario’s end.",
+      "Special Requirements: This Scenario cannot be attempted before Campaign Turn 17 and until the Siege Grounds building has been built in the Siege Camp.",
+      "Scenario Overview: See pages 84-85 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 60 Party Exp.",
+      "Reinforcements Clock: Add 3 turns to the Reinforcements Clock.",
+      "Survivor Bonus: If 2 or less Heroes are Knocked Out at Scenario’s end, earn 1 Treasure Card."
+    ],
+    "checks": [
+      "Survive for 6 Turns",
+      "2 or less Heroes Knocked Out"
+    ],
+    "monsters": [
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Berserker of Onslaught Mob (Initiative 6/0):",
+        "name": "1: Berserker",
+        "hp": "44/52/60",
+        "xp": 30
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "The Party must play the Scenario: ‘A Traitor’s Fate’, (I, 16) in the next Campaign Turn.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      0
+    ],
+    "successXp": 60,
+    "survivalXp": 6
+  },
+  {
+    "id": 27,
+    "title": "A Traitor's Fate",
+    "plot": null,
+    "allHeroes": false,
+    "part": 3,
+    "page": 6,
+    "map": "scenario-maps/scenario-27.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must capture the VIP. To capture the VIP a Hero in melee range of him must use a Standard Action to knock him out. Once knocked out, he can be secured as an Objective. The Party must have secured him, or be within melee range of him after knocking him out with no Monsters within melee range at Scenario’s end.",
+      "Special Requirements: The Party must contain Inquisitor Kalth.",
+      "Scenario Overview: See pages 120-121 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "Reinforcements Clock: Add 1 turn to the Reinforcements Clock.",
+      "Reaper Bonus: Each Tier 4 Monster defeated earns 1 Treasure Card."
+    ],
+    "checks": [
+      "Capture the VIP",
+      "Defeat Trickster of Malifica",
+      "Defeat Siren of Ecstasy",
+      "Defeat Berserker of Onslaught"
+    ],
+    "monsters": [
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Noble of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Noble of Ecstasy",
+        "hp": "18/26/34",
+        "xp": 30
+      },
+      {
+        "group": "Trickster of Malifica (Initiative 6/3):",
+        "name": "1. Trickster",
+        "hp": "20/28/36",
+        "xp": 30
+      },
+      {
+        "group": "Berserker of Onslaught Mob (Initiative 6/0):",
+        "name": "1: Berserker",
+        "hp": "44/52/60",
+        "xp": 30
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Sphinct of Ruin Mob (Initiative 3/1):",
+        "name": "1: Sphinct",
+        "hp": "36/41/46",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "Add the Scenario ‘Begin the Assault’ (M, 17) to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 28,
+    "title": "Loot Raid 2",
+    "plot": null,
+    "allHeroes": false,
+    "part": 3,
+    "page": 8,
+    "map": "scenario-maps/scenario-28.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must Secure or Control 1 Treasure Chest at Scenario’s end.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 94-95 Blood Throne Rulebook.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 random Legendary Deck Card."
+    ],
+    "checks": [
+      "Treasure Chest 1",
+      "Treasure Chest 3",
+      "Treasure Chest 2",
+      "Treasure Chest 4"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      18,
+      18,
+      18,
+      18
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 29,
+    "title": "The Goddess' Tear",
+    "plot": null,
+    "allHeroes": false,
+    "part": 3,
+    "page": 10,
+    "map": "scenario-maps/scenario-29.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must secure the objective in the indicated chest by Scenario’s end. This is the Goddess’ Tear.",
+      "Special Requirements: The Party must contain Jib Job.",
+      "Scenario Overview: See pages 132-133 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 30 Party Exp.",
+      "The Party gains ‘The Goddess’ Tear’ Quest Item.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card.",
+      "Reaper Bonus: Each Tier 4 Monster defeated earns 1 Treasure Card."
+    ],
+    "checks": [
+      "Secure the Goddess’ Tear",
+      "Noble of Ecstasy",
+      "Treasure Chest 1",
+      "Trickster of Malifica",
+      "Treasure Chest 2"
+    ],
+    "monsters": [
+      {
+        "group": "Noble of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Noble of Ecstasy",
+        "hp": "18/26/34",
+        "xp": 30
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Trickster of Malifica (Initiative 6/3):",
+        "name": "Trickster",
+        "hp": "20/28/36",
+        "xp": 30
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      0,
+      18,
+      0,
+      18
+    ],
+    "successXp": 30,
+    "survivalXp": 6
+  },
+  {
+    "id": 30,
+    "title": "Begin the Assault",
+    "plot": 9,
+    "allHeroes": false,
+    "part": 3,
+    "page": 12,
+    "map": "scenario-maps/scenario-30.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite.",
+      "Reinforcements: Tier 1 and Tier 2 Monsters."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must defeat 15 Monsters.",
+      "Special Requirements: This Scenario cannot be attempted before Campaign Turn 19.",
+      "Scenario Overview: See pages 86-87 Blood Throne Rulebook.",
+      "Benefit of Success: The Party gains an additional 60 Party Exp.",
+      "Reinforcements Clock: Add 3 turns to the Reinforcements Clock.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 Treasure Card."
+    ],
+    "checks": [
+      "Defeat 15 Monsters",
+      "Treasure Chest 2",
+      "Treasure Chest 1"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "1: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "2: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Goblin Ambusher Mob (Initiative 8/1):",
+        "name": "3: Goblin Ambusher",
+        "hp": "10/12/14",
+        "xp": 8
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "1: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Beast of Ecstasy Mob (Initiative 8/1):",
+        "name": "2: Beast of Ecstasy",
+        "hp": "14/18/22",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "1: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Taskmaster Mob (Initiative 6/0):",
+        "name": "2: Taskmaster",
+        "hp": "15/20/25",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "1: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Reaver Mob (Initiative 5/0):",
+        "name": "2: Reaver:",
+        "hp": "20/25/30",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butcher of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +2",
+      "Scenario Failure: Morale -2"
+    ],
+    "aftermath": "Add ‘The Final Battle’ (N, 18) scenario to the Campaign Map.",
+    "rule_image": null,
+    "objectiveXp": [
+      0,
+      18,
+      18
+    ],
+    "successXp": 60,
+    "survivalXp": 6
+  },
+  {
+    "id": 31,
+    "title": "Loot Raid 3",
+    "plot": null,
+    "allHeroes": false,
+    "part": 3,
+    "page": 14,
+    "map": "scenario-maps/scenario-31.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must Secure or Control 1 Treasure Chest at Scenario’s end.",
+      "Special Requirements: None.",
+      "Scenario Overview: See pages 94-95 Blood Throne Rulebook.",
+      "Treasure Chest Bonus: Each Treasure Chest Secured is worth 18 Party Exp and 1 random Legendary Deck Card."
+    ],
+    "checks": [
+      "Treasure Chest 1",
+      "Treasure Chest 3",
+      "Treasure Chest 2",
+      "Treasure Chest 4"
+    ],
+    "monsters": [
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "1: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Assassin Mob (Initiative 9/1):",
+        "name": "2: Assassin",
+        "hp": "9/12/15",
+        "xp": 12
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "1: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "2: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Scavenger Mob (Initiative 7/1):",
+        "name": "3: Scavenger",
+        "hp": "9/12/15",
+        "xp": 8
+      },
+      {
+        "group": "Witness of Malifica Mob (Initiative 6/0):",
+        "name": "1: Witness",
+        "hp": "23/28/33",
+        "xp": 24
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Biomancer:",
+        "hp": "19/24/29",
+        "xp": 12
+      },
+      {
+        "group": "Biomancer of Ruin Mob (Initiative 6/0):",
+        "name": "Wyrmling:",
+        "hp": "16/20/24",
+        "xp": 12
+      },
+      {
+        "group": "Djinn of Malifica Mob (Initiative 3/0):",
+        "name": "1: Djinn",
+        "hp": "29/35/41",
+        "xp": 24
+      },
+      {
+        "group": "Butchers of Ruin Mob (Initiative 3/0):",
+        "name": "1: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      },
+      {
+        "group": "Butchers of Ruin Mob (Initiative 3/0):",
+        "name": "2: Butcher:",
+        "hp": "24/29/34",
+        "xp": 12
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory: Morale +1",
+      "Scenario Failure: Morale -1"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [
+      18,
+      18,
+      18,
+      18
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 32,
+    "title": "The Final Battle",
+    "plot": 10,
+    "allHeroes": true,
+    "part": 3,
+    "page": 16,
+    "map": "scenario-maps/scenario-32.png",
+    "setup": [
+      "Monster Deployment: Belphegore is placed in his starting position as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: The Party must defeat Belphegore.",
+      "Special Requirements: This Scenario cannot be attempted before Campaign Turn 19.",
+      "In this Scenario, the player(s) use all 12 of their Heroes, disregarding Hero States. In the final battle, every Hero must answer the call!",
+      "Scenario Overview: See pages 88-89 Blood Throne Rulebook."
+    ],
+    "checks": [
+      "Defeat Belphegore"
+    ],
+    "monsters": [
+      {
+        "group": "Pillar of Sacrifice (Initiative 7/10):",
+        "name": "Pillar of Sacrifice",
+        "hp": "50",
+        "xp": 24
+      },
+      {
+        "group": "Belphagore, Lord of Sacrifice Mob (Initiative 5/2):",
+        "name": "1: Belphagore",
+        "hp": "200",
+        "xp": 180
+      },
+      {
+        "group": "Pillar of Renewal (Initiative 3/0):",
+        "name": "Pillar of Renewal",
+        "hp": "50",
+        "xp": 24
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory:",
+      "Scenario Failure:"
+    ],
+    "aftermath": "The campaign is over.",
+    "rule_image": null,
+    "objectiveXp": [
+      0
+    ],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 33,
+    "title": "Ghorgantus Attacks!",
+    "plot": null,
+    "allHeroes": false,
+    "part": 3,
+    "page": 18,
+    "map": "scenario-maps/scenario-33.png",
+    "setup": [
+      "Monster Deployment: Ghorgantus is placed in his starting position as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: Defeat Ghorgantus",
+      "Special Requirements: Morale 20+.",
+      "Scenario Overview: See pages 136-137 Blood Throne Rulebook.",
+      "Reinforcements Clock: Add 1 turn to the Reinforcements Clock."
+    ],
+    "checks": [],
+    "monsters": [
+      {
+        "group": "Ghorgantus (Initiative 4/2):",
+        "name": "1: Ghorgantus",
+        "hp": "180",
+        "xp": 180
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory:",
+      "Scenario Failure:"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 34,
+    "title": "Ghorgantus Returns!",
+    "plot": null,
+    "allHeroes": false,
+    "part": 3,
+    "page": 20,
+    "map": "scenario-maps/scenario-34.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: Defeat Ghorgantus",
+      "Special Requirements: Morale 60+.",
+      "Scenario Overview: See pages 138-139 Blood Throne Rulebook.",
+      "Reinforcements Clock: Add 1 turn to the Reinforcements Clock."
+    ],
+    "checks": [],
+    "monsters": [
+      {
+        "group": "Ghorgantus (Initiative 4/2):",
+        "name": "1: Ghorgantus",
+        "hp": "210",
+        "xp": 180
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory:",
+      "Scenario Failure:"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [],
+    "successXp": 0,
+    "survivalXp": 6
+  },
+  {
+    "id": 35,
+    "title": "Ghorgantus: The Final Battle!",
+    "plot": null,
+    "allHeroes": false,
+    "part": 3,
+    "page": 22,
+    "map": "scenario-maps/scenario-35.png",
+    "setup": [
+      "Monster Deployment: The Monsters are placed in their starting positions as shown on the map opposite."
+    ],
+    "rules": [
+      "Scenario Objectives: Defeat Ghorgantus",
+      "Special Requirements: Morale 100+.",
+      "Scenario Overview: See pages 140-141 Blood Throne Rulebook.",
+      "Reinforcements Clock: Add 1 turn to the Reinforcements Clock."
+    ],
+    "checks": [],
+    "monsters": [
+      {
+        "group": "Ghorgantus (Initiative 4/2):",
+        "name": "1: Ghorgantus",
+        "hp": "240",
+        "xp": 180
+      }
+    ],
+    "outcomes": [
+      "Scenario Victory:",
+      "Scenario Failure:"
+    ],
+    "aftermath": "None",
+    "rule_image": null,
+    "objectiveXp": [],
+    "successXp": 0,
+    "survivalXp": 6
+  }
+]

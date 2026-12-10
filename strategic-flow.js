@@ -47,6 +47,7 @@ const StrategicFlow = (() => {
   }
 
   function partyError(board, heroes) {
+    if (board.round.allHeroesScenario) return "";
     if (!heroes.some((hero) => board.round.assignments[slug(hero.name)] === "scenario")) {
       return "Assign at least one hero to the scenario.";
     }
@@ -61,7 +62,8 @@ const StrategicFlow = (() => {
   function resultError(board, heroes) {
     if (!board.round.scenario.trim()) return "Enter the scenario name first.";
     if (!board.round.outcome.trim()) return "Enter the scenario outcome first.";
-    const participants = heroes.filter((hero) => board.round.assignments[slug(hero.name)] === "scenario");
+    const participants = board.round.allHeroesScenario ? heroes
+      : heroes.filter((hero) => board.round.assignments[slug(hero.name)] === "scenario");
     if (!participants.length) return "Assign at least one hero to the scenario.";
     const missing = participants.find((hero) => !["yes", "no"].includes(board.round.knockedOut[slug(hero.name)]));
     return missing ? `Record whether ${missing.name} was knocked out.` : "";
@@ -84,6 +86,7 @@ const StrategicFlow = (() => {
     const round = board.round;
     if (round.turnResolved) return;
     const assignments = { ...round.assignments };
+    const allHeroes = Boolean(round.allHeroesScenario);
     const skipCrisisXp = round.legacy && round.legacyCrisisXp === "yes";
     heroes.forEach((hero) => {
       const id = slug(hero.name);
@@ -95,15 +98,19 @@ const StrategicFlow = (() => {
         (!["scenario", "crisis"].includes(role) && round.checks["resolve-2"]));
       if (role === "crisis" && !skipCrisisXp) stateFor(hero).xp += 50;
       if (!skipStates) {
-        if (role === "scenario" && round.knockedOut[id] === "yes") board.heroStates[id] = "Injured";
-        else if (role === "scenario" || role === "crisis") {
+        if ((role === "scenario" || allHeroes) && round.knockedOut[id] === "yes") board.heroStates[id] = "Injured";
+        else if (role === "scenario" || role === "crisis" || allHeroes) {
           if (state === "Available") board.heroStates[id] = "Tired";
           else if (state === "Tired") board.heroStates[id] = hero.name === "Inquisitor Daegon Kalth" ? "Tired" : "Exhausted";
         } else board.heroStates[id] = "Available";
       }
-      if (role === "scenario" || role === "crisis") delete round.assignments[id];
+      if (role === "scenario" || role === "crisis" || allHeroes) delete round.assignments[id];
     });
-    round.completedAssignments = assignments;
+    round.completedAssignments = allHeroes
+      ? Object.fromEntries(heroes.map((hero) => {
+        const id = slug(hero.name);
+        return [id, assignments[id] === "crisis" ? "crisis" : "scenario"];
+      })) : assignments;
     round.turnResolved = true;
   }
 

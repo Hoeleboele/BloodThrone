@@ -8,7 +8,8 @@ A mobile-first web app for tracking the 12 Blood Throne heroes through a campaig
 - **Hero roster**: every hero shows their level, XP, an HP bar and reminders for level-ups or unchosen feats and boosts.
 - **Rules reference**: the Rules button searches the official Blood Throne rules first and displays the results in the app. If a lookup fails or finds no match after two attempts, the app shows its searchable local reference instead. Hero abilities, feats and equipment choices include buttons for related entries; ambiguous enhanced upgrades link to both possible rules. Official lookups require internet access; the local reference remains available offline.
 - **Campaign board**: record the two opening scenarios, then follow the strategic turn steps through the next scenario and its resolution. Specify whether the event is a crisis, assign responders and an eligible party, and record the outcome and whether each participant was knocked out. The tracker enforces party and archetype idle limits. Existing campaigns can skip the opening and set the number of completed turns.
-- **Strategic adjustments**: enter starting resources and apply building, event, idle and scenario effects manually. Resolving the previous turn's archetype idle tasks adds 30 XP per hero; resolving the current turn adds 50 XP to crisis responders and updates hero states. Scenario XP and level-ups remain manual. Previously recorded idle tasks are assumed to have already received XP, and in-progress older turns ask whether crisis XP and hero states were already updated. Automatic resolution locks earlier steps to prevent duplicate rewards. Finishing a turn deducts 2 morale and 1 from the reinforcement clock once; a zero value displays a loss warning. Record building and inventory details in the camp notes.
+- **Scenario sheets**: choose a numbered plot scenario or side quest on the campaign board and open its separate scenario screen. Mark destroyed monsters and secured objectives, choose Victory or Defeat, and enter any other party XP. Monster, objective and applicable victory XP are shared among participating heroes, rounding each share up. Enter each hero's full survived turns (0–6); their individual XP is added automatically at the scenario's per-turn rate. Changes recalculate hero XP, including when the party changes. Killer attribution is optional. Before recording a scenario, select its party and enter every participant's survived turns; scenarios with a victory XP bonus also require Victory or Defeat. Resource rewards remain manual notes. Current older kill awards are adjusted to these rules; completed history and previous manual XP notes are not changed. Remove current scenario XP awards before switching scenarios or resetting affected heroes. Custom scenarios can be entered manually. The Final Battle includes all heroes regardless of state; check other scenario availability and special party requirements manually.
+- **Strategic adjustments**: enter starting resources and apply building, event, idle and scenario resource effects manually. Resolving the previous turn's archetype idle tasks adds 30 XP per hero; resolving the current turn adds 50 XP to crisis responders and updates hero states. Level-ups remain manual. Previously recorded idle tasks are assumed to have already received XP, and in-progress older turns ask whether crisis XP and hero states were already updated. Automatic resolution locks earlier steps to prevent duplicate rewards. Finishing a turn deducts 2 morale and 1 from the reinforcement clock once; a zero value displays a loss warning. Record building and inventory details in the camp notes.
 - **Level & XP**: set the level directly using the 1–10 level circles, or track XP. The app tells you when you have enough XP to level up (100 XP per level).
 - **HP tracker**: damage and heal buttons. Max HP includes the HP gained at levels 3, 5, 7 and 9.
 - **Stats**: every derived stat is shown with its full breakdown  on the sheet (Starting + modifiers). Feat, stat boost and equipment bonuses are added automatically, and you can add your own modifiers.
@@ -31,9 +32,12 @@ A mobile-first web app for tracking the 12 Blood Throne heroes through a campaig
 | `rules-reference.js` | Searchable game-rule reference |
 | `official-rules.js` | Official rules lookup and fallback support |
 | `strategic-flow.js` | Strategic validation and automatic hero resolution |
+| `scenario-flow.js` | Party and survival XP calculation and reversible hero awards |
 | `heroes.json` | Hero data: printed level-1 totals, equipment, feat options |
 | `sheet-data.json` | Stat breakdowns and feat rules text extracted from the hero sheet PDF |
 | `tools/extract_sheet_data.py` | Regenerates `sheet-data.json` from `blood-throne-all-hero-sheets.pdf` |
+| `scenarios.json`, `scenario-maps/` | Predefined scenario data and deployment diagrams |
+| `tools/extract_scenarios.py` | Regenerates scenario data and diagrams from the three scenario sheet PDFs |
 
 The PDFs are not included in the repository (see `.gitignore`).
 
@@ -49,7 +53,7 @@ Then open <http://localhost:8000>.
 
 ## Testing
 
-Run the official-rules lookup tests with Node.js:
+Run the tests with Node.js:
 
 ```sh
 node --test
@@ -62,6 +66,13 @@ With the hero sheet PDF placed next to `heroes.json`:
 ```sh
 pip install pypdf
 python tools/extract_sheet_data.py
+```
+
+To regenerate the scenario catalogue and diagrams, place all three scenario sheet PDFs in the repository root and run:
+
+```sh
+pip install pymupdf
+python tools/extract_scenarios.py
 ```
 
 ## Deploying

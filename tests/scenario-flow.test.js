@@ -1,0 +1,79 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const flow = require("../scenario-flow.js");
+
+const heroes = [{ id: "amara", name: "Amara" }, { id: "kijo", name: "Kijo" }];
+const scenario = { objectiveXp: [18, 10], successXp: 30, survivalXp: 6 };
+
+function setup() {
+  const states = { amara: { xp: 40 }, kijo: { xp: 20 } };
+  return { states, stateFor: (hero) => states[hero.id] };
+}
+
+test("shares monsters, secured objectives and victory XP, rounding up and adding survival", () => {
+  const sheet = {
+    kills: { one: { hero: "amara", xp: 13 }, two: { hero: "", xp: 8 } },
+    checks: { 0: true, 1: false },
+    fields: { "other-party-xp": "2" },
+    survivalTurns: { amara: 6, kijo: 0 },
+  };
+  const result = flow.calculate(sheet, scenario, ["amara", "kijo"], "Victory");
+  assert.deepEqual(result, {
+    error: "", monsterXp: 21, objectiveXp: 18, otherXp: 2, successXp: 30,
+    partyXp: 71, share: 36, byHero: { amara: 72, kijo: 36 },
+  });
+  const failed = flow.calculate(sheet, scenario, ["amara", "kijo"], "Defeat");
+  assert.equal(failed.successXp, 0);
+  assert.equal(failed.partyXp, 41);
+  assert.equal(failed.share, 21);
+});
+
+test("enforces 0–6 survived turns and the scenario-specific survival rate", () => {
+  const special = { ...scenario, survivalXp: 12 };
+  assert.equal(flow.calculate({ survivalTurns: { amara: 6 } }, special, ["amara"], "").byHero.amara, 72);
+  for (const turns of [-1, 7, 1.5, "6"]) {
+    assert.match(flow.calculate({ survivalTurns: { amara: turns } }, scenario, ["amara"], "").error, /0 and 6/);
+  }
+  for (const other of ["-1", "1.5", "not a number"]) {
+    assert.match(flow.calculate({ fields: { "other-party-xp": other } }, scenario, [], "").error, /non-negative/);
+  }
+});
+
+test("reconciles party changes and repeated calculations without double awards", () => {
+  const { states, stateFor } = setup();
+  const first = { kills: { one: { hero: "", xp: 11 } }, survivalTurns: { amara: 2 } };
+  assert.equal(flow.reconcile({}, first, scenario, ["amara"], "Defeat", heroes, stateFor).error, "");
+  assert.equal(states.amara.xp, 63);
+  const second = { ...first, survivalTurns: { amara: 2, kijo: 1 } };
+  assert.equal(flow.reconcile(first, second, scenario, ["amara", "kijo"], "Defeat", heroes, stateFor).error, "");
+  assert.deepEqual(states, { amara: { xp: 58 }, kijo: { xp: 32 } });
+  const repeat = { ...second };
+  assert.equal(flow.reconcile(second, repeat, scenario, ["amara", "kijo"], "Defeat", heroes, stateFor).error, "");
+  assert.deepEqual(states, { amara: { xp: 58 }, kijo: { xp: 32 } });
+  const removed = { ...repeat, kills: {} };
+  assert.equal(flow.reconcile(repeat, removed, scenario, ["kijo"], "Defeat", heroes, stateFor).error, "");
+  assert.deepEqual(states, { amara: { xp: 40 }, kijo: { xp: 26 } });
+});
+
+test("migrates only existing killer awards once, including when no party is selected", () => {
+  const { states, stateFor } = setup();
+  const old = { kills: { one: { hero: "amara", xp: 11 } } };
+  states.amara.xp += 11;
+  const noParty = { ...old };
+  assert.equal(flow.reconcile(old, noParty, scenario, [], "", heroes, stateFor).error, "");
+  assert.deepEqual(states, { amara: { xp: 40 }, kijo: { xp: 20 } });
+  const newParty = { ...noParty };
+  assert.equal(flow.reconcile(noParty, newParty, scenario, ["amara", "kijo"], "", heroes, stateFor).error, "");
+  assert.deepEqual(states, { amara: { xp: 46 }, kijo: { xp: 26 } });
+  assert.deepEqual(newParty.appliedXp, { amara: 6, kijo: 6 });
+});
+
+test("rejects impossible reversals atomically", () => {
+  const { states, stateFor } = setup();
+  const previous = { appliedXp: { amara: 10, kijo: 30 }, xpVersion: 1 };
+  const next = { kills: {} };
+  states.kijo.xp = 5;
+  assert.match(flow.reconcile(previous, next, scenario, [], "", heroes, stateFor).error, /Kijo/);
+  assert.deepEqual(states, { amara: { xp: 40 }, kijo: { xp: 5 } });
+  assert.equal(next.appliedXp, undefined);
+});

@@ -61,6 +61,30 @@ test("requires a scenario outcome and knockout result for each participating her
   assert.equal(flow.resultError(b, heroes), "");
 });
 
+test("final battle includes every hero without losing crisis XP or carrying idle tasks forward", () => {
+  const b = board();
+  const { states, stateFor } = sheets();
+  b.round.allHeroesScenario = true;
+  b.round.scenario = "The Final Battle";
+  b.round.outcome = "Victory";
+  b.round.assignments = { amara: "crisis", "moss-beard": "idle" };
+  b.heroStates.kijo = "Injured";
+  assert.equal(flow.partyError(b, heroes), "");
+  assert.match(flow.resultError(b, heroes), /Ajax Aurelius/);
+  for (const hero of heroes) {
+    const slug = hero.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    b.round.knockedOut[slug] = "no";
+  }
+  b.round.knockedOut.kijo = "yes";
+  assert.equal(flow.resultError(b, heroes), "");
+  flow.resolveTurn(b, heroes, stateFor);
+  assert.equal(states.Amara.xp, 50);
+  assert.equal(b.heroStates.kijo, "Injured");
+  assert.deepEqual(b.round.assignments, {});
+  assert.equal(b.round.completedAssignments["moss-beard"], "scenario");
+  assert.equal(b.round.completedAssignments.amara, "crisis");
+});
+
 test("awards previous archetype idle XP once and skips other and pre-update tasks", () => {
   const b = board();
   const { states, stateFor } = sheets();

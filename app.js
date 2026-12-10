@@ -97,6 +97,7 @@
 
   let heroes = [];
   let sheetData = {};
+  let scenarios = [];
   let leveling = {};
   let db = { version: 2, campaigns: [] };
   let campaign = null;
@@ -681,7 +682,10 @@
         if (key === "idle-1" || ["resolve-0", "resolve-1", "resolve-2"].includes(key)) {
           return `<p class="small">${esc(task)}</p>`;
         }
-        return `<label class="strategy-check"><input type="checkbox" data-strategy-check="${key}" ${round.checks[key] ? "checked" : ""}><span>${esc(task)}</span></label>`;
+        const label = round.allHeroesScenario && key === "prepare-1"
+          ? "All heroes participate, regardless of hero states."
+          : round.allHeroesScenario && key === "prepare-2" ? "Prepare all heroes, decks and equipment." : task;
+        return `<label class="strategy-check"><input type="checkbox" data-strategy-check="${key}" ${round.checks[key] ? "checked" : ""}><span>${esc(label)}</span></label>`;
       }).join("");
       const previousBlocked = (step.id === "prepare" && round.idleResolved) || (step.id === "end" && round.turnResolved);
       phaseContent = `
@@ -710,6 +714,7 @@
           ? `<p class="small">Previous idle heroes: ${esc(previousIdle.map((hero) => hero.name).join(", "))}.</p>
             ${!s.history[s.history.length - 1].idleAssignments ? '<p class="muted small">Pre-update tasks are assumed to have already received XP.</p>' : ""}` : ""}
         ${step.id === "end" ? '<p class="muted small">Finishing applies −2 morale and −1 reinforcement clock exactly once. Enter both current values first.</p>' : ""}
+        ${step.id === "scenario" ? `<a class="btn accent scenario-open" href="#/c/${esc(campaign.id)}/scenario">Open scenario screen</a>` : ""}
         ${strategyError ? `<p class="strategy-warning" role="alert">${esc(strategyError)}</p>` : ""}
         <div class="strategy-actions">
           ${stepIndex > 0 && !previousBlocked ? '<button type="button" class="btn" data-action="previous-step">Previous</button>' : ""}
@@ -726,8 +731,8 @@
       const assignment = round.assignments[slug] || "";
       const waitingOnIdle = previousIdle.includes(hero) && !assignment;
       const roleEditable = s.phase === "opening" || s.phase === "event" ||
-        (s.phase === "prepare" && assignment !== "crisis");
-      const stateLocked = ["scenario", "resolve"].includes(s.phase) && ["scenario", "crisis"].includes(assignment);
+        (s.phase === "prepare" && assignment !== "crisis" && !round.allHeroesScenario);
+      const stateLocked = ["scenario", "resolve"].includes(s.phase) && (round.allHeroesScenario || ["scenario", "crisis"].includes(assignment));
       const options = [["", "Unassigned"], ["scenario", "Scenario"], ["crisis", "Crisis"], ["idle", "Archetype idle"], ["other", "Other idle / forging"]];
       const optionMarkup = waitingOnIdle ? '<option value="" selected>Previous idle task</option>' : options.map(([value, label]) => {
         const allowed = s.phase === "opening" || value === "" || value === assignment ||
@@ -744,7 +749,7 @@
           ${optionMarkup}
         </select></label>
         ${previousIdle.includes(hero) ? '<span class="muted small strategy-hero-detail">Previous idle task (until idle resolution)</span>' : ""}
-        ${["scenario", "resolve"].includes(s.phase) && assignment === "scenario" ? `<label class="strategy-hero-detail">Was ${esc(hero.name)} knocked out?
+        ${["scenario", "resolve"].includes(s.phase) && (assignment === "scenario" || round.allHeroesScenario) ? `<label class="strategy-hero-detail">Was ${esc(hero.name)} knocked out?
           <select data-strategy-knocked-out="${slug}">
             <option value="" ${!round.knockedOut[slug] ? "selected" : ""}>Choose yes or no</option>
             <option value="yes" ${round.knockedOut[slug] === "yes" ? "selected" : ""}>Yes</option>
@@ -753,14 +758,14 @@
       </div>`;
     }).join("");
     const assignmentWarnings = [];
-    const party = heroes.filter((hero) => round.assignments[slugify(hero.name)] === "scenario");
+    const party = round.allHeroesScenario ? heroes : heroes.filter((hero) => round.assignments[slugify(hero.name)] === "scenario");
     const partyLevel = party.length ? Math.ceil(party.reduce((sum, hero) => sum + stateFor(hero).level, 0) / party.length) : null;
     ["Martial", "Skill", "Arcane"].forEach((archetype) => {
       const group = heroes.filter((hero) => hero.archetype === archetype);
-      if (group.filter((hero) => round.assignments[slugify(hero.name)] === "scenario").length > 2) {
+      if (!round.allHeroesScenario && group.filter((hero) => round.assignments[slugify(hero.name)] === "scenario").length > 2) {
         assignmentWarnings.push(`More than two ${archetype} heroes are assigned to the scenario.`);
       }
-      if (group.filter((hero) => round.assignments[slugify(hero.name)] === "idle").length > 1) {
+      if (!round.allHeroesScenario && group.filter((hero) => round.assignments[slugify(hero.name)] === "idle").length > 1) {
         assignmentWarnings.push(`More than one ${archetype} hero has an archetype idle task.`);
       }
     });
@@ -768,20 +773,26 @@
       const slug = slugify(hero.name);
       const state = s.heroStates[slug] || "Available";
       const assignment = round.assignments[slug];
-      if (assignment === "scenario" && !["Available", "Tired"].includes(state)) {
+      if (!round.allHeroesScenario && assignment === "scenario" && !["Available", "Tired"].includes(state)) {
         assignmentWarnings.push(`${hero.name} is ${state.toLowerCase()} and cannot join the scenario.`);
       }
-      if (assignment === "idle" && state !== "Available") {
+      if (!round.allHeroesScenario && assignment === "idle" && state !== "Available") {
         assignmentWarnings.push(`${hero.name} must be available for an archetype idle task.`);
       }
     });
     const history = [...s.history].reverse().map((entry) => `
       <li><strong>${esc(entry.label)}: ${esc(entry.scenario)}</strong>${entry.outcome ? ` · ${esc(entry.outcome)}` : ""}
         ${entry.event ? `<div>Event: ${esc(entry.event)}</div>` : ""}
+        ${entry.allHeroesScenario ? '<div>All heroes participated, including any crisis responders.</div>' : ""}
         ${entry.assignments ? `<div>${esc(entry.assignments)}</div>` : ""}
         ${entry.notes ? `<div class="preserve-lines">${esc(entry.notes)}</div>` : ""}
         ${entry.resources ? `<div class="muted small">Clock ${esc(entry.resources.clock)} · Morale ${esc(entry.resources.morale)} · Gold ${esc(entry.resources.gold === null ? "—" : entry.resources.gold)} · Supplies ${esc(entry.resources.supplies === null ? "—" : entry.resources.supplies)}</div>` : ""}
+        ${entry.scenarioSheet && scenarioFor(entry)
+          ? `<details><summary>Recorded scenario sheet</summary>${renderScenarioSheet(scenarioFor(entry), entry.scenarioSheet, true, null, entry.outcome)}</details>` : ""}
       </li>`).join("");
+    const selectedScenario = scenarios.find((item) => item.id === round.scenarioId);
+    const scenarioOptions = (items) => items.map((item) =>
+      `<option value="${item.id}" ${selectedScenario === item ? "selected" : ""}>${esc(item.plot ? `Plot ${item.plot}: ${item.title}` : item.title)}</option>`).join("");
 
     app.innerHTML = `
       <div class="strategy-board">
@@ -795,15 +806,24 @@
         ${s.phase !== "ready" ? `<section class="card">
           <h2>Current scenario</h2>
           <div class="strategy-fields">
-            <label>Scenario<input type="text" maxlength="120" data-strategy-round="scenario" value="${esc(round.scenario)}" placeholder="Name or map location"></label>
+            <label>Predefined scenario
+              <select data-scenario-select>
+                <option value="">Custom scenario</option>
+                <optgroup label="Plot scenarios">${scenarioOptions(scenarios.filter((item) => item.plot))}</optgroup>
+                <optgroup label="Side quests">${scenarioOptions(scenarios.filter((item) => !item.plot))}</optgroup>
+              </select>
+            </label>
+            <label>Scenario<input type="text" maxlength="120" data-strategy-round="scenario" value="${esc(round.scenario)}" placeholder="Name or map location" ${selectedScenario ? "readonly" : ""}></label>
             <label>Outcome<input type="text" maxlength="120" data-strategy-round="outcome" value="${esc(round.outcome)}" placeholder="e.g. victory or defeat"></label>
             ${s.phase !== "opening" ? `<label>Random event / crisis<input type="text" maxlength="160" data-strategy-round="event" value="${esc(round.event)}"></label>` : ""}
             <label>Turn notes<textarea rows="3" data-strategy-round="notes" placeholder="Rewards, idle effects, mandatory next scenario...">${esc(round.notes)}</textarea></label>
           </div>
+          <a class="btn accent scenario-open" href="#/c/${esc(campaign.id)}/scenario">Open scenario screen</a>
         </section>` : ""}
         <section class="card">
           <h2>Hero states &amp; assignments</h2>
-          <p class="muted small">Assign crisis responders during the event and choose the party and idle tasks during preparation. Scenario and crisis heroes return at resolution; idle tasks finish next turn. Level-ups and scenario XP are managed on hero sheets.</p>
+          <p class="muted small">Assign crisis responders during the event and choose the party and idle tasks during preparation. Scenario and crisis heroes return at resolution; idle tasks finish next turn. Scenario XP is managed on the scenario screen; level-ups are managed on hero sheets.</p>
+          ${round.allHeroesScenario ? '<p class="callout">All heroes participate regardless of state. Existing scenario and idle assignments are ignored; crisis responders still receive crisis XP, and no current-turn idle assignments are recorded.</p>' : ""}
           ${partyLevel === null ? "" : `<p class="small">Selected party average level: <strong>${partyLevel}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>`}
           ${["prepare", "scenario"].includes(s.phase) ? assignmentWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("") : ""}
           <div class="strategy-heroes">${heroRows}</div>
@@ -818,6 +838,199 @@
           ${history ? `<ol class="strategy-history">${history}</ol>` : '<p class="muted small">No scenarios recorded yet.</p>'}
         </section>
       </div>`;
+  }
+
+  function scenarioFor(round) {
+    if (round.scenarioId) return scenarios.find((item) => item.id === round.scenarioId) || null;
+    if (!round.scenario.trim()) return null;
+    return { title: round.scenario, custom: true, setup: [], rules: [], checks: [], monsters: [], outcomes: [] };
+  }
+
+  function scenarioKey(round) {
+    return round.scenarioId || "custom";
+  }
+
+  function currentScenarioSheet(round) {
+    round.scenarioSheets = round.scenarioSheets || {};
+    const key = scenarioKey(round);
+    return round.scenarioSheets[key] = round.scenarioSheets[key] || {};
+  }
+
+  function scenarioMonsters(scenario, sheet) {
+    return [
+      ...scenario.monsters.map((monster, index) => ({ key: `base-${index}`, monster })),
+      ...(sheet.extraMonsters || []).map((monster) => ({ key: `extra-${monster.id}`, monster, extra: true })),
+    ];
+  }
+
+  function monsterTemplates() {
+    const templates = new Map();
+    scenarios.flatMap((scenario) => scenario.monsters).forEach((monster) => {
+      const name = monster.name.replace(/^\d+[:.]\s*/, "").replace(/:$/, "");
+      const key = `${name}|${monster.group}|${monster.xp}`;
+      if (!templates.has(key)) templates.set(key, { name, group: monster.group, xp: monster.xp });
+    });
+    return [...templates.values()];
+  }
+
+  function scenarioHeroes(round) {
+    if (!round || round.allHeroesScenario) return heroes;
+    const assignments = round.completedAssignments || round.assignments;
+    return heroes.filter((hero) => assignments[slugify(hero.name)] === "scenario");
+  }
+
+  function changeScenario(round, change = () => {}) {
+    const scenario = scenarioFor(round);
+    if (!scenario) return "Choose a scenario first.";
+    const previous = currentScenarioSheet(round);
+    const next = {
+      ...previous, fields: { ...previous.fields }, checks: { ...previous.checks },
+      kills: { ...previous.kills }, survivalTurns: { ...previous.survivalTurns },
+      extraMonsters: [...(previous.extraMonsters || [])],
+    };
+    change(next);
+    const party = scenarioHeroes(round).map((hero) => slugify(hero.name));
+    const roster = heroes.map((hero) => ({ ...hero, id: slugify(hero.name) }));
+    const result = ScenarioFlow.reconcile(previous, next, scenario, party, round.outcome, roster, stateFor);
+    if (result.error) return result.error;
+    round.scenarioSheets[scenarioKey(round)] = next;
+    return "";
+  }
+
+  function scenarioCompletionError(round) {
+    const scenario = scenarioFor(round);
+    if (!scenario) return "Choose or enter a scenario first.";
+    const party = scenarioHeroes(round);
+    if (!party.length) return "Select the heroes who participated on the scenario screen.";
+    const sheet = currentScenarioSheet(round);
+    const missing = party.find((hero) => !Number.isInteger((sheet.survivalTurns || {})[slugify(hero.name)]));
+    if (missing) return `Enter the full turns survived by ${missing.name} on the scenario screen.`;
+    if (scenario.successXp && !ScenarioFlow.hasKnownOutcome(round.outcome)) {
+      return "Choose Victory or Defeat on the scenario screen to calculate the success bonus.";
+    }
+    return "";
+  }
+
+  function renderScenario() {
+    const round = strategicState().round;
+    const scenario = scenarioFor(round);
+    titleEl.textContent = "Scenario";
+    document.title = `Scenario – ${campaign.name}`;
+    backBtn.hidden = false;
+    backBtn.setAttribute("aria-label", "Back to campaign board");
+    const back = `<a class="link" href="#/c/${esc(campaign.id)}/strategy">← Back to campaign board</a>`;
+    if (!scenario) {
+      app.innerHTML = `<section class="card">${back}<p class="error">Choose or enter a scenario on the campaign board first.</p></section>`;
+      return;
+    }
+    app.innerHTML = `<div class="strategy-board"><section class="card">
+      ${back}
+      <label class="strategy-field">Outcome<select data-scenario-result>
+        <option value="" ${!round.outcome ? "selected" : ""}>Not recorded</option>
+        <option value="Victory" ${ScenarioFlow.isVictory(round.outcome) ? "selected" : ""}>Victory</option>
+        <option value="Defeat" ${ScenarioFlow.hasKnownOutcome(round.outcome) && !ScenarioFlow.isVictory(round.outcome) ? "selected" : ""}>Defeat</option>
+        ${round.outcome && !ScenarioFlow.hasKnownOutcome(round.outcome) ? `<option value="${esc(round.outcome)}" selected>${esc(round.outcome)} (choose Victory or Defeat)</option>` : ""}
+      </select></label>
+      ${renderScenarioSheet(scenario, currentScenarioSheet(round), false, round)}
+      <a class="btn scenario-open" href="#/c/${esc(campaign.id)}/strategy">Back to campaign board</a>
+    </section></div>`;
+  }
+
+  function renderScenarioSheet(scenario, state, readonly = false, round = null, recordedOutcome = "") {
+    const fields = state.fields || {};
+    const checks = state.checks || {};
+    const kills = state.kills || {};
+    const legacyHistory = readonly && !state.xpVersion;
+    const disabled = readonly ? "disabled" : "";
+    const numberField = (key, label) => `<label>${esc(label)}<input type="number" min="0" step="1" inputmode="numeric"
+      data-scenario-field="${esc(key)}" value="${esc(fields[key] === undefined ? "" : fields[key])}" ${disabled}></label>`;
+    const eligible = round ? scenarioHeroes(round) : heroes.filter((hero) => Object.prototype.hasOwnProperty.call(state.appliedXp || {}, slugify(hero.name)));
+    const eligibleIds = eligible.map((hero) => slugify(hero.name));
+    const result = ScenarioFlow.calculate(state, scenario, eligibleIds, round ? round.outcome : recordedOutcome);
+    const phase = round ? strategicState().phase : "";
+    const partyEditable = round && !round.allHeroesScenario && !round.turnResolved &&
+      ["opening", "prepare", "scenario", "resolve"].includes(phase);
+    const partyRows = (readonly ? eligible : heroes).map((hero) => {
+      const id = slugify(hero.name);
+      const selected = eligible.includes(hero);
+      const role = round && round.assignments[id];
+      const canChoose = partyEditable && (!role || role === "scenario");
+      const turns = (state.survivalTurns || {})[id];
+      return `<div class="scenario-party-row">
+        <label><input type="checkbox" data-scenario-party="${esc(id)}" ${selected ? "checked" : ""} ${canChoose ? "" : "disabled"}> ${esc(hero.name)}</label>
+        ${selected ? `<label>Full turns survived <input type="number" min="0" max="6" step="1" inputmode="numeric"
+          data-scenario-turns="${esc(id)}" value="${turns === undefined ? "" : esc(turns)}" placeholder="0–6" ${disabled}></label>` : ""}
+      </div>`;
+    }).join("");
+    const monsters = scenarioMonsters(scenario, state).map(({ key, monster, extra }) => {
+      const kill = kills[key];
+      const killer = kill && kill.hero;
+      const options = heroes.filter((hero) => eligible.includes(hero) || slugify(hero.name) === killer)
+        .map((hero) => `<option value="${esc(slugify(hero.name))}" ${slugify(hero.name) === killer ? "selected" : ""}>${esc(hero.name)}</option>`).join("");
+      return `<div class="scenario-monster">
+        <span>${esc(monster.group)}<br><strong>${esc(monster.name)}</strong> · ${esc(monster.xp)} XP</span>
+        <label>Slain by <select aria-label="${esc(`Slain by for ${monster.name}, ${monster.group}`)}" data-scenario-killer="${esc(key)}" ${disabled}>
+          <option value="" ${!kill ? "selected" : ""}>Not marked slain</option>
+          <option value="unattributed" ${kill && !killer ? "selected" : ""}>Slain (hero not specified)</option>${options}
+        </select></label>
+        ${extra && !readonly ? `<button type="button" class="link" data-action="remove-scenario-monster" data-monster-key="${esc(key)}">Remove</button>` : ""}
+      </div>`;
+    }).join("");
+    const awarded = ScenarioFlow.previousAwards(state);
+    const heroAwards = heroes.filter((hero) => Object.prototype.hasOwnProperty.call(awarded, slugify(hero.name))).map((hero) => {
+      const id = slugify(hero.name);
+      const turns = (state.survivalTurns || {})[id];
+      const breakdown = state.xpVersion && !result.error && eligibleIds.includes(id)
+        ? ` (${result.share} party + ${(turns === undefined ? 0 : turns) * (scenario.survivalXp || 6)} individual)` : "";
+      return `<li>${esc(hero.name)}: ${esc(awarded[id])} XP${esc(breakdown)}</li>`;
+    }).join("");
+    const extras = readonly ? "" : `<label class="strategy-field">Additional monster
+      <select data-extra-monster>${monsterTemplates().map((monster, index) =>
+        `<option value="${index}">${esc(monster.name)} · ${esc(monster.group)} · ${esc(monster.xp)} XP</option>`).join("")}</select></label>
+      <button type="button" class="btn" data-action="add-scenario-monster">Add monster</button>`;
+    const rewards = [["time", "Time gained"], ["morale", "Morale gained"],
+      ["supplies", "Supplies gained"], ["gold", "Gold gained"]]
+      .map(([key, label]) => numberField(key, label)).join("");
+    const oldNotes = Object.entries(fields).filter(([key, value]) =>
+      /^(scenario-xp|monster-xp|party-xp|hero-\d+-(individual|total))$/.test(key) && value !== "");
+    return `<div class="scenario-sheet">
+      <h3>${esc(scenario.custom ? "" : scenario.plot ? `Plot scenario ${scenario.plot}: ` : "Side quest: ")}${esc(scenario.title)}</h3>
+      ${scenario.custom ? "" : `<p class="muted small">Source: scenario sheets, part ${scenario.part}, page ${scenario.page}.</p>`}
+      <h4>Game board setup</h4>
+      ${scenario.setup.map((text) => `<p>${esc(text)}</p>`).join("")}
+      ${scenario.custom ? `<label class="strategy-field">Setup and objectives<textarea rows="4" data-scenario-text="setup" ${disabled}>${esc(fields.setup || "")}</textarea></label>`
+        : `<img class="scenario-map" src="${esc(scenario.map)}" alt="Deployment map and monster legend for ${esc(scenario.title)}" loading="lazy">`}
+      <h4>Objectives and special rules</h4>
+      ${scenario.rules.map((text) => `<p class="preserve-lines">${esc(text)}</p>`).join("")}
+      ${scenario.rule_image ? `<img class="scenario-rule-image" src="${esc(scenario.rule_image)}" alt="Printed treasure chest bonus dice symbols" loading="lazy">` : ""}
+      ${scenario.checks.map((text, index) => `<label class="strategy-check">
+        <input type="checkbox" data-scenario-check="${index}" ${checks[index] ? "checked" : ""} ${disabled}><span>${esc(text)}${(scenario.objectiveXp || [])[index] ? ` · ${scenario.objectiveXp[index]} party XP` : ""}</span></label>`).join("")}
+      <div class="scenario-fields">${numberField("campaign-turn", "Campaign turn")}</div>
+      <h4>Monsters and rewards</h4>
+      <p class="muted small">Mark each destroyed monster. Its XP is shared by the party, regardless of who defeated it.</p>
+      <div class="scenario-monsters">${monsters}</div>
+      ${extras}
+      <h4>Party and survival</h4>
+      <p class="muted small">Select all participating heroes and enter 0–6 full turns survived. Each earns ${esc(scenario.survivalXp || 6)} individual XP per turn (maximum ${(scenario.survivalXp || 6) * 6}).</p>
+      ${partyRows}
+      ${!readonly && !eligible.length ? '<p class="strategy-warning">Select the participating heroes to distribute party XP.</p>' : ""}
+      <h4>Party XP</h4>
+      ${legacyHistory ? '<p class="muted small">This completed scenario was recorded under the previous XP rules and has not been recalculated.</p>' : `
+        ${numberField("other-party-xp", "Other party XP (additional objectives or bonuses)")}
+        ${result.error ? `<p class="strategy-warning" role="alert">${esc(result.error)}</p>` : `<p>Monsters: ${esc(result.monsterXp)} · Objectives: ${esc(result.objectiveXp)} · Success bonus: ${esc(result.successXp)} · Other: ${esc(result.otherXp)}</p>
+          <p>Party XP: <strong>${esc(result.partyXp)}</strong> · Share per hero: <strong>${esc(result.share)}</strong> (rounded up)</p>`}
+        ${scenario.successXp && !ScenarioFlow.hasKnownOutcome(round ? round.outcome : recordedOutcome) ? '<p class="strategy-warning">Choose Victory or Defeat to determine the success bonus.</p>' : ""}`}
+      <p class="muted small">The amounts below have been applied to hero XP${state.xpVersion ? " and include individual survival XP" : ""}.</p>
+      ${heroAwards ? `<ul>${heroAwards}</ul>` : ""}
+      <h4>Other rewards</h4>
+      <p class="muted small">These resource fields are notes and must be applied to the campaign board manually.</p>
+      <div class="scenario-fields">${rewards}</div>
+      ${oldNotes.length ? `<details><summary>Previous manual XP notes</summary>${oldNotes.map(([key, value]) => `<p>${esc(key)}: ${esc(value)}</p>`).join("")}</details>` : ""}
+      <details><summary>Victory, failure and aftermath</summary>
+        ${scenario.outcomes.map((text) => `<p>${esc(text)}</p>`).join("")}
+        ${scenario.aftermath ? `<p><strong>Aftermath:</strong> ${esc(scenario.aftermath)}</p>` : ""}
+      </details>
+    </div>`;
   }
 
   // ---------- rendering: hero sheet ----------
@@ -1111,8 +1324,9 @@
   // ---------- routing ----------
 
   function parseRoute() {
-    const m = /^#\/c\/([a-z0-9]+)(?:\/(strategy)|\/hero\/([a-z0-9-]+))?$/.exec(location.hash);
-    return m ? { campaignId: m[1], strategy: !!m[2], heroSlug: m[3] || null } : { campaignId: null, strategy: false, heroSlug: null };
+    const m = /^#\/c\/([a-z0-9]+)(?:\/(strategy|scenario)|\/hero\/([a-z0-9-]+))?$/.exec(location.hash);
+    return m ? { campaignId: m[1], strategy: m[2] === "strategy", scenario: m[2] === "scenario", heroSlug: m[3] || null }
+      : { campaignId: null, strategy: false, scenario: false, heroSlug: null };
   }
 
   function currentHero() {
@@ -1123,7 +1337,7 @@
   function route() {
     closeMenu();
     strategyError = "";
-    const { campaignId, strategy } = parseRoute();
+    const { campaignId, strategy, scenario } = parseRoute();
     campaign = campaignId ? findCampaign(campaignId) : null;
     if (campaignId && !campaign) {
       location.replace("#/");
@@ -1131,7 +1345,20 @@
     }
     renderMenu();
     if (!campaign) return renderStart();
+    if (campaign.strategic && campaign.strategic.round && scenarioFor(campaign.strategic.round)) {
+      const round = campaign.strategic.round;
+      const sheet = (round.scenarioSheets || {})[scenarioKey(round)];
+      if (sheet && !sheet.xpVersion) {
+        const error = changeScenario(round);
+        if (error) toast(error);
+        else {
+          save();
+          toast("Current scenario XP was recalculated using the party rules.");
+        }
+      }
+    }
     if (strategy) return renderStrategy();
+    if (scenario) return renderScenario();
     const hero = currentHero();
     if (hero) renderSheet(hero);
     else renderList();
@@ -1174,15 +1401,49 @@
         if (role === "idle" || role === "other") idleAssignments[id] = role;
       });
     }
-    s.history.push({ label, scenario: r.scenario.trim(), outcome: r.outcome.trim(), event: r.event.trim(), notes: r.notes.trim(), assignments, idleHeroes, idleAssignments, idleXpResolved: Boolean(r.legacy), resources });
+    s.history.push({ label, scenario: r.scenario.trim(), outcome: r.outcome.trim(), event: r.event.trim(), notes: r.notes.trim(), assignments, idleHeroes, idleAssignments, idleXpResolved: Boolean(r.legacy), resources,
+      allHeroesScenario: Boolean(r.allHeroesScenario),
+      scenarioId: r.scenarioId || null, scenarioSheet: (r.scenarioSheets || {})[scenarioKey(r)] || null });
     s.round = newStrategicRound();
   }
 
+  let refreshingStrategy = false;
   function refreshStrategy() {
+    if (refreshingStrategy) return;
+    refreshingStrategy = true;
+    try {
+      if (app.contains(document.activeElement)) document.activeElement.blur();
+      save();
+      const y = window.scrollY;
+      if (parseRoute().scenario) renderScenario();
+      else renderStrategy();
+      window.scrollTo(0, y);
+    } finally {
+      refreshingStrategy = false;
+    }
+  }
+
+  function deferStrategyRefresh() {
     save();
-    const y = window.scrollY;
-    renderStrategy();
-    window.scrollTo(0, y);
+    setTimeout(() => {
+      if (campaign && (parseRoute().strategy || parseRoute().scenario)) refreshStrategy();
+    }, 0);
+  }
+
+  function hasScenarioAwards(round, heroId = "") {
+    return Object.values(round.scenarioSheets || {}).some((sheet) =>
+      Object.entries(ScenarioFlow.previousAwards(sheet)).some(([id, xp]) => xp > 0 && (!heroId || id === heroId)));
+  }
+
+  function setHeroXp(state, hero, value) {
+    const round = campaign.strategic && campaign.strategic.round;
+    const awarded = round ? Object.values(round.scenarioSheets || {}).reduce((sum, sheet) =>
+      sum + (ScenarioFlow.previousAwards(sheet)[slugify(hero.name)] || 0), 0) : 0;
+    if (value < awarded) {
+      toast(`Adjust scenario XP before reducing ${hero.name}'s XP below ${awarded}.`);
+      return;
+    }
+    state.xp = value;
   }
 
   function handleStrategyAction(action) {
@@ -1191,6 +1452,10 @@
     const index = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
     strategyError = "";
     if (action === "skip-opening" && s.phase === "opening") {
+      if (hasScenarioAwards(s.round)) {
+        toast("Remove the current scenario's XP awards before skipping the opening.");
+        return true;
+      }
       if (!confirm("Skip the remaining opening scenarios? Use this for a campaign that has already finished them.")) return true;
       s.openingCompleted = 2;
       s.phase = "ready";
@@ -1202,6 +1467,11 @@
       }
       if (!s.round.outcome.trim()) {
         toast("Enter the scenario outcome first.");
+        return true;
+      }
+      const completionError = scenarioCompletionError(s.round) || changeScenario(s.round);
+      if (completionError) {
+        toast(completionError);
         return true;
       }
       recordScenario(s, `Opening ${s.openingCompleted + 1}`, null);
@@ -1231,6 +1501,11 @@
       if (s.phase === "idle") StrategicFlow.resolveIdle(s, heroes, stateFor);
       if (s.phase === "resolve") StrategicFlow.resolveTurn(s, heroes, stateFor);
       s.phase = STRATEGIC_STEPS[index + 1].id;
+      if (s.phase === "scenario") {
+        save();
+        location.hash = `#/c/${campaign.id}/scenario`;
+        return true;
+      }
     } else if (action === "finish-turn" && s.phase === "end") {
       if (!s.round.scenario.trim()) {
         toast("Enter the scenario name first.");
@@ -1244,7 +1519,17 @@
         toast("Set morale and the reinforcement clock first.");
         return true;
       }
+      const completionError = scenarioCompletionError(s.round);
+      if (completionError) {
+        toast(completionError);
+        return true;
+      }
       if (!confirm("Finish this turn and reduce morale by 2 and the reinforcement clock by 1?")) return true;
+      const xpError = changeScenario(s.round);
+      if (xpError) {
+        toast(xpError);
+        return true;
+      }
       s.resources.morale = Math.max(0, s.resources.morale - 2);
       s.resources.clock = Math.max(0, s.resources.clock - 1);
       recordScenario(s, `Turn ${s.turn}`, { ...s.resources });
@@ -1266,6 +1551,40 @@
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const action = btn.dataset.action;
+    if (campaign && parseRoute().scenario && ["add-scenario-monster", "remove-scenario-monster"].includes(action)) {
+      const round = strategicState().round;
+      const scenario = scenarioFor(round);
+      if (!scenario) {
+        toast("Choose a scenario before adding or removing monsters.");
+        return;
+      }
+      const sheet = currentScenarioSheet(round);
+      if (action === "add-scenario-monster") {
+        const selected = app.querySelector("[data-extra-monster]");
+        const template = monsterTemplates()[Number(selected.value)];
+        if (!template) {
+          toast("Choose a valid monster.");
+          return;
+        }
+        const error = changeScenario(round, (next) => {
+          next.extraMonsters.push({ ...template, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) });
+        });
+        if (error) toast(error);
+      } else {
+        const item = scenarioMonsters(scenario, sheet).find((monster) => monster.extra && monster.key === btn.dataset.monsterKey);
+        if (!item) {
+          toast("That monster could not be found.");
+          return;
+        }
+        const error = changeScenario(round, (next) => {
+          delete next.kills[item.key];
+          next.extraMonsters = next.extraMonsters.filter((monster) => `extra-${monster.id}` !== item.key);
+        });
+        if (error) toast(error);
+      }
+      refreshStrategy();
+      return;
+    }
     if (handleStrategyAction(action)) return;
     switch (action) {
       case "hp":
@@ -1285,7 +1604,7 @@
         toast("Level up! Check your new choices.");
         break;
       case "xp":
-        update((s) => { s.xp = Math.max(0, s.xp + toInt(btn.dataset.delta)); });
+        update((s, hero) => { setHeroXp(s, hero, Math.max(0, s.xp + toInt(btn.dataset.delta))); });
         break;
       case "clear-feat":
         update((s) => { delete s.feats[`level_${btn.dataset.level}`]; });
@@ -1299,6 +1618,10 @@
         break;
       case "reset-hero": {
         const hero = currentHero();
+        if (hero && campaign.strategic && hasScenarioAwards(campaign.strategic.round, slugify(hero.name))) {
+          toast("Remove this hero's current scenario XP awards before resetting them.");
+          break;
+        }
         if (hero && confirm(`Reset all progress for ${hero.name}?`)) {
           campaign.heroes[slugify(hero.name)] = defaultState(hero);
           save();
@@ -1323,8 +1646,116 @@
 
   app.addEventListener("change", (e) => {
     const el = e.target;
-    if (campaign && parseRoute().strategy) {
+    if (campaign && (parseRoute().strategy || parseRoute().scenario)) {
       const s = strategicState();
+      if ("scenarioSelect" in el.dataset) {
+        const selected = scenarios.find((item) => item.id === Number(el.value));
+        if ((selected ? selected.id : null) !== (s.round.scenarioId || null) && hasScenarioAwards(s.round)) {
+          toast("Remove the current scenario's XP awards before changing scenarios.");
+          refreshStrategy();
+          return;
+        }
+        const previous = { scenarioId: s.round.scenarioId, allHeroesScenario: s.round.allHeroesScenario, scenario: s.round.scenario };
+        s.round.scenarioId = selected ? selected.id : null;
+        s.round.allHeroesScenario = Boolean(selected && selected.allHeroes);
+        if (selected) s.round.scenario = selected.title;
+        const error = scenarioFor(s.round) ? changeScenario(s.round) : "";
+        if (error) {
+          Object.assign(s.round, previous);
+          toast(error);
+          refreshStrategy();
+          return;
+        }
+        delete s.round.checks["scenario-0"];
+        refreshStrategy();
+        return;
+      }
+      if ("scenarioCheck" in el.dataset) {
+        const error = changeScenario(s.round, (next) => { next.checks[el.dataset.scenarioCheck] = el.checked; });
+        if (error) toast(error);
+        refreshStrategy();
+        return;
+      }
+      if ("scenarioKiller" in el.dataset) {
+        const round = s.round;
+        const scenario = scenarioFor(round);
+        const sheet = currentScenarioSheet(round);
+        const item = scenario && scenarioMonsters(scenario, sheet).find((monster) => monster.key === el.dataset.scenarioKiller);
+        const eligible = scenarioHeroes(round);
+        if (!item || (el.value && el.value !== "unattributed" && !eligible.some((hero) => slugify(hero.name) === el.value) &&
+          (!sheet.kills || !sheet.kills[item.key] || sheet.kills[item.key].hero !== el.value))) {
+          toast("Choose a participating hero and a valid monster.");
+        } else {
+          const error = changeScenario(round, (next) => {
+            if (!el.value) delete next.kills[item.key];
+            else next.kills[item.key] = { hero: el.value === "unattributed" ? "" : el.value, xp: item.monster.xp };
+          });
+          if (error) toast(error);
+        }
+        refreshStrategy();
+        return;
+      }
+      if ("scenarioField" in el.dataset) {
+        if (!el.validity.valid) {
+          toast("Enter a non-negative whole number.");
+          refreshStrategy();
+        } else if (el.dataset.scenarioField === "other-party-xp") {
+          const error = changeScenario(s.round, (next) => { next.fields["other-party-xp"] = el.value; });
+          if (error) toast(error);
+          deferStrategyRefresh();
+        }
+        return;
+      }
+      if ("scenarioTurns" in el.dataset) {
+        const id = el.dataset.scenarioTurns;
+        if (!scenarioHeroes(s.round).some((hero) => slugify(hero.name) === id) ||
+          (el.value !== "" && (!Number.isInteger(Number(el.value)) || Number(el.value) < 0 || Number(el.value) > 6))) {
+          toast("Enter between 0 and 6 full turns survived.");
+        } else {
+          const error = changeScenario(s.round, (next) => {
+            if (el.value === "") delete next.survivalTurns[id];
+            else next.survivalTurns[id] = Number(el.value);
+          });
+          if (error) toast(error);
+        }
+        deferStrategyRefresh();
+        return;
+      }
+      if ("scenarioResult" in el.dataset) {
+        const previous = s.round.outcome;
+        s.round.outcome = el.value;
+        const error = changeScenario(s.round);
+        if (error) {
+          s.round.outcome = previous;
+          toast(error);
+        } else delete s.round.checks["scenario-0"];
+        refreshStrategy();
+        return;
+      }
+      if ("scenarioParty" in el.dataset) {
+        const id = el.dataset.scenarioParty;
+        const hero = heroes.find((item) => slugify(item.name) === id);
+        const assignment = el.checked ? "scenario" : "";
+        const previous = s.round.assignments[id];
+        const error = hero ? StrategicFlow.assignmentError(s, heroes, hero, assignment) : "Unknown hero.";
+        if (error) toast(error);
+        else {
+          if (assignment) s.round.assignments[id] = assignment;
+          else delete s.round.assignments[id];
+          const xpError = changeScenario(s.round);
+          if (xpError) {
+            if (previous) s.round.assignments[id] = previous;
+            else delete s.round.assignments[id];
+            toast(xpError);
+          } else {
+            delete s.round.knockedOut[id];
+            delete s.round.checks["prepare-1"];
+            delete s.round.checks["scenario-0"];
+          }
+        }
+        refreshStrategy();
+        return;
+      }
       if (el.dataset.strategyResource) {
         const value = el.value;
         if (value !== "" && (!Number.isSafeInteger(Number(value)) || Number(value) < 0)) {
@@ -1381,12 +1812,20 @@
         const error = hero ? StrategicFlow.assignmentError(s, heroes, hero, el.value) : "Unknown hero.";
         if (error) strategyError = error;
         else {
+          const previous = s.round.assignments[id];
           if (el.value) s.round.assignments[id] = el.value;
           else delete s.round.assignments[id];
-          delete s.round.knockedOut[id];
-          delete s.round.checks["event-1"];
-          delete s.round.checks["prepare-1"];
-          delete s.round.checks["scenario-0"];
+          const xpError = scenarioFor(s.round) ? changeScenario(s.round) : "";
+          if (xpError) {
+            if (previous) s.round.assignments[id] = previous;
+            else delete s.round.assignments[id];
+            strategyError = xpError;
+          } else {
+            delete s.round.knockedOut[id];
+            delete s.round.checks["event-1"];
+            delete s.round.checks["prepare-1"];
+            delete s.round.checks["scenario-0"];
+          }
         }
       } else if (el.dataset.strategyKnockedOut) {
         if (el.value) s.round.knockedOut[el.dataset.strategyKnockedOut] = el.value;
@@ -1399,7 +1838,7 @@
     const field = el.dataset.field;
     if (!field) return;
     if (field === "xp") {
-      update((s) => { s.xp = Math.max(0, toInt(el.value)); });
+      update((s, hero) => { setHeroXp(s, hero, Math.max(0, toInt(el.value))); });
     } else if (field === "feat") {
       update((s) => { s.feats[`level_${el.dataset.level}`] = el.value; });
     } else if (field === "boost") {
@@ -1425,16 +1864,37 @@
   });
 
   app.addEventListener("input", (e) => {
-    if (campaign && parseRoute().strategy) {
+    if (campaign && (parseRoute().strategy || parseRoute().scenario)) {
       const el = e.target;
       if (el.dataset.strategyRound) {
         const round = strategicState().round;
+        const previous = round[el.dataset.strategyRound];
         round[el.dataset.strategyRound] = el.value;
+        if (el.dataset.strategyRound === "outcome" && scenarioFor(round)) {
+          const error = changeScenario(round);
+          if (error) {
+            round.outcome = previous;
+            el.value = previous;
+            toast(error);
+            return;
+          }
+        }
         if (["scenario", "outcome"].includes(el.dataset.strategyRound)) {
           delete round.checks["scenario-0"];
           const checkbox = app.querySelector('[data-strategy-check="scenario-0"]');
           if (checkbox) checkbox.checked = false;
         }
+      }
+      else if ("scenarioField" in el.dataset && el.dataset.scenarioField !== "other-party-xp" && el.validity.valid) {
+        const round = strategicState().round;
+        const sheet = currentScenarioSheet(round);
+        sheet.fields = sheet.fields || {};
+        sheet.fields[el.dataset.scenarioField] = el.value;
+      }
+      else if ("scenarioText" in el.dataset) {
+        const sheet = currentScenarioSheet(strategicState().round);
+        sheet.fields = sheet.fields || {};
+        sheet.fields[el.dataset.scenarioText] = el.value;
       }
       else if (el.dataset.strategyField === "boardNotes") strategicState().boardNotes = el.value;
       else return;
@@ -1529,7 +1989,9 @@
   });
 
   backBtn.addEventListener("click", () => {
-    location.hash = (currentHero() || parseRoute().strategy) ? `#/c/${campaign.id}` : "#/";
+    const current = parseRoute();
+    location.hash = current.scenario ? `#/c/${campaign.id}/strategy`
+      : (currentHero() || current.strategy) ? `#/c/${campaign.id}` : "#/";
   });
 
   menu.addEventListener("click", (e) => {
@@ -1547,6 +2009,10 @@
     } else if (action === "delete") {
       deleteCampaign(campaign);
     } else if (action === "reset-all") {
+      if (campaign.strategic && hasScenarioAwards(campaign.strategic.round)) {
+        toast("Remove current scenario XP awards before resetting heroes.");
+        return;
+      }
       if (confirm(`Reset ALL heroes in "${campaign.name}"? This cannot be undone.`)) {
         campaign.heroes = {};
         save();
@@ -1590,13 +2056,15 @@
   Promise.all([
     fetch("heroes.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
     fetch("sheet-data.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-  ]).then(([heroData, extra]) => {
+    fetch("scenarios.json?v=3").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  ]).then(([heroData, extra, scenarioData]) => {
     heroes = heroData.heroes || [];
     leveling = heroData.leveling_guide || {};
     sheetData = extra || {};
+    scenarios = scenarioData;
     load();
     route();
   }).catch(() => {
-    app.innerHTML = '<p class="error">Could not load heroes.json. If you opened the file directly, serve the folder over HTTP (e.g. <code>python -m http.server</code>).</p>';
+    app.innerHTML = '<p class="error">Could not load the app data. If you opened the file directly, serve the folder over HTTP (e.g. <code>python -m http.server</code>).</p>';
   });
 })();
