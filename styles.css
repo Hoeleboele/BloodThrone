@@ -65,6 +65,58 @@ p { margin: 0.4rem 0; }
   cursor: pointer;
 }
 .icon-btn:hover, .icon-btn:focus-visible { background: rgba(255, 255, 255, 0.08); }
+.reference-open {
+  min-height: var(--tap);
+  padding: 0 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.reference-open:hover, .reference-open:focus-visible { border-color: var(--accent-2); }
+
+/* ---------- rules reference ---------- */
+
+#reference-dialog {
+  width: min(680px, calc(100% - 1.5rem));
+  max-height: 90vh;
+  padding: 1rem;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+}
+#reference-dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+.reference-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.reference-header h2 { margin: 0; }
+.reference-search { display: block; margin: 0.5rem 0 0.25rem; font-size: 0.9rem; }
+input[type="search"] {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #160f11;
+  color: var(--text);
+  font: inherit;
+}
+.reference-group h3 { margin-top: 1rem; }
+.reference-entry { padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.reference-entry h4 { margin: 0; color: var(--gold); }
+.related-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-top: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+.reference-link {
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card-2);
+  color: var(--gold);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.reference-link:hover, .reference-link:focus-visible { border-color: var(--accent-2); }
 
 .menu {
   position: fixed;
@@ -117,6 +169,27 @@ main { padding: 0.75rem; max-width: 1100px; margin: 0 auto; }
   background: var(--card-2);
 }
 .campaign-actions .link { min-height: 36px; }
+
+/* ---------- campaign board ---------- */
+
+.strategy-link { margin-bottom: 1rem; border-color: var(--gold); }
+.strategy-board { display: grid; gap: 0.75rem; }
+.strategy-resources, .strategy-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.strategy-resources label, .strategy-fields label, .strategy-field { display: grid; gap: 0.25rem; font-size: 0.9rem; }
+.strategy-fields label:last-child { grid-column: 1 / -1; }
+.strategy-checks { display: grid; gap: 0.5rem; }
+.strategy-check { display: flex; align-items: flex-start; gap: 0.6rem; }
+.strategy-check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.strategy-actions { display: flex; gap: 0.5rem; margin-top: 0.8rem; }
+.strategy-warning { color: var(--accent-2); font-weight: 600; }
+.strategy-heroes { display: grid; gap: 0.6rem; }
+.strategy-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 0.5rem; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.strategy-hero a { color: var(--gold); font-weight: 600; }
+.strategy-sheet-link { color: var(--gold); }
+.strategy-history { padding-left: 1.4rem; }
+.strategy-history li { margin-bottom: 0.8rem; overflow-wrap: anywhere; }
+.preserve-lines { white-space: pre-wrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* ---------- hero list ---------- */
 
@@ -363,9 +436,10 @@ textarea { resize: vertical; }
 .equip { padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card-2); }
 .equip-head { display: flex; flex-direction: column; }
 .upgrades { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.2rem; }
-.upgrades li { display: flex; align-items: center; gap: 0.6rem; min-height: var(--tap); }
+.upgrades li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; min-height: var(--tap); }
 .upgrades input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
 .upgrades label { flex: 1; cursor: pointer; }
+.upgrades .related-rules { flex-basis: 100%; margin: -0.3rem 0 0.35rem 2rem; }
 
 .toast {
   position: fixed;

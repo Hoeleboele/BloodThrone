@@ -1,0 +1,250 @@
+Strategic Game Rulesp.61🔗
+In this section you will learn how to manage the strategic level campaign. Here, you manage your siege camp, construct new buildings, manage your finances and choose which scenarios to send your heroes on. Remember, time and the odds are against you so choose wisely!
+
+Strategic Game Rules
+
+The Strategic Game occurs on the Campaign Map and with the Campaign Management Board where players build their Siege Camp, select Tactical Scenarios, and manage their Strategic Resources and Heroes.
+
+Please Note, the first two scenarios are played in succession without managing the Siege Camp as the Heroes have not arrived to it yet. See the Quick Play Guide for further details.
+
+The Heroes win the Campaign if they defeat Belphegore.
+
+Strategic Resourcesp.62🔗
+Reinforcement Clock: This represents the current number of turns until Belphegore’s reinforcements show up. If this hits 0, overwhelming forces swarm the alliance and the Campaign is lost.
+
+Gold: Are the financial reserves of the siege, used to purchase goods and services.
+
+Supplies: Are the building materials used to construct various Base Buildings and siege equipment.
+
+Morale: Is a measurement of the fighting spirit of the alliance force. If this number hits 0, the army flees in despair and the Campaign is lost. If Morale increases the alliance will gain benefits.
+
+Strategic Game Order of Operations:p.62🔗
+1. Campaign Turn Management
+
+2. Base Management.
+
+3. Random Event Resolution.
+
+4. Resolve Idle Heroes from previous turn.
+
+5. Choose Tactical Scenario.
+
+6. Resolve Tactical Scenario.
+
+7. End of Turn Strategic Resource Adjustments.
+
+Campaign Turn Managementp.62🔗
+1. Campaign Clock: Increase the Campaign Turn by +1 on your Campaign Management Board.
+
+Base Managementp.62🔗
+1. Complete Construction: Any construction projects from the turn prior are completed and the new Base Building’s benefits and upkeep costs will now take effect.
+
+2. Update Strategic Resources: Update Strategic Resources from any Base Buildings or successfully completed Tactical Scenarios that provide ongoing Strategic Resource adjustments.
+
+Update Strategic Resources provided by any Heroes currently performing Idle Tasks.
+
+3. New Construction: Choose to begin a new construction project or not.
+
+Note: Only 1 construction project may be started per turn. Feel free to look at the benefits of a Base Building prior to deciding to construct it or not.
+The specific requirements for constructing a Base Building can be found on its Building Token. Once construction is completed, flip the Building Token face side up to show it is completed and what benefits it provides.
+In the instance a Base Building is destroyed, remove the token. Base Buildings can be rebuilt.
+Random Event Resolutionp.62🔗
+Players shuffle the Random Event Deck and draw a number of cards as follows. Return the cards to the deck after resolving the event.
+
+Morale 1-19: Draw two cards and keep the card with the lower number.
+Morale 20-59: Draw a single card.
+Morale 60+: Draw two cards and keep the card with the higher number.
+Crisis Resolutionp.63🔗
+The specifics of this Random Event will be detailed in its description. Move the Class Token of any Hero that responds to the Crisis Resolution slot on the Campaign Management Board. They will be unavailable for this turn’s Tactical Scenario.
+
+Resolve Idle Heroes from Previous Turnp.63🔗
+Any Heroes that are currently performing Idle Tasks are removed from this state and any additional benefits are now noted. Heroes which performed an Archetype Idle gain 30 Exp., add this to their Hero Exp Log. This may result in a Hero leveling up. Remove their Class Token from the idle station they had occupied and place it back in their Hero slot on the Campaign Management Board.
+
+Choose Tactical Scenariop.63🔗
+1. Players may select any of the available Tactical Scenarios on the Campaign Map. Plot Scenarios advance the game state, are more difficult but when successfully completed add time to the Reinforcement Clock. Side Quests take time from the Reinforcement Clock but provide opportunities to gain Exp, loot, and more. Carefully consider how much time you have on the Reinforcement Clock when selecting a scenario to play.
+
+2. Prior to selecting a Scenario, Players may read the Tactical Scenario Overview in the Blood Throne Rulebook. DO NOT read the Scenario details in the Campaign Journal until a Tactical Scenario has been chosen. Some Tactical Scenarios instruct you to play a specific Scenario in the next Campaign Turn.
+
+3. If the Ghorgantus Expansion is being used, when the Party’s Morale reaches or exceeds 20 they must play Ghorgantus Attacks! (O,4) as their next scenario. When the Party’s Morale reaches or exceeds 60 they must play Ghorgantus Returns! (B,10) as their next scenario. When the Party’s Morale reaches or exceeds 100 they must play Ghorgantus: The Final Battle! (E,7) as their next scenario. In the instance the Party has 2 scenarios they are instructed to play next, Ghorgantus scenarios take precedence. Place the appropriate scenario stickers in the designated squares of the Campaign Map.
+
+Resolve Tactical Scenariop.63🔗
+Once a Tactical Scenario is selected, follow these steps:
+
+1. Form your Party:p.63🔗
+a. Only heroes that have the Available or Tired Hero State may be selected to participate in a Tactical Scenario.
+
+b. You may select no more than 2 heroes from each Archetype: Martial, Skill and Arcane.
+
+c. These restrictions could result in less than 6 Heroes being used in a Tactical Scenario.
+
+d. Remove the selected Heroes’ Class Tokens from the Campaign Management Board and set them aside. These will be used on the Initiative Tracker.
+
+2. Assign Idle Charactersp.64🔗
+A single Hero of each Archetype that has the Available Hero State that was not selected for the Tactical Scenario or is Responding to a Crisis may be assigned an Archetype Idle Task. Place their Class Token in the appropriate Archetype Idle Task slot on the Campaign Management Board.
+
+a. Martial:p.64🔗
+i. Ajax: Soldier: Ajax may man the defense of the Stockade and if the next Random Event result is Raid!, the result is ignored as Ajax leads a masterful defense of the camp.
+
+ii. Kijo: Beast Slayer: Kijo lives to battle mighty enemies. If the next Random Event is Wandering Monster, Kijo gladly crushes them in battle. The result is ignored.
+
+iii. Dalnon the Dashing: Skilled Thief: Dalnon the Dashing is a Sea-Elf of many talents, and relieving the foolish of their goods is one of them. Dalnon adds 2 Gold to the Party Inventory, just don’t ask where it came from.
+
+iv. Grey Wolf: Expert Scout: Grey Wolf is an expert scout and allows Players to read the Scenario Outline of a single available Tactical Scenario prior to the Party choosing which they will select in the Campaign Journal.
+
+b. Support:p.64🔗
+i. Amara: Strategic Foresight. Amara uses her training and keen mind to predict probabilities of coming events. You may redraw 1 Random Event Card on the next Campaign Turn.
+
+ii. Inquisitor Kalth: Halt the Witch!: Inquisitor Kalth is a master at countering the bale energies of the Arcane. If the next Random Event result is Curse!, the results are ignored.
+
+iii. Song of the Phoenix: Song of the Phoenix sings tales of the times before the Throne Wars when heroes roamed the world, inspiring the beleaguered troops. Increase Morale by +1.
+
+iv. Jib Job: Alchemy: Jib Job is a professional Alchemist and his skills are always in high demand. He goes to work in his laboratory. Add one Healing Potion Item Card to the Party Inventory.
+
+c. Arcane:p.64🔗
+i. Moss Beard: Nature’s Bounty: Moss Beard goes into the wilds to harvest some of what the land has to spare. Add +1 Supply.
+
+ii. Tatianne: Prolific Scribe: Tatianne is a diligent worker and when not in active service prefers to keep busy producing useful items for later use. Add one Dispel Scroll Item to the Party Inventory.
+
+iii. Brother Boldstand: Heal the Sick: Brother Boldstand can use his healing abilities to cure illness. If the next Random Event is Illness, the result is ignored.
+
+iv. Kar Bjornson: Prophetic Visions: Kar spends much of his time in Gnottgar where he catches glimpses of possible future events. In the following Tactical Scenario Players may grant one Hero the Lucky Inspiration prior to making an Action Roll during the course of play.
+
+During the course of the campaign, Players may find powerful Enchantments and Runes to enhance their equipment. These are relics of the time before the Throne Wars and are very rare now.
+
+Enchantments can be applied to a Hero's weapons. Once the Enchantment is used, it is permanent and cannot be removed or changed. Put the Enchantment Card in the Hero's Deck. A weapon may have 1 Enchantment.
+
+Runes can be applied to a Hero's Armor. Once the Rune is used, it is permanent and cannot be removed or changed. Put the Rune Card in the Hero's Deck. Armor may have 1 Rune.
+
+Example: Ajax is level 4 and has 3 Class Skill choices. He selects 3 Fighter Class Skills: a level 1, 2 and 4 skill. As a Fighter, he always gets the Untiring Class Ability card. Ajax is Titanborne so he automatically gets the Titanic Might Heritage Ability card. Last, he selects the Heroic Action General Skill Card.
+
+Example: Ajax takes two consumables of Healing Potion and Helm as well as a Ring of Healing magical accessory.
+
+Example: A Hero completes a Tactical Scenario and after adding up their Exp, has 107 Exp. Their Hero Level is increased to 2. Once they equal or exceed 200 Exp, they will advance to Hero Level 3, etc
+
+3. Other Idle Tasksp.65🔗
+During the course of the Campaign, additional options for Idle Tasks will become available and the specifics will be outlined in their description.
+
+4. Construct Hero Decksp.65🔗
+Players build their Hero Decks for the Heroes they selected for the Tactical Scenario.
+
+i. Each Hero always gets their Heritage Ability card.
+
+ii. Each Hero always gets their Class Ability Skill card.
+
+iii. Each Hero always selects at least one General Skill card.
+
+iv. Each Hero selects a number of Class Skill cards equal to their Available Class Skills characteristic on their Hero Board. These Skills must be at or below their current Hero Level. Note: a Player may substitute a Class Skill choice for a General Skill if they wish or have no additional Class Skill options at their current Hero Level.
+
+Note: Frequently, once a Player has built a deck they like, they may just default to these choices, only changing a few cards as needed, to make this step quick and easy.
+
+5. Equipment Managementp.65🔗
+Players assign items from the Party Inventory to characters. If the Merchant Stall has been constructed they may buy and sell items at this time.
+
+6. Equip Itemsp.65🔗
+A Hero may equip up to two Consumables and one Magical Accessory.
+
+7. Selling Itemsp.65🔗
+Any Item Card may be sold at the Merchant Stall for the Gold value listed on the card.
+
+8. Play the Tactical Scenariop.65🔗
+9. Refer to the Tactical Scenario Rules (see from page 31).p.65🔗
+10. Crisis Resolutionp.65🔗
+A Hero that was responding to a Crisis has their Class Token returned to their Hero Slot on the Campaign Management Board. They are treated as having participated in a Tactical Scenario for updating Hero States. They earn 50 Exp., add this to their Hero Exp. Log.
+
+11. Update Hero Statesp.65🔗
+Update all Hero States on the Campaign Management Board and return their Class Token to the Campaign Management Board.
+
+a. Available: The default Hero State. An Available hero is rested, free from injury and ready for adventure. A hero that did not participate in the current Tactical Scenario or Respond to a Crisis becomes Available.
+
+b. Tired: A hero that participated in the Tactical Scenario or Responded to a Crisis and was Available becomes Tired.
+
+c. Exhausted: A Hero that was Tired and participated in a Tactical Scenario or responded to a Crisis is now Exhausted. Note: Inquisitor Kalth, as the Party leader, does not become Exhausted.
+
+d. Injured: A hero that was Knocked Out in the Tactical Scenario becomes Injured.
+
+Forged Itemsp.65🔗
+As Players build up their base and have access to increasing resources, they can enhance their equipment. The Blacksmith can forge one new item per Campaign Turn. Each piece of equipment is permanently altered after this choice is made. Once a Hero has a Forged Item, notate their Hero Sheet with the stat changes and check the Forged check box to indicate an item has been upgraded and cannot be upgraded again.
+
+A single Hero with any Hero State that has not been selected for a Tactical Scenario, assigned another Idle Task or is Responding to a Crisis may have one piece of equipment upgraded so long as the Blacksmith has been built in the Siege Camp. Place their Class Token in the Blacksmith Idle slot on the Campaign Management Board while assigning Idle Tasks.
+
+Legendary Items may not be Forged.
+
+Enchantments and Runesp.65🔗
+Example: Kijo has 24 HP and earns enough Exp to hit Hero Level 3. She has Constitution 1 and the Tough General Feat which gives her an additional HP each time she levels up. Thus she would gain 1+1 (Con)+1 (Tough)= 3 HP, bringing her to 27 HP
+
+12. Level Up Heroesp.66🔗
+Any Heroes eligible to Level Up will do so now as outlined on page 66.
+
+13. Update Strategic Resourcesp.66🔗
+Add up any Strategic Resources earned during the Tactical Scenario and update the Campaign Management Board.
+
+End of Campaign Turn Resource Adjustments:p.66🔗
+The last step in a Campaign Turn is the final adjustment to Strategic Resources. To reflect the desperate nature of the Siege of the Tower of Sacrifice, every turn both Morale and the Reinforcements Clock are reduced. The Players are in a race against time and must bolster their forces' belief in the possibility of victory or they will certainly fail in their quest.
+
+Morale is reduced by 2.
+The Reinforcement Clock is reduced by 1.
+Leveling Upp.66🔗
+When a Hero equals or exceeds a multiple of 100 Exp, they increase their Hero Level by one. Refer to the following guide to Level Up your Characters.
+
+Compare your Heroes’ Exp to the scale outlined here to determine each one’s Hero Level
+
+Level 1 (0-99 Exp)
+Level 2 (100-199 Exp): May now use Level 2 Class Skills. Select a Lv 2 Class Feat.
+Level 3 (200-299 Exp): Select a Level 3 General Feat and gain HP.
+Level 4 (300-399 Exp): May now use Level 4 Class Skills. Select a Lv 4 Class Feat.
+Level 5 (400-499 Exp): Gain a Boost Stat Point and gain HP.
+Level 6 (500-599 Exp): May now use Level 6 Class Skills. Select a Lv 6 Class Feat.
+Level 7 (600-699 Exp): Select a Level 7 General Feat and gain HP.
+Level 8 (700-799 Exp): May now use Level 8 Class Skills. Select a Lv 8 Class Feat.
+Level 9 (800-899 Exp): Gain a Boost Stat Point and gain HP.
+Level 10 (900+ Exp): Gain Ultimate Class Skill.
+Upon Leveling Up, the following steps are taken:
+
+1. Gaining Hit Pointsp.66🔗
+When a Hero achieves an odd Hero Level (3, 5, 7, 9) they gain HP. The calculation is as follows: 1+Con+Modifiers=HP gained.
+
+2. Increasing Hero Characteristicsp.66🔗
+If during the course of the game you Boost a Hero's Characteristics (a Hero Characteristic may only ever be boosted once), proceed through the following steps:
+
+Boosting Might increases Power by +1.
+Boosting Constitution increases Fortitude by +1 and HP Gained Per Odd Level by +1. Note, this also applies retroactively. For example, if you were to Boost Constitution at level 5, you would gain +1 HP at that level and another +2 HP for levels 1 and 3.
+Boosting Perception increases Accuracy by +1 and Finesse by +1.
+Boosting Dexterity increases Evasion and Dexterity by +1 on their Hero Board.
+Boosting Resolve increases Metaphysics by +1 and Denial by +1.
+Boosting Intelligence increases Class Skills by +1 and Will by +1.
+Merchant Deckp.66🔗
+The Merchant Deck consists of items that players can purchase once the Merchant Stall has been constructed.
+
+Consumables are used once and then the Item Card is returned to the Merchant Deck.
+
+Potions are consumables that are typically drank by their bearer for a short term benefit.
+
+Bombs are consumables that are thrown by their bearer and have an effect on other Models.
+
+Scrolls are consumables that are used as Casting Actions to create spell-like effects.
+
+Accessories are Consumables that are worn items which are used in a variety of ways.
+
+Example: Kijo reaches Hero Level 5 and the Player decides to Boost her Constitution. In addition to gaining additional HP at her current level, she also gains HP retroactively. This means she gains an additional 2 HP from levels 1 and 3 in addition to any other HP gained during leveling up!
+
+3. Selecting Featsp.67🔗
+At Hero Levels that specify the selection of a new Feat, the controlling Player selects one of those available on the Hero Sheet. These selections are permanent.
+
+Average Party Level (AvPL)p.67🔗
+Once you have finished leveling up any of your Heroes, update your AvPL on the Campaign Management Board. This is a measurement of the overall skill of your Party and influences many other elements of the game. To determine what your AvPL is, simply add up all the Hero Levels of your Party members and divide it by the number of Heroes in your Party, rounding up. Whenever you hit a new AvPL take the following steps:
+
+Add cards to the Treasure Deck equal to your new AvPL. This gives you the chance to get better gear!
+
+Once you hit AvPL 4 and 7, be sure to use the associated HP values for Monsters.
+
+Equipment Managementp.67🔗
+Treasure Deckp.67🔗
+The treasure deck consists of Treasure Cards up to the AvPL of the Party. As the Party increases its AvPL, the cards associated with their new level are added to the deck. Set any cards which instruct you to place them back in the Treasure Deck to the side until all cards have been drawn. If any Treasure Cards are sold to the Merchant Stall, they stay in the Merchant Deck and may be purchased at a later time for double the Gold Cost listed on their card. There are multiple types of cards as outlined below.
+
+Loot: Loot cards represent resources that can be used to purchase other items. These can be gold, gems, luxury goods, etc. When Players draw a Loot Card, they update their Gold Strategic Resource on the Campaign Management Board by the amount noted on the card and then place the Loot Card back in the Treasure Deck.
+
+Crafting Materials represent uncommon ingredients or parts that can be used to make Items. When drawn, the Crafting Material Card will instruct you what type of item from the Merchant Deck you may make. Once you have done so, place this card back in the Treasure Deck.
+
+Magical Accessories are worn by the bearer and either provide a passive bonus–meaning they are always on and require no action economy to use, or are activated Once Per Game. They are retained permanently in the Party Inventory unless sold in which case they are put in the Merchant Deck and may be repurchased.
+
+Enchantments & Runes are rare magical items that can permanently empower weapons and armor. These are retained in the Party Inventory. When used on a piece of Equipment, they permanently stay in that Hero’s Deck.

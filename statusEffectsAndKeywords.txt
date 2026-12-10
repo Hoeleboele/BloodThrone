@@ -1,0 +1,181 @@
+Beneficial Status Effects
+Armored
+This Model gains +1 Damage Reduction.
+Core Rulebook p.142 · Tome of Adventure p.254
+Berserk
+This Model gains +1 Power and +1 Advantage. Any damage dice may be re-rolled. This Model must make Charge Actions if possible. This model takes 2 Raw Dice damage at the end of their Activation.
+Core Rulebook p.142 · Tome of Adventure p.254
+Braced
+While an Inactive Model, This Model has no Rear Arc.
+Getting Started p.16 · Core Rulebook p.142
+Defense
+This Model is Braced and gains +2 Evasion, Fortitude, and Will.
+Getting Started p.14-15 · Core Rulebook p.48-49, 142
+Fly
+This Model makes Move Actions ignoring vertical distance and intervening models. May still trigger Attacks of Opportunity.
+Core Rulebook p.142 · Tome of Adventure p.254
+Full Defense
+This Model is Braced and gains +4 Evasion, Fortitude, and Will.
+Core Rulebook p.49, 142 · Tome of Adventure p.254
+Hasted
+This Model gains +1 Standard Action.
+Core Rulebook p.142 · Tome of Adventure p.254
+Hidden
+Hidden models have the Hobbled status effect, and may not be targeted for Actions (including AoEs). Attacks made while Hidden count as originating in the Target Model’s rear arc. After making any Action other than a Move Action or Defend Action the Hidden Inspiration is lost. If a Hidden Model is within Short Range and LoS of an Opposing Model at the end of any Model’s Move Action, remove the Hidden status from This Model. If a model makes a Charge Action while Hidden, they remove the Hidden status after resolving the associated Attack Action.
+Getting Started p.15 · Core Rulebook p.142
+Invisible
+This model is Hidden but does not gain the Hobbled Affliction.
+Getting Started p.16 · Core Rulebook p.142
+Lucky
+This Model may re-roll any single die in their Action Dice Pool.
+Core Rulebook p.45, 142 · Tome of Adventure p.254
+Panoptic
+While the Active Model, This Model has no Rear Arc.
+Core Rulebook p.142 · Tome of Adventure p.254
+True Sight
+This Model ignores the Invisible and Hidden Inspirations, and Smoke Hazards when determining Line of Sight.
+Core Rulebook p.142 · Tome of Adventure p.235
+Harmful Status Effects
+Bleeding
+This Model takes 1 Raw Dice damage when they Activate and for every square they move.
+Core Rulebook p.142 · Tome of Adventure p.254
+Blinded
+This Model’s Accuracy and Finesse Action Roll Modifiers are 0 and cannot be increased.
+Core Rulebook p.142 · Tome of Adventure p.254
+Charmed
+This Model immediately makes a Move Action towards and an Attack Action against the nearest Friendly Model.
+Core Rulebook p.142 · Tome of Adventure p.254
+Confused
+This Model cannot use Special Actions or Special Abilities.
+Core Rulebook p.142 · Tome of Adventure p.254
+Dazzled
+This Model’s Evasion is halved.
+Core Rulebook p.142 · Tome of Adventure p.254
+Disarmed
+This Model may not make Actions with the affected weapon.
+Core Rulebook p.142 · Tome of Adventure p.254
+Dodged
+This Model may only make Move Actions, or Defense Actions.
+Core Rulebook p.142 · Tome of Adventure p.254
+Enfeebled
+This Model’s Power is reduced to 0 and cannot be increased.
+Core Rulebook p.142 · Tome of Adventure p.254
+Fear
+This Model cannot move within Short Range of the Model that gave them the Fear Affliction or target that Model with Actions. A Model may only be affected by Fear once per Tactical Scenario.
+Getting Started p.15-16 · Core Rulebook p.142
+Festering Wounds
+This Model cannot regain HP by any means.
+Core Rulebook p.142 · Tome of Adventure p.254
+Hobbled
+This Model’s Movement is halved.
+Core Rulebook p.142 · Tome of Adventure p.254
+Knocked DownRuling R-022
+This Model is Stunned and Vulnerable.
+Paralyzed
+This Model is Vulnerable and may make no Actions during its Activation.
+Core Rulebook p.142 · Tome of Adventure p.254
+Pinned
+This Model’s Movement is reduced to 0 and it may not rotate in place.
+Core Rulebook p.142 · Tome of Adventure p.254
+Resisted
+This Model may only make Move Actions, or Defense Actions.
+Core Rulebook p.142 · Tome of Adventure p.254
+Silenced
+This Model’s Metaphysics and Denial are reduced to 0 and cannot be increased.
+Core Rulebook p.142 · Tome of Adventure p.254
+Stunned
+When This Model Activates, it must use its first Standard Action to remove the Stunned Affliction.
+Core Rulebook p.142 · Tome of Adventure p.254
+Terror
+This Model immediately changes its orientation to be directly away from the Model that gave it the Terror Affliction and makes a Move Action to move as far from that model as possible. This may trigger Attacks of Opportunity.
+Core Rulebook p.142 · Tome of Adventure p.254
+Unlucky
+This Model has Disadvantage on all Actions.
+Core Rulebook p.142 · Tome of Adventure p.254
+Vulnerable
+The next Action that targets This Model is treated as having originated in This Model’s rear arc. This Status Effect is then removed.
+Getting Started p.16 · Core Rulebook p.142
+Weapon Keywordsp.143
+Keywords
+
+Accurate
+When rolling Action Dice for this weapon, Swirl count as Explosion.
+143
+Alchemy
+Once per Activation, This Model may make a Throw Action as a Simple Action.
+143
+Armor Piercing
+When rolling Action Dice for this weapon, Black Explosion count as Critical Hits.
+143
+Blocking
+This weapon may be used to make Block Actions. This weapon can never be used to Dual Wield.
+143
+Deep Wounds
+When rolling for damage, red 2 Swords count as 3 Damage.
+143
+Defensive
+This weapon may be used to Parry once per Activation without gaining the Disarmed Affliction.
+143
+Duel Wield
+These weapons may be used as a single Attack Action. Make an Action Roll for each.
+143
+Natural Weapons
+This weapon may not be used to Parry. If This Model has two identical weapons with this Keyword, This Model may Dual Wield.
+143
+Pistol
+This Ranged weapon may be used while This Model is Engaged.
+143
+Ranged
+This weapon may not be used while the bearer is Engaged, and only used once per Activation.
+143
+Thrown
+This weapon may be used in melee and/or as a Ranged weapon.
+143
+Tool
+This weapon cannot be used to make Attack Actions or Parry Actions.
+143
+Totem
+This weapon boosts Metaphysics by +1 (already included in the Heroe’s stats)
+143
+Wand
+This weapon uses Metaphysics instead of Accuracy when making Action Rolls.
+143
+
+HoT’s and DoT’sp.143
+A model may have any number of different HoT’s and DoT’s on them but no duplicates. Ie. they can have Fire, Poison and Acid, but not two of the same.
+
+The first time the model activates they take or heal 2 Raw Dice per instance of an HoT or DoT. The second time they activate they take or heal 1 Raw Dice and the HoT or DoT is then removed.
+
+Forge Upgradesp.143
+Blessed Weapon
+Cost: 5 Gold. Replace one Damage Dice with a Raw Dice in this weapons damage profile.
+143
+Custom Fit Armor
+Cost: 3 Gold. Medium and Heavy Armor only. Bearer gains +1 Movement.
+143
+Enhanced Focus
+Cost: 6 Gold. Totem keyword only. Bearer treats Swirl as Explosion when making Casting Actions.
+143
+Enhanced Tool
+Cost: 6 Gold. Tool keyword only. Bearer treats Swirl as Explosion when using Actions associated with the Tool.
+143
+Extra Pockets
+Cost: 2 Gold. Cloth and Light Armor only. Bearer may carry 1 additional Consumable Item Card.
+143
+Fortified
+Cost: 5 Gold. Cloth and Light Armor only. Bearer gains Damage Reduction +1.
+143
+Reinforced Tool
+Cost: 3 Gold. Tool keyword only. This Tool may be used to make Melee Attack Actions at 2 Damage Dice and may be used to Parry.
+143
+Shield Spikes
+Cost: 2 Gold. Shield Only. Shield Spikes deal 1 Raw Dice to the attacking Model anytime the bearer Blocks a Melee Attack Action.
+143
+Sturdy Construction
+Cost: 2 Gold. Bearer may re-roll a single Block Dice when Blocking or Parrying.
+143
+Swift Armor
+Cost: 2 Gold. Bearer’s Initiative is increased by +1
+143
+Swift Weapon
+Cost: 2 Gold. Bearer’s Initiative is increased by +1.

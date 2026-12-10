@@ -12,6 +12,7 @@
   <header class="topbar">
     <button id="back" class="icon-btn" type="button" aria-label="Back to heroes" hidden>&#8592;</button>
     <h1 id="title">Blood Throne</h1>
+    <button id="reference-btn" class="reference-open" type="button">Rules</button>
     <button id="menu-btn" class="icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#8942;</button>
   </header>
 
@@ -24,6 +25,20 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
+  <dialog id="reference-dialog" aria-labelledby="reference-title">
+    <div class="reference-header">
+      <h2 id="reference-title">Rules reference</h2>
+      <button id="reference-close" class="icon-btn" type="button" aria-label="Close rules reference">&times;</button>
+    </div>
+    <label class="reference-search" for="reference-search">Search rules, effects, keywords and upgrades</label>
+    <input id="reference-search" type="search" placeholder="Search rules" autocomplete="off">
+    <button id="reference-all" class="link" type="button" hidden>Show all rules</button>
+    <p id="reference-status" class="muted small" role="status"></p>
+    <div id="reference-results" aria-live="polite"></div>
+  </dialog>
+
+  <script src="rules-reference.js"></script>
+  <script src="official-rules.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

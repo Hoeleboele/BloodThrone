@@ -6,9 +6,12 @@ A mobile-first web app for tracking the 12 Blood Throne heroes through a campaig
 
 - **Campaigns**: the start menu lists your campaigns and lets you start a new one. Each campaign keeps its own progress for all 12 heroes, and a new campaign starts fresh at level 1. Campaigns can be renamed, exported, imported and deleted.
 - **Hero roster**: every hero shows their level, XP, an HP bar and reminders for level-ups or unchosen feats and boosts.
+- **Rules reference**: the Rules button searches the official Blood Throne rules first and displays the results in the app. If a lookup fails or finds no match after two attempts, the app shows its searchable local reference instead. Hero abilities, feats and equipment choices include buttons for related entries; ambiguous enhanced upgrades link to both possible rules. Official lookups require internet access; the local reference remains available offline.
+- **Campaign board**: record the two opening scenarios, then follow the strategic turn steps through the next scenario and its resolution. Track resources, hero states and assignments, camp notes and scenario history. Existing campaigns can skip the opening and set the number of completed turns.
+- **Strategic adjustments**: enter starting resources and apply building, event, idle and scenario effects manually. Finishing a turn deducts 2 morale and 1 from the reinforcement clock once; a zero value displays a loss warning. The board reminds you of event draws, party limits, idle XP and crisis XP, but does not apply those effects or change hero states automatically. Record building and inventory details in the camp notes.
 - **Level & XP**: set the level directly using the 1–10 level circles, or track XP. The app tells you when you have enough XP to level up (100 XP per level).
 - **HP tracker**: damage and heal buttons. Max HP includes the HP gained at levels 3, 5, 7 and 9.
-- **Stats**: every derived stat is shown with its full breakdown as printed on the sheet (Starting + modifiers). Feat, stat boost and equipment bonuses are added automatically, and you can add your own modifiers.
+- **Stats**: every derived stat is shown with its full breakdown  on the sheet (Starting + modifiers). Feat, stat boost and equipment bonuses are added automatically, and you can add your own modifiers.
 - **Feats**: level-1 feats are pre-selected. Class feats (levels 2/4/6/8) and general feats (levels 3/7) are chosen with their rules text shown. Choices above the hero's current level are locked.
 - **Stat boosts**: boost points at levels 5 and 9, plus Gifted for Kar Bjornson. A boost raises the attribute by 1, and the attribute's modifier on every stat it feeds goes up with it (for example *Constitution +2* becomes *+3*). A higher HP Gained counts for every odd level already reached. Attributes feed these stats:
   - Constitution → HP, Fortitude and HP gained
@@ -18,13 +21,15 @@ A mobile-first web app for tracking the 12 Blood Throne heroes through a campaig
   - Intelligence → Will and Class Skills
 - **Equipment upgrades**: tick upgrades as you buy them. Bonuses such as *Swift (Initiative +1)* or *Fortified (DR +1)* are applied automatically.
 - **Notes**: a notes field for each hero.
-- **Saving**: progress is saved in the browser's `localStorage`. Export a campaign to a JSON file and import it on another device or browser. Progress saved by the earlier single-campaign version is moved into a campaign called "My campaign".
+- **Saving**: progress is saved in the browser's `localStorage`. Export a campaign, including its strategic board and history, to a JSON file and import it on another device or browser. Older exports without a strategic board can still be imported. Progress saved by the earlier single-campaign version is moved into a campaign called "My campaign".
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `index.html`, `styles.css`, `app.js` | The app |
+| `rules-reference.js` | Searchable game-rule reference |
+| `official-rules.js` | Official rules lookup and fallback support |
 | `heroes.json` | Hero data: printed level-1 totals, equipment, feat options |
 | `sheet-data.json` | Stat breakdowns and feat rules text extracted from the hero sheet PDF |
 | `tools/extract_sheet_data.py` | Regenerates `sheet-data.json` from `blood-throne-all-hero-sheets.pdf` |
@@ -40,6 +45,14 @@ python -m http.server 8000
 ```
 
 Then open <http://localhost:8000>.
+
+## Testing
+
+Run the official-rules lookup tests with Node.js:
+
+```sh
+node --test
+```
 
 ## Regenerating sheet data
 

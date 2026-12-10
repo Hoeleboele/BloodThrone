@@ -62,6 +62,39 @@
     ["armor", "Armor"],
   ];
 
+  const STRATEGIC_STEPS = [
+    { id: "base", title: "Base management", tasks: [
+      "Complete last turn's construction and apply its benefits and upkeep.",
+      "Apply ongoing building, scenario and idle-hero resource effects.",
+      "Decide whether to start a construction project (at most one per turn).",
+    ] },
+    { id: "event", title: "Random event", tasks: [
+      "Draw and resolve an event using the morale guidance below.",
+      "Record any crisis and assign responding heroes; they cannot join the scenario.",
+    ] },
+    { id: "idle", title: "Resolve previous idle heroes", tasks: [
+      "Resolve remaining idle effects and return those heroes to the roster.",
+      "Add 30 XP on each hero sheet for an archetype idle task, then check for level-ups.",
+    ] },
+    { id: "prepare", title: "Choose and prepare a scenario", tasks: [
+      "Choose an available or mandatory scenario; check expansion priorities if applicable.",
+      "Select available or tired heroes, with at most two of each archetype.",
+      "Assign eligible heroes to idle tasks or forging, and prepare decks and equipment.",
+    ] },
+    { id: "scenario", title: "Play the tactical scenario", tasks: [
+      "Play the chosen scenario and record its result and rewards.",
+    ] },
+    { id: "resolve", title: "Resolve heroes and rewards", tasks: [
+      "Give each crisis responder 50 XP and update their hero state as a participant.",
+      "Update hero states: available participants become tired, tired participants become exhausted, and knocked-out heroes become injured. Kalth does not become exhausted.",
+      "Heroes who did not participate or respond to a crisis become available.",
+      "Apply XP, level-ups, scenario resources and changes to average party level.",
+    ] },
+    { id: "end", title: "End of turn", tasks: [
+      "Check that all scenario and other resource adjustments have been applied.",
+    ] },
+  ];
+
   let heroes = [];
   let sheetData = {};
   let leveling = {};
@@ -74,6 +107,18 @@
   const menuBtn = document.getElementById("menu-btn");
   const menu = document.getElementById("menu");
   const toastEl = document.getElementById("toast");
+  const referenceDialog = document.getElementById("reference-dialog");
+  const referenceSearch = document.getElementById("reference-search");
+  const referenceResults = document.getElementById("reference-results");
+  const referenceAll = document.getElementById("reference-all");
+  const referenceStatus = document.getElementById("reference-status");
+  const referenceEntries = RULE_REFERENCE.flatMap((group) => group.entries.map((entry) => ({
+    ...entry, category: group.category, source: entry.source || group.source,
+  })));
+  let selectedReference = null;
+  let officialEntries = null;
+  let referenceRequest = null;
+  let referenceTimer = null;
 
   // ---------- helpers ----------
 
@@ -100,6 +145,168 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => { toastEl.hidden = true; }, 2200);
   }
+
+  function referencesInText(text) {
+    const matches = [];
+    referenceEntries.forEach((entry) => {
+      if (entry.category === "Forge upgrades" || entry.category === "Healing and damage over time") return;
+      const names = [entry.name, ...(entry.aliases || [])];
+      const found = names.some((name) => {
+        const pattern = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (entry.category === "Weapon keywords" && !["Dual Wield", "Natural Weapons"].includes(entry.name)) {
+          return new RegExp(`\\b${pattern}\\s+keyword\\b`, "i").test(text);
+        }
+        if (entry.name === "Defense") return /\bdefense\s+(?:status|inspiration|effect)\b/i.test(text);
+        return new RegExp(`\\b${pattern}\\b`, "i").test(text);
+      });
+      if (found) matches.push(entry);
+    });
+    return matches;
+  }
+
+  function upgradeReferences(option, slot) {
+    const value = option.toLowerCase();
+    const names = [];
+    if (/\bblessed\b/.test(value)) names.push("Blessed Weapon");
+    if (/\bcustom fit\b/.test(value)) names.push("Custom Fit Armor");
+    if (/\bpockets\b/.test(value)) names.push("Extra Pockets");
+    if (/\bfortified\b/.test(value)) names.push("Fortified");
+    if (/\breinforced\b/.test(value)) names.push("Reinforced Tool");
+    if (/\bshield spikes\b/.test(value)) names.push("Shield Spikes");
+    if (/\bsturdy\b/.test(value)) names.push("Sturdy Construction");
+    if (/\bswift\b/.test(value)) names.push(slot === "armor" ? "Swift Armor" : "Swift Weapon");
+    if (/\benhanced\b/.test(value)) names.push("Enhanced Focus", "Enhanced Tool");
+    return referenceEntries.filter((entry) => entry.category === "Forge upgrades" && names.includes(entry.name));
+  }
+
+  function referenceLinks(entries) {
+    if (!entries.length) return "";
+    return `<div class="related-rules"><span>Rules:</span> ${entries.map((entry) =>
+      `<button type="button" class="reference-link" data-reference="${slugify(entry.name)}">${esc(entry.name)}</button>`).join(" ")}</div>`;
+  }
+
+  function renderLocalReference() {
+    const query = referenceSearch.value.trim().toLowerCase();
+    referenceAll.hidden = !selectedReference;
+    const groups = RULE_REFERENCE.map((group) => {
+      const entries = referenceEntries.filter((entry) => entry.category === group.category &&
+        (selectedReference ? slugify(entry.name) === selectedReference :
+          [entry.name, entry.text, entry.category, entry.source, ...(entry.aliases || [])].some((text) => text.toLowerCase().includes(query))));
+      if (!entries.length) return "";
+      return `<section class="reference-group"><h3>${esc(group.category)}</h3>${entries.map((entry) => {
+        const related = referencesInText(entry.text).filter((other) => other.name !== entry.name);
+        return `<article class="reference-entry"><h4>${esc(entry.name)}</h4><p>${esc(entry.text)}</p>
+          <p class="muted small">${esc(entry.source)}</p>${selectedReference ? referenceLinks(related) : ""}</article>`;
+      }).join("")}</section>`;
+    }).join("");
+    referenceResults.innerHTML = groups || '<p class="muted">No matching rules found.</p>';
+  }
+
+  function renderOfficialReference(entries) {
+    function renderBlocks(blocks) {
+      let html = "";
+      let listOpen = false;
+      blocks.forEach((block) => {
+        if (block.type === "li") {
+          if (!listOpen) html += "<ul>";
+          listOpen = true;
+          html += `<li>${esc(block.text)}</li>`;
+        } else {
+          if (listOpen) html += "</ul>";
+          listOpen = false;
+          html += block.type === "h" ? `<h5>${esc(block.text)}</h5>` : `<p>${esc(block.text)}</p>`;
+        }
+      });
+      return html + (listOpen ? "</ul>" : "");
+    }
+    const groups = new Map();
+    entries.forEach((entry) => {
+      if (!groups.has(entry.category)) groups.set(entry.category, []);
+      groups.get(entry.category).push(entry);
+    });
+    referenceResults.innerHTML = [...groups].map(([category, items]) => `
+      <section class="reference-group"><h3>${esc(category)}</h3>
+        ${items.map((entry) => `<article class="reference-entry">
+          <h4>${esc(entry.name)}</h4>
+          ${renderBlocks(entry.blocks)}
+          ${entry.badge && entry.badge !== "As printed" ? `<p class="muted small">${esc(entry.badge)}</p>` : ""}
+          ${entry.page ? `<p class="muted small">${typeof entry.page === "number" ? `Core Rulebook p.${esc(entry.page)}` : esc(entry.page)}</p>` : ""}
+          ${selectedReference ? referenceLinks(referencesInText(entry.text).filter((other) => slugify(other.name) !== selectedReference)) : ""}
+        </article>`).join("")}
+      </section>`).join("");
+  }
+
+  function cancelReferenceLookup() {
+    clearTimeout(referenceTimer);
+    if (referenceRequest) referenceRequest.abort();
+    referenceRequest = null;
+  }
+
+  async function lookupReference() {
+    cancelReferenceLookup();
+    const controller = new AbortController();
+    referenceRequest = controller;
+    const localEntry = selectedReference && referenceEntries.find((entry) => slugify(entry.name) === selectedReference);
+    const selectedNames = localEntry ? [localEntry.name, ...(localEntry.aliases || [])] : null;
+    const query = referenceSearch.value;
+    referenceAll.hidden = !selectedReference;
+    referenceStatus.textContent = "Searching the official rules...";
+    referenceResults.innerHTML = "";
+    try {
+      const lookup = await OfficialRules.lookup({ cached: officialEntries, query, selectedNames, signal: controller.signal });
+      if (controller.signal.aborted) return;
+      officialEntries = lookup.entries;
+      if (lookup.result.length) {
+        referenceStatus.textContent = "Showing official Blood Throne rules.";
+        renderOfficialReference(lookup.result);
+      } else {
+        referenceStatus.textContent = lookup.reason === "unavailable"
+          ? "Official rules unavailable after two attempts. Showing the local reference."
+          : "No matching official rule after two attempts. Showing the local reference.";
+        renderLocalReference();
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        referenceStatus.textContent = "Could not search the official rules. Showing the local reference.";
+        console.error("Official rules lookup failed:", error);
+        renderLocalReference();
+      }
+    } finally {
+      if (referenceRequest === controller) referenceRequest = null;
+    }
+  }
+
+  function openReference(id) {
+    selectedReference = id || null;
+    referenceSearch.value = "";
+    if (!referenceDialog.open) referenceDialog.showModal();
+    referenceSearch.focus();
+    referenceDialog.scrollTop = 0;
+    lookupReference();
+  }
+
+  document.getElementById("reference-btn").addEventListener("click", () => openReference());
+  document.getElementById("reference-close").addEventListener("click", () => referenceDialog.close());
+  referenceSearch.addEventListener("input", () => {
+    selectedReference = null;
+    cancelReferenceLookup();
+    referenceAll.hidden = true;
+    referenceStatus.textContent = "Searching the official rules...";
+    referenceResults.innerHTML = "";
+    referenceTimer = setTimeout(lookupReference, 300);
+  });
+  referenceAll.addEventListener("click", () => openReference());
+  referenceDialog.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-reference]");
+    if (link) openReference(link.dataset.reference);
+  });
+  referenceDialog.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      referenceDialog.close();
+    }
+  });
+  referenceDialog.addEventListener("close", cancelReferenceLookup);
 
   /** Parse bonuses like "Swift Gladius (Initiative +1)", "Fortified (DR +1)" or "Pockets (+1 Consumable Card)". */
   function parseOptionBonuses(text) {
@@ -170,6 +377,23 @@
       updated: now,
       heroes: heroesState || {},
     };
+  }
+
+  function newStrategicState() {
+    return {
+      openingCompleted: 0, turn: 0, phase: "opening",
+      resources: { gold: null, supplies: null, morale: null, clock: null },
+      boardNotes: "", heroStates: {}, round: newStrategicRound(), history: [],
+    };
+  }
+
+  function newStrategicRound() {
+    return { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {} };
+  }
+
+  function strategicState() {
+    if (!campaign.strategic) campaign.strategic = newStrategicState();
+    return campaign.strategic;
   }
 
   function findCampaign(id) {
@@ -385,7 +609,156 @@
         </li>`;
     }).join("");
 
-    app.innerHTML = `<ul class="hero-list">${cards}</ul>`;
+    app.innerHTML = `
+      <a class="hero-card strategy-link" href="#/c/${esc(campaign.id)}/strategy">
+        <div class="hero-card-head"><span class="hero-name">Campaign &amp; strategic phase</span><span aria-hidden="true">→</span></div>
+        <div class="hero-meta">Resources, scenarios, turn steps and campaign history</div>
+      </a>
+      <h2 class="section-title">Heroes</h2>
+      <ul class="hero-list">${cards}</ul>`;
+  }
+
+  // ---------- rendering: campaign board ----------
+
+  function renderStrategy() {
+    const s = strategicState();
+    const round = s.round;
+    const stepIndex = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
+    const step = STRATEGIC_STEPS[stepIndex];
+    titleEl.textContent = "Campaign board";
+    document.title = `Campaign board – ${campaign.name}`;
+    backBtn.hidden = false;
+    backBtn.setAttribute("aria-label", `Back to ${campaign.name}`);
+
+    const resourceFields = [
+      ["clock", "Reinforcement clock"], ["morale", "Morale"], ["gold", "Gold"], ["supplies", "Supplies"],
+    ].map(([key, label]) => `
+      <label>${label}<input type="number" min="0" step="1" inputmode="numeric"
+        data-strategy-resource="${key}" value="${s.resources[key] === null ? "" : esc(s.resources[key])}" placeholder="Not set"></label>`).join("");
+    const lost = s.resources.clock === 0 || s.resources.morale === 0;
+    const morale = s.resources.morale;
+    const eventGuide = morale === null ? "Set morale to see event draw guidance."
+      : morale < 20 ? "Draw two events and resolve the lower-numbered card."
+        : morale < 60 ? "Draw one event card." : "Draw two events and resolve the higher-numbered card.";
+
+    let phaseContent;
+    if (s.phase === "opening") {
+      phaseContent = `
+        <h2>Opening scenario ${s.openingCompleted + 1} of 2</h2>
+        <p>Play the first two scenarios consecutively without siege camp management. Apply any opening-specific adjustments from your scenario instructions manually.</p>
+        <button type="button" class="btn accent" data-action="finish-opening">Record opening scenario</button>
+        <button type="button" class="link" data-action="skip-opening">Already finished the opening?</button>`;
+    } else if (s.phase === "ready") {
+      phaseContent = `
+        <h2>Ready for the next campaign turn</h2>
+        <label class="strategy-field">Completed campaign turns
+          <input type="number" min="0" step="1" inputmode="numeric" data-strategy-field="turn" value="${esc(s.turn)}">
+        </label>
+        <p class="muted small">Set this when bringing an existing campaign into the tracker.</p>
+        <button type="button" class="btn accent" data-action="start-turn">Start turn ${s.turn + 1}</button>`;
+    } else if (step) {
+      const tasks = step.tasks.map((task, index) => {
+        const key = `${step.id}-${index}`;
+        return `<label class="strategy-check"><input type="checkbox" data-strategy-check="${key}" ${round.checks[key] ? "checked" : ""}><span>${esc(task)}</span></label>`;
+      }).join("");
+      phaseContent = `
+        <p class="muted small">Turn ${s.turn} · Step ${stepIndex + 1} of ${STRATEGIC_STEPS.length}</p>
+        <h2>${esc(step.title)}</h2>
+        <div class="strategy-checks">${tasks}</div>
+        ${step.id === "event" ? `<p class="callout">${esc(eventGuide)}</p>` : ""}
+        ${step.id === "prepare" ? '<p class="muted small">If using Ghorgantus, check its mandatory scenarios at morale 20, 60 and 100; they take priority over other required scenarios.</p>' : ""}
+        ${step.id === "idle" && s.history.length && s.history[s.history.length - 1].idleHeroes
+          ? `<p class="small">Previous archetype idle: ${esc(s.history[s.history.length - 1].idleHeroes)}</p>` : ""}
+        ${step.id === "end" ? '<p class="muted small">Finishing applies −2 morale and −1 reinforcement clock exactly once. Enter both current values first.</p>' : ""}
+        <div class="strategy-actions">
+          ${stepIndex > 0 ? '<button type="button" class="btn" data-action="previous-step">Previous</button>' : ""}
+          <button type="button" class="btn accent" data-action="${step.id === "end" ? "finish-turn" : "next-step"}">${step.id === "end" ? "Finish turn" : "Next step"}</button>
+        </div>`;
+    } else {
+      phaseContent = '<p class="error">This campaign has an unrecognized strategic phase.</p>';
+    }
+
+    const heroRows = heroes.map((hero) => {
+      const slug = slugify(hero.name);
+      const state = s.heroStates[slug] || "Available";
+      const assignment = round.assignments[slug] || "";
+      return `<div class="strategy-hero">
+        <a href="#/c/${esc(campaign.id)}/hero/${slug}">${esc(hero.name)}</a>
+        <span class="muted small">${esc(hero.archetype)}</span>
+        <label><span class="sr-only">${esc(hero.name)} state</span><select data-strategy-hero-state="${slug}">
+          ${["Available", "Tired", "Exhausted", "Injured"].map((value) => `<option ${state === value ? "selected" : ""}>${value}</option>`).join("")}
+        </select></label>
+        <label><span class="sr-only">${esc(hero.name)} assignment</span><select data-strategy-assignment="${slug}">
+          ${[["", "Unassigned"], ["scenario", "Scenario"], ["crisis", "Crisis"], ["idle", "Archetype idle"], ["other", "Other idle / forging"]].map(([value, label]) => `<option value="${value}" ${assignment === value ? "selected" : ""}>${label}</option>`).join("")}
+        </select></label>
+      </div>`;
+    }).join("");
+    const assignmentWarnings = [];
+    const party = heroes.filter((hero) => round.assignments[slugify(hero.name)] === "scenario");
+    const partyLevel = party.length ? Math.ceil(party.reduce((sum, hero) => sum + stateFor(hero).level, 0) / party.length) : null;
+    ["Martial", "Skill", "Arcane"].forEach((archetype) => {
+      const group = heroes.filter((hero) => hero.archetype === archetype);
+      if (group.filter((hero) => round.assignments[slugify(hero.name)] === "scenario").length > 2) {
+        assignmentWarnings.push(`More than two ${archetype} heroes are assigned to the scenario.`);
+      }
+      if (group.filter((hero) => round.assignments[slugify(hero.name)] === "idle").length > 1) {
+        assignmentWarnings.push(`More than one ${archetype} hero has an archetype idle task.`);
+      }
+    });
+    heroes.forEach((hero) => {
+      const slug = slugify(hero.name);
+      const state = s.heroStates[slug] || "Available";
+      const assignment = round.assignments[slug];
+      if (assignment === "scenario" && !["Available", "Tired"].includes(state)) {
+        assignmentWarnings.push(`${hero.name} is ${state.toLowerCase()} and cannot join the scenario.`);
+      }
+      if (assignment === "idle" && state !== "Available") {
+        assignmentWarnings.push(`${hero.name} must be available for an archetype idle task.`);
+      }
+    });
+    const history = [...s.history].reverse().map((entry) => `
+      <li><strong>${esc(entry.label)}: ${esc(entry.scenario)}</strong>${entry.outcome ? ` · ${esc(entry.outcome)}` : ""}
+        ${entry.event ? `<div>Event: ${esc(entry.event)}</div>` : ""}
+        ${entry.assignments ? `<div>${esc(entry.assignments)}</div>` : ""}
+        ${entry.notes ? `<div class="preserve-lines">${esc(entry.notes)}</div>` : ""}
+        ${entry.resources ? `<div class="muted small">Clock ${esc(entry.resources.clock)} · Morale ${esc(entry.resources.morale)} · Gold ${esc(entry.resources.gold === null ? "—" : entry.resources.gold)} · Supplies ${esc(entry.resources.supplies === null ? "—" : entry.resources.supplies)}</div>` : ""}
+      </li>`).join("");
+
+    app.innerHTML = `
+      <div class="strategy-board">
+        <section class="card">
+          <h2>Strategic resources</h2>
+          <p class="muted small">Enter the values from your campaign board. Apply event, building and scenario effects manually.</p>
+          <div class="strategy-resources">${resourceFields}</div>
+          ${lost ? '<p class="strategy-warning" role="alert">Morale or the reinforcement clock is zero: the campaign is lost unless a scenario has already won it.</p>' : ""}
+        </section>
+        <section class="card">${phaseContent}</section>
+        ${s.phase !== "ready" ? `<section class="card">
+          <h2>Current scenario</h2>
+          <div class="strategy-fields">
+            <label>Scenario<input type="text" maxlength="120" data-strategy-round="scenario" value="${esc(round.scenario)}" placeholder="Name or map location"></label>
+            <label>Outcome<input type="text" maxlength="120" data-strategy-round="outcome" value="${esc(round.outcome)}" placeholder="e.g. victory or defeat"></label>
+            ${s.phase !== "opening" ? `<label>Random event / crisis<input type="text" maxlength="160" data-strategy-round="event" value="${esc(round.event)}"></label>` : ""}
+            <label>Turn notes<textarea rows="3" data-strategy-round="notes" placeholder="Rewards, idle effects, mandatory next scenario...">${esc(round.notes)}</textarea></label>
+          </div>
+        </section>` : ""}
+        <section class="card">
+          <h2>Hero states &amp; assignments</h2>
+          <p class="muted small">Update these manually as the turn progresses. Assignments are recorded in the turn history and cleared after the turn; use hero sheets for XP and level-ups.</p>
+          ${partyLevel === null ? "" : `<p class="small">Selected party average level: <strong>${partyLevel}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>`}
+          ${["prepare", "scenario"].includes(s.phase) ? assignmentWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("") : ""}
+          <div class="strategy-heroes">${heroRows}</div>
+        </section>
+        <section class="card">
+          <h2><label for="board-notes">Siege camp &amp; campaign notes</label></h2>
+          <p class="muted small">Track buildings, construction, inventory, ongoing effects and unlocked scenarios here.</p>
+          <textarea id="board-notes" rows="5" data-strategy-field="boardNotes">${esc(s.boardNotes)}</textarea>
+        </section>
+        <section class="card">
+          <h2>Scenario history</h2>
+          ${history ? `<ol class="strategy-history">${history}</ol>` : '<p class="muted small">No scenarios recorded yet.</p>'}
+        </section>
+      </div>`;
   }
 
   // ---------- rendering: hero sheet ----------
@@ -428,8 +801,10 @@
         <div class="ability">
           <h3>Class Ability</h3>
           <p>${esc(hero.class_ability)}</p>
+          ${referenceLinks(referencesInText(hero.class_ability))}
         </div>
         ${notes}
+        <p><a class="strategy-sheet-link" href="#/c/${esc(campaign.id)}/strategy">Campaign board</a></p>
       </section>`;
   }
 
@@ -572,7 +947,8 @@
   function renderFeats(hero, state) {
     const level1 = hero.level_1_feats.map((f) => {
       const { name, detail } = splitFeat(f);
-      return `<li class="feat chosen"><strong>${esc(name)}</strong>${detail ? `<span>${esc(detail)}</span>` : ""}</li>`;
+      return `<li><div class="feat chosen"><strong>${esc(name)}</strong>${detail ? `<span>${esc(detail)}</span>` : ""}</div>
+        ${referenceLinks(referencesInText(f))}</li>`;
     }).join("");
 
     const groups = [];
@@ -594,6 +970,7 @@
                 <strong>${esc(opt)}</strong>
                 ${info.text ? `<span>${esc(info.text)}</span>` : ""}
               </label>
+              ${referenceLinks(referencesInText(`${opt} ${info.text}`))}
             </li>`;
         }).join("");
         groups.push(`
@@ -641,6 +1018,7 @@
           <li>
             <input type="checkbox" id="${id}" value="${esc(opt)}" data-field="upgrade" data-slot="${slot}" ${chosen.includes(opt) ? "checked" : ""}>
             <label for="${id}">${esc(opt)}</label>
+            ${referenceLinks(upgradeReferences(opt, slot))}
           </li>`;
       }).join("") : '<li class="muted small">No upgrades available.</li>';
       return `
@@ -668,8 +1046,8 @@
   // ---------- routing ----------
 
   function parseRoute() {
-    const m = /^#\/c\/([a-z0-9]+)(?:\/hero\/([a-z0-9-]+))?/.exec(location.hash);
-    return m ? { campaignId: m[1], heroSlug: m[2] || null } : { campaignId: null, heroSlug: null };
+    const m = /^#\/c\/([a-z0-9]+)(?:\/(strategy)|\/hero\/([a-z0-9-]+))?$/.exec(location.hash);
+    return m ? { campaignId: m[1], strategy: !!m[2], heroSlug: m[3] || null } : { campaignId: null, strategy: false, heroSlug: null };
   }
 
   function currentHero() {
@@ -679,7 +1057,7 @@
 
   function route() {
     closeMenu();
-    const { campaignId } = parseRoute();
+    const { campaignId, strategy } = parseRoute();
     campaign = campaignId ? findCampaign(campaignId) : null;
     if (campaignId && !campaign) {
       location.replace("#/");
@@ -687,6 +1065,7 @@
     }
     renderMenu();
     if (!campaign) return renderStart();
+    if (strategy) return renderStrategy();
     const hero = currentHero();
     if (hero) renderSheet(hero);
     else renderList();
@@ -715,10 +1094,80 @@
     rerenderSheet();
   }
 
+  function recordScenario(s, label, resources) {
+    const r = s.round;
+    const assignments = heroes.filter((hero) => r.assignments[slugify(hero.name)]).map((hero) => {
+      const labels = { scenario: "scenario", crisis: "crisis", idle: "archetype idle", other: "other idle / forging" };
+      return `${hero.name}: ${labels[r.assignments[slugify(hero.name)]]}`;
+    }).join("; ");
+    const idleHeroes = heroes.filter((hero) => r.assignments[slugify(hero.name)] === "idle").map((hero) => hero.name).join(", ");
+    s.history.push({ label, scenario: r.scenario.trim(), outcome: r.outcome.trim(), event: r.event.trim(), notes: r.notes.trim(), assignments, idleHeroes, resources });
+    s.round = newStrategicRound();
+  }
+
+  function refreshStrategy() {
+    save();
+    const y = window.scrollY;
+    renderStrategy();
+    window.scrollTo(0, y);
+  }
+
+  function handleStrategyAction(action) {
+    if (!campaign || !parseRoute().strategy) return false;
+    const s = strategicState();
+    const index = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
+    if (action === "skip-opening" && s.phase === "opening") {
+      if (!confirm("Skip the remaining opening scenarios? Use this for a campaign that has already finished them.")) return true;
+      s.openingCompleted = 2;
+      s.phase = "ready";
+      s.round = newStrategicRound();
+    } else if (action === "finish-opening" && s.phase === "opening") {
+      if (!s.round.scenario.trim()) {
+        toast("Enter the scenario name first.");
+        return true;
+      }
+      recordScenario(s, `Opening ${s.openingCompleted + 1}`, null);
+      s.openingCompleted += 1;
+      if (s.openingCompleted === 2) s.phase = "ready";
+    } else if (action === "start-turn" && s.phase === "ready") {
+      s.turn += 1;
+      s.phase = STRATEGIC_STEPS[0].id;
+    } else if (action === "previous-step" && index > 0) {
+      s.phase = STRATEGIC_STEPS[index - 1].id;
+    } else if (action === "next-step" && index >= 0 && index < STRATEGIC_STEPS.length - 1) {
+      s.phase = STRATEGIC_STEPS[index + 1].id;
+    } else if (action === "finish-turn" && s.phase === "end") {
+      if (!s.round.scenario.trim()) {
+        toast("Enter the scenario name first.");
+        return true;
+      }
+      if (s.resources.morale === null || s.resources.clock === null) {
+        toast("Set morale and the reinforcement clock first.");
+        return true;
+      }
+      if (!confirm("Finish this turn and reduce morale by 2 and the reinforcement clock by 1?")) return true;
+      s.resources.morale = Math.max(0, s.resources.morale - 2);
+      s.resources.clock = Math.max(0, s.resources.clock - 1);
+      recordScenario(s, `Turn ${s.turn}`, { ...s.resources });
+      s.phase = "ready";
+    } else {
+      return false;
+    }
+    refreshStrategy();
+    return true;
+  }
+
   app.addEventListener("click", (e) => {
+    const reference = e.target.closest("[data-reference]");
+    if (reference) {
+      e.preventDefault();
+      openReference(reference.dataset.reference);
+      return;
+    }
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const action = btn.dataset.action;
+    if (handleStrategyAction(action)) return;
     switch (action) {
       case "hp":
         update((s, hero) => {
@@ -775,6 +1224,36 @@
 
   app.addEventListener("change", (e) => {
     const el = e.target;
+    if (campaign && parseRoute().strategy) {
+      const s = strategicState();
+      if (el.dataset.strategyResource) {
+        const value = el.value;
+        if (value !== "" && (!Number.isSafeInteger(Number(value)) || Number(value) < 0)) {
+          toast("Enter a non-negative whole number.");
+        } else {
+          s.resources[el.dataset.strategyResource] = value === "" ? null : Number(value);
+        }
+        refreshStrategy();
+        return;
+      }
+      if (el.dataset.strategyField === "turn") {
+        if (el.value === "" || !Number.isSafeInteger(Number(el.value)) || Number(el.value) < 0) {
+          toast("Enter a non-negative whole number of turns.");
+        } else {
+          s.turn = Number(el.value);
+        }
+        refreshStrategy();
+        return;
+      }
+      if (el.dataset.strategyCheck) s.round.checks[el.dataset.strategyCheck] = el.checked;
+      else if (el.dataset.strategyHeroState) s.heroStates[el.dataset.strategyHeroState] = el.value;
+      else if (el.dataset.strategyAssignment) {
+        if (el.value) s.round.assignments[el.dataset.strategyAssignment] = el.value;
+        else delete s.round.assignments[el.dataset.strategyAssignment];
+      } else return;
+      refreshStrategy();
+      return;
+    }
     const field = el.dataset.field;
     if (!field) return;
     if (field === "xp") {
@@ -797,6 +1276,14 @@
   });
 
   app.addEventListener("input", (e) => {
+    if (campaign && parseRoute().strategy) {
+      const el = e.target;
+      if (el.dataset.strategyRound) strategicState().round[el.dataset.strategyRound] = el.value;
+      else if (el.dataset.strategyField === "boardNotes") strategicState().boardNotes = el.value;
+      else return;
+      save();
+      return;
+    }
     if (e.target.dataset.field !== "notes") return;
     const hero = currentHero();
     if (!hero) return;
@@ -847,7 +1334,7 @@
 
   function exportCampaign(c) {
     if (!c) return;
-    const data = { app: "blood-throne-tracker", version: 2, name: c.name, heroes: c.heroes };
+    const data = { app: "blood-throne-tracker", version: 2, name: c.name, heroes: c.heroes, strategic: c.strategic };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -885,7 +1372,7 @@
   });
 
   backBtn.addEventListener("click", () => {
-    location.hash = currentHero() ? `#/c/${campaign.id}` : "#/";
+    location.hash = (currentHero() || parseRoute().strategy) ? `#/c/${campaign.id}` : "#/";
   });
 
   menu.addEventListener("click", (e) => {
@@ -923,6 +1410,7 @@
         if (!parsed || !parsed.heroes || typeof parsed.heroes !== "object") throw new Error("bad file");
         const fallback = file.name.replace(/\.json$/i, "");
         const c = newCampaign(parsed.name || fallback, parsed.heroes);
+        if (parsed.strategic) c.strategic = parsed.strategic;
         db.campaigns.push(c);
         save();
         toast(`Imported "${c.name}".`);
