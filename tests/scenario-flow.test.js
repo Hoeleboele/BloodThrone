@@ -46,8 +46,26 @@ test("adds entered scenario resource rewards to campaign totals", () => {
   });
   assert.deepEqual(result, {
     error: "", resources: { clock: 5, morale: 15, supplies: 4, gold: 7 },
+    appliedRewards: { time: 1, morale: 3, supplies: 2, gold: 0 },
   });
   assert.deepEqual(resources, { clock: 4, morale: 12, supplies: 2, gold: 7 });
+});
+
+test("applies only resource reward changes after completing a scenario", () => {
+  const resources = { clock: 4, morale: 12, supplies: 2, gold: 7 };
+  const first = flow.applyResourceRewards(resources, { time: "1", morale: "3", gold: "2" });
+  const repeated = flow.applyResourceRewards(first.resources, { time: "1", morale: "3", gold: "2" }, first.appliedRewards);
+  assert.deepEqual(repeated.resources, first.resources);
+  const edited = flow.applyResourceRewards(repeated.resources, { time: "2", morale: "", gold: "1" }, repeated.appliedRewards);
+  assert.deepEqual(edited.resources, { clock: 6, morale: 12, supplies: 2, gold: 8 });
+  assert.deepEqual(edited.appliedRewards, { time: 2, morale: 0, supplies: 0, gold: 1 });
+});
+
+test("rejects reversing applied resource rewards when the current total is insufficient", () => {
+  const resources = { clock: 4, morale: 1, supplies: 2, gold: 7 };
+  const result = flow.applyResourceRewards(resources, { morale: "0" }, { morale: 3 });
+  assert.match(result.error, /morale total/);
+  assert.equal(resources.morale, 1);
 });
 
 test("rejects resource rewards without a known starting total or with invalid totals", () => {

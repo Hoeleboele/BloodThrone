@@ -798,7 +798,7 @@
       <div class="strategy-board">
         <section class="card">
           <h2>Strategic resources</h2>
-          <p class="muted small">Enter the values from your campaign board. Apply event and building effects manually; scenario rewards are added when recorded.</p>
+          <p class="muted small">Enter the values from your campaign board. Apply event and building effects manually; scenario rewards are added when completed or recorded.</p>
           <div class="strategy-resources">${resourceFields}</div>
           ${lost ? '<p class="strategy-warning" role="alert">Morale or the reinforcement clock is zero: the campaign is lost unless a scenario has already won it.</p>' : ""}
         </section>
@@ -903,7 +903,13 @@
   }
 
   function scenarioResourceUpdate(s, round) {
-    return ScenarioFlow.applyResourceRewards(s.resources, currentScenarioSheet(round).fields);
+    const sheet = currentScenarioSheet(round);
+    return ScenarioFlow.applyResourceRewards(s.resources, sheet.fields, sheet.appliedResources);
+  }
+
+  function applyScenarioResources(s, round, update) {
+    s.resources = update.resources;
+    currentScenarioSheet(round).appliedResources = update.appliedRewards;
   }
 
   function scenarioCompletionError(round) {
@@ -921,7 +927,8 @@
   }
 
   function renderScenario() {
-    const round = strategicState().round;
+    const s = strategicState();
+    const round = s.round;
     const scenario = scenarioFor(round);
     titleEl.textContent = "Scenario";
     document.title = `Scenario – ${campaign.name}`;
@@ -941,6 +948,9 @@
         ${round.outcome && !ScenarioFlow.hasKnownOutcome(round.outcome) ? `<option value="${esc(round.outcome)}" selected>${esc(round.outcome)} (choose Victory or Defeat)</option>` : ""}
       </select></label>
       ${renderScenarioSheet(scenario, currentScenarioSheet(round), false, round)}
+      ${["opening", "scenario", "resolve", "end"].includes(s.phase)
+        ? '<button type="button" class="btn accent scenario-open" data-action="complete-scenario">Complete scenario</button>'
+        : '<p class="muted small">Complete the scenario during the opening or scenario step.</p>'}
       <a class="btn scenario-open" href="#/c/${esc(campaign.id)}/strategy">Back to campaign board</a>
     </section></div>`;
   }
@@ -1028,7 +1038,7 @@
       <h4>Other rewards</h4>
       <p class="muted small">${readonly
         ? "Resource gains are shown below; previously completed scenarios were not updated."
-        : "Enter resource gains here; they are added to the campaign board when the scenario is recorded. Clear any gains already applied manually."}</p>
+        : "Enter resource gains here; completing or recording the scenario applies any changes to the campaign board. Clear any gains already applied manually."}</p>
       <div class="scenario-fields">${rewards}</div>
       ${oldNotes.length ? `<details><summary>Previous manual XP notes</summary>${oldNotes.map(([key, value]) => `<p>${esc(key)}: ${esc(value)}</p>`).join("")}</details>` : ""}
       <details><summary>Victory, failure and aftermath</summary>
@@ -1440,6 +1450,11 @@
       Object.entries(ScenarioFlow.previousAwards(sheet)).some(([id, xp]) => xp > 0 && (!heroId || id === heroId)));
   }
 
+  function hasAppliedScenarioResources(round) {
+    return Object.values(round.scenarioSheets || {}).some((sheet) =>
+      Object.values(sheet.appliedResources || {}).some((amount) => amount > 0));
+  }
+
   function setHeroXp(state, hero, value) {
     const round = campaign.strategic && campaign.strategic.round;
     const awarded = round ? Object.values(round.scenarioSheets || {}).reduce((sum, sheet) =>
@@ -1457,8 +1472,8 @@
     const index = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
     strategyError = "";
     if (action === "skip-opening" && s.phase === "opening") {
-      if (hasScenarioAwards(s.round)) {
-        toast("Remove the current scenario's XP awards before skipping the opening.");
+      if (hasScenarioAwards(s.round) || hasAppliedScenarioResources(s.round)) {
+        toast("Remove the current scenario's applied rewards before skipping the opening.");
         return true;
       }
       if (!confirm("Skip the remaining opening scenarios? Use this for a campaign that has already finished them.")) return true;
@@ -1489,7 +1504,7 @@
         toast(xpError);
         return true;
       }
-      s.resources = resourceUpdate.resources;
+      applyScenarioResources(s, s.round, resourceUpdate);
       recordScenario(s, `Opening ${s.openingCompleted + 1}`, null);
       s.openingCompleted += 1;
       if (s.openingCompleted === 2) s.phase = "ready";
@@ -1551,7 +1566,7 @@
         toast(xpError);
         return true;
       }
-      s.resources = resourceUpdate.resources;
+      applyScenarioResources(s, s.round, resourceUpdate);
       s.resources.morale = Math.max(0, s.resources.morale - 2);
       s.resources.clock = Math.max(0, s.resources.clock - 1);
       recordScenario(s, `Turn ${s.turn}`, { ...s.resources });
@@ -1573,6 +1588,49 @@
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const action = btn.dataset.action;
+    if (campaign && parseRoute().scenario && action === "complete-scenario") {
+      const s = strategicState();
+      if (!["opening", "scenario", "resolve", "end"].includes(s.phase)) {
+        toast("Complete the scenario during the opening or scenario step.");
+        return;
+      }
+      const invalid = app.querySelector("input:invalid, select:invalid, textarea:invalid");
+      if (invalid) {
+        invalid.reportValidity();
+        return;
+      }
+      if (!s.round.outcome.trim()) {
+        toast("Choose a scenario outcome first.");
+        return;
+      }
+      const completionError = scenarioCompletionError(s.round);
+      if (completionError) {
+        toast(completionError);
+        return;
+      }
+      const resourceUpdate = scenarioResourceUpdate(s, s.round);
+      if (resourceUpdate.error) {
+        toast(resourceUpdate.error);
+        return;
+      }
+      const xpError = changeScenario(s.round);
+      if (xpError) {
+        toast(xpError);
+        return;
+      }
+      applyScenarioResources(s, s.round, resourceUpdate);
+      if (s.phase === "opening") {
+        recordScenario(s, `Opening ${s.openingCompleted + 1}`, null);
+        s.openingCompleted += 1;
+        if (s.openingCompleted === 2) s.phase = "ready";
+      } else if (s.phase === "scenario") {
+        s.phase = "resolve";
+      }
+      save();
+      location.hash = `#/c/${campaign.id}/strategy`;
+      toast("Scenario rewards applied.");
+      return;
+    }
     if (campaign && parseRoute().scenario && ["add-scenario-monster", "remove-scenario-monster"].includes(action)) {
       const round = strategicState().round;
       const scenario = scenarioFor(round);
@@ -1672,8 +1730,9 @@
       const s = strategicState();
       if ("scenarioSelect" in el.dataset) {
         const selected = scenarios.find((item) => item.id === Number(el.value));
-        if ((selected ? selected.id : null) !== (s.round.scenarioId || null) && hasScenarioAwards(s.round)) {
-          toast("Remove the current scenario's XP awards before changing scenarios.");
+        if ((selected ? selected.id : null) !== (s.round.scenarioId || null) &&
+          (hasScenarioAwards(s.round) || hasAppliedScenarioResources(s.round))) {
+          toast("Remove the current scenario's applied rewards before changing scenarios.");
           refreshStrategy();
           return;
         }

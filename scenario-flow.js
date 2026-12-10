@@ -45,7 +45,7 @@ const ScenarioFlow = (() => {
     return { error: "", monsterXp, objectiveXp, otherXp, successXp, partyXp, share, byHero };
   }
 
-  function applyResourceRewards(resources, fields) {
+  function applyResourceRewards(resources, fields, applied = {}) {
     const rewards = [
       ["time", "clock", "reinforcement clock"],
       ["morale", "morale", "morale"],
@@ -53,25 +53,28 @@ const ScenarioFlow = (() => {
       ["gold", "gold", "gold"],
     ];
     const next = { ...resources };
+    const appliedRewards = {};
     for (const [field, resource, label] of rewards) {
       const raw = (fields || {})[field];
-      if (raw === undefined || raw === null || (typeof raw === "string" && raw.trim() === "")) continue;
-      const amount = Number(raw);
-      if (!Number.isSafeInteger(amount) || amount < 0) {
+      const amount = raw === undefined || raw === null || (typeof raw === "string" && raw.trim() === "") ? 0 : Number(raw);
+      const previous = applied[field] === undefined ? 0 : applied[field];
+      if (!Number.isSafeInteger(amount) || amount < 0 || !Number.isSafeInteger(previous) || previous < 0) {
         return { error: "Enter non-negative whole-number scenario resource rewards." };
       }
-      if (amount === 0) continue;
+      appliedRewards[field] = amount;
+      const difference = amount - previous;
+      if (difference === 0) continue;
       const current = resources[resource];
       if (!Number.isSafeInteger(current) || current < 0) {
         return { error: `Set the current ${label} on the campaign board before applying this scenario reward.` };
       }
-      const total = current + amount;
-      if (!Number.isSafeInteger(total)) {
+      const total = current + difference;
+      if (!Number.isSafeInteger(total) || total < 0) {
         return { error: `The ${label} total is invalid or too large.` };
       }
       next[resource] = total;
     }
-    return { error: "", resources: next };
+    return { error: "", resources: next, appliedRewards };
   }
 
   function reconcile(previous, next, scenario, participants, outcome, heroes, stateFor) {
