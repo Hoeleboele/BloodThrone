@@ -11,6 +11,79 @@ function setup() {
   return { states, stateFor: (hero) => states[hero.id] };
 }
 
+test("derives unlocks and outstanding follow-ups from recorded scenario history", () => {
+  const board = {
+    history: [
+      { scenarioId: 1, outcome: "Victory" },
+      { scenario: "Save the Commander", outcome: "Victory" },
+      { scenarioId: 4, outcome: "Defeat" },
+    ],
+  };
+  let state = flow.availability(board, scenarios);
+  for (const id of [1, 2, 3, 5, 6, 10]) assert.ok(state.unlocked.has(id));
+  assert.deepEqual(state.required.map(({ id }) => id), [6]);
+  board.history.push({ scenarioId: 6, outcome: "Victory" });
+  state = flow.availability(board, scenarios);
+  assert.equal(state.required.length, 0);
+  for (const id of [7, 8, 9, 11, 13]) assert.ok(state.unlocked.has(id));
+
+  const failure = flow.availability({ history: [{ scenarioId: 1, outcome: "Defeat" }] }, scenarios);
+  assert.equal(failure.unlocked.has(2), false);
+  assert.equal(flow.availability({ history: [{ scenarioId: 4, outcome: "Other" }] }, scenarios).required.length, 0);
+});
+
+test("tracks opt-in expansion thresholds and retains pending follow-ups until played or dismissed", () => {
+  const board = {
+    history: [{ scenarioId: 4, outcome: "Victory" }],
+    resources: { morale: 60 },
+    scenarioAvailability: { ghorgantus: true, requiredId: 15 },
+  };
+  flow.observeMorale(board);
+  board.resources.morale = 10;
+  let state = flow.availability(board, scenarios);
+  assert.deepEqual(state.required.map(({ id }) => id), [33, 34, 15, 6]);
+  board.scenarioAvailability.dismissed = { "expansion-33": true };
+  state = flow.availability(board, scenarios);
+  assert.equal(state.required[0].dismissed, true);
+  assert.match(flow.scenarioWarnings(board, scenarios[0], [], scenarios)[0], /Ghorgantus Returns/);
+  board.history.push({ scenarioId: 34, outcome: "Victory" });
+  assert.deepEqual(flow.availability(board, scenarios).required.map(({ id }) => id), [33, 15, 6]);
+  board.scenarioAvailability.ghorgantus = false;
+  assert.deepEqual(flow.availability(board, scenarios).required.map(({ id }) => id), [15, 6]);
+});
+
+test("warns about unlock status, required hero, turn, building and morale without blocking overrides", () => {
+  const board = { history: [], turn: 16, resources: { morale: 19 }, scenarioAvailability: { overrides: { 26: "available" } } };
+  let warnings = flow.scenarioWarnings(board, scenarios.find((item) => item.id === 26), [], scenarios);
+  assert.equal(warnings.length, 2);
+  assert.match(warnings[0], /turn 17/);
+  assert.match(warnings[1], /Siege Grounds/);
+  board.turn = 17;
+  board.buildings = { "siege-grounds": { completed: true } };
+  assert.deepEqual(flow.scenarioWarnings(board, scenarios.find((item) => item.id === 26), [], scenarios), []);
+  board.scenarioAvailability.overrides[24] = "available";
+  warnings = flow.scenarioWarnings(board, scenarios.find((item) => item.id === 24), [{ name: "Ajax" }], scenarios);
+  assert.match(warnings[0], /Ajax Aurelius/);
+  assert.deepEqual(flow.scenarioWarnings(board, scenarios.find((item) => item.id === 24), [{ name: "Ajax Aurelius" }], scenarios), []);
+  assert.ok(flow.scenarioWarnings(board, scenarios.find((item) => item.id === 33), [], scenarios).some((message) => /morale 20/i.test(message)));
+  board.scenarioAvailability.overrides[26] = "unavailable";
+  assert.match(flow.scenarioWarnings(board, scenarios.find((item) => item.id === 26), [], scenarios)[0], /not marked as unlocked/);
+});
+
+test("checks each named hero requirement against the actual roster name", () => {
+  const required = {
+    6: "Kar Bjornson", 7: "Dalnon the Dashing", 8: "Moss Beard", 9: "Brother Boldstand",
+    10: "Kijo", 15: "Grey Wolf", 20: "Amara", 21: "Tatianne",
+    23: "Song of the Phoenix", 24: "Ajax Aurelius", 27: "Inquisitor Daegon Kalth", 29: "Jib Job",
+  };
+  for (const [id, name] of Object.entries(required)) {
+    const board = { turn: 20, history: [], scenarioAvailability: { overrides: { [id]: "available" } } };
+    const item = scenarios.find((scenario) => scenario.id === Number(id));
+    assert.ok(flow.scenarioWarnings(board, item, [], scenarios).some((warning) => warning.includes(name)), item.title);
+    assert.deepEqual(flow.scenarioWarnings(board, item, [{ name }], scenarios), [], item.title);
+  }
+});
+
 test("shares monsters, secured objectives and victory XP, rounding up and adding survival", () => {
   const sheet = {
     kills: { one: { hero: "amara", xp: 13 }, two: { hero: "", xp: 8 } },

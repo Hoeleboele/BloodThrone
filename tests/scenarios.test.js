@@ -84,7 +84,8 @@ async function scenarioApp(strategic) {
   return {
     app,
     route(hash) { location.hash = hash; window.listeners.hashchange(); },
-    change(dataset, value) { app.listeners.change({ target: { dataset, value } }); },
+    change(dataset, value, checked) { app.listeners.change({ target: { dataset, value, checked } }); },
+    click(action) { app.listeners.click({ target: { closest(selector) { return selector === "[data-action]" ? { dataset: { action } } : null; } } }); },
     input(dataset, value) { app.listeners.input({ target: { dataset, value } }); },
     saved() { return JSON.parse(saved).campaigns[0].strategic; },
   };
@@ -102,6 +103,54 @@ test("current scenario card only selects and opens the scenario", async () => {
   ui.route("#/c/test/scenario");
   assert.match(ui.app.innerHTML, new RegExp(scenario.title));
   assert.match(ui.app.innerHTML, /data-scenario-result/);
+});
+
+test("scenario availability controls save overrides, manual requirements and expansion settings", async () => {
+  const ui = await scenarioApp({
+    openingCompleted: 2, turn: 10, phase: "prepare",
+    resources: { gold: 0, supplies: 0, morale: 60, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [{ scenarioId: 4, scenario: "Capture the Intel", outcome: "Victory" }],
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {},
+      crisis: "no", knockedOut: {}, automationVersion: 1 },
+  });
+
+  assert.match(ui.app.innerHTML, /Required next: Assault on the Siege Camp/);
+  ui.change({ scenarioSelect: "" }, "7");
+  assert.match(ui.app.innerHTML, /party must contain Dalnon/);
+  assert.match(ui.app.innerHTML, /not marked as unlocked/);
+  ui.change({ scenarioAvailability: "" }, "available");
+  assert.equal(ui.saved().scenarioAvailability.overrides["7"], "available");
+  assert.doesNotMatch(ui.app.innerHTML, /not marked as unlocked/);
+  ui.change({ requiredScenario: "" }, "15");
+  assert.match(ui.app.innerHTML, /Required next: We Have the Key/);
+  ui.change({ ghorgantus: "" }, "", true);
+  assert.equal(ui.saved().scenarioAvailability.highestMorale, 60);
+  assert.match(ui.app.innerHTML, /Required next: Ghorgantus Attacks/);
+  ui.change({ dismissRequired: "expansion-33" }, "", true);
+  assert.match(ui.app.innerHTML, /Required next: Ghorgantus Returns/);
+  ui.route("#/c/test/strategy/heroes");
+  assert.match(ui.app.innerHTML, /party must contain Dalnon/);
+  ui.route("#/c/test/scenario");
+  assert.match(ui.app.innerHTML, /Required next: Ghorgantus Returns/);
+});
+
+test("recording a manually required scenario clears it and exposes the next follow-up", async () => {
+  const ui = await scenarioApp({
+    openingCompleted: 0, turn: 0, phase: "opening",
+    resources: { gold: 0, supplies: 0, morale: 10, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    scenarioAvailability: { requiredId: 1 },
+    round: { scenarioId: 1, scenario: "Save the Caravan", outcome: "Victory", event: "", notes: "",
+      assignments: { amara: "scenario" }, checks: {}, crisis: "", knockedOut: {}, automationVersion: 1,
+      scenarioSheets: { 1: { survivalTurns: { amara: 6 }, fields: {}, checks: {}, kills: {} } } },
+  });
+  ui.route("#/c/test/scenario");
+  ui.click("complete-scenario");
+  const saved = ui.saved();
+  assert.equal(saved.scenarioAvailability.requiredId, undefined);
+  assert.equal(saved.history[0].scenarioId, 1);
+  ui.route("#/c/test/strategy/phase");
+  assert.match(ui.app.innerHTML, /Required next: Save the Commander/);
 });
 
 test("custom scenario naming and turn details remain available and saved", async () => {

@@ -435,6 +435,7 @@
 
   function save() {
     if (campaign) campaign.updated = Date.now();
+    if (campaign && campaign.strategic) ScenarioFlow.observeMorale(campaign.strategic);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     } catch (err) {
@@ -734,7 +735,7 @@
             <option value="yes" ${round.crisis === "yes" ? "selected" : ""}>Yes</option>
             <option value="no" ${round.crisis === "no" ? "selected" : ""}>No</option>
           </select></label>` : ""}
-        ${step.id === "prepare" ? '<p class="muted small">If using Ghorgantus, check its mandatory scenarios at morale 20, 60 and 100; they take priority over other required scenarios.</p>' : ""}
+        ${step.id === "prepare" ? '<p class="muted small">Manage scenario availability and optional Ghorgantus tracking below.</p>' : ""}
         ${step.id === "resolve" && round.legacy ? `
           <p class="muted small">This turn began before automatic resolution was added. Confirm any work already done to avoid applying it twice.</p>
           ${Object.values(round.assignments).includes("crisis") ? `<label class="strategy-field">Was crisis XP already added?
@@ -826,8 +827,18 @@
           ? `<details><summary>Recorded scenario sheet</summary>${renderScenarioSheet(scenarioFor(entry), entry.scenarioSheet, true, null, entry.outcome)}</details>` : ""}
       </li>`).join("");
     const selectedScenario = scenarios.find((item) => item.id === round.scenarioId);
-    const scenarioOptions = (items) => items.map((item) =>
-      `<option value="${item.id}" ${selectedScenario === item ? "selected" : ""}>${esc(item.plot ? `Plot ${item.plot}: ${item.title}` : item.title)}</option>`).join("");
+    const tracking = s.scenarioAvailability || {};
+    const availability = ScenarioFlow.availability(s, scenarios);
+    const scenarioWarnings = ScenarioFlow.scenarioWarnings(s, selectedScenario, party, scenarios);
+    const warningMarkup = scenarioWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("");
+    const scenarioOptions = (items) => items.map((item) => {
+      const override = (tracking.overrides || {})[item.id];
+      const available = override === "available" || (!override && availability.unlocked.has(item.id));
+      const label = item.plot ? `Plot ${item.plot}: ${item.title}` : item.title;
+      return `<option value="${item.id}" ${selectedScenario === item ? "selected" : ""}>${esc(label)} · ${available ? "Available" : "Not marked available"}</option>`;
+    }).join("");
+    const requiredOptions = scenarios.map((item) =>
+      `<option value="${item.id}" ${tracking.requiredId === item.id ? "selected" : ""}>${esc(item.title)}</option>`).join("");
     const tabs = [...STRATEGY_TABS, ...(levelUpHeroes.length ? [["levelups", `Level-ups (${levelUpHeroes.length})`]] : [])];
     const activeTabLabel = tabs.find(([id]) => id === activeTab)[1];
 
@@ -893,12 +904,34 @@
               </select>
             </label>
           </div>
+          ${warningMarkup}
           <a class="btn accent scenario-open" href="#/c/${esc(campaign.id)}/scenario">Open scenario screen</a>
-        </section>` : ""}` : ""}
+        </section>` : ""}
+        <section class="card">
+          <h2>Scenario availability</h2>
+          <p class="muted small">Known aftermath unlocks and required follow-ups come from recorded scenarios. Check your Campaign Map and adjust anything not tracked here. Warnings do not block play.</p>
+          <label class="strategy-check"><input type="checkbox" data-ghorgantus ${tracking.ghorgantus ? "checked" : ""}><span>Use the Ghorgantus expansion</span></label>
+          ${tracking.ghorgantus ? `<p class="muted small">Highest morale observed while enabled: ${esc(tracking.highestMorale || 0)}. Earlier thresholds take priority when several are pending. For existing campaigns, dismiss encounters already played.</p>` : ""}
+          ${selectedScenario ? `<label class="strategy-field">Availability of ${esc(selectedScenario.title)}
+            <select data-scenario-availability>
+              <option value="auto" ${!((tracking.overrides || {})[selectedScenario.id]) ? "selected" : ""}>Automatic (${availability.unlocked.has(selectedScenario.id) ? "unlocked" : "not known to be unlocked"})</option>
+              <option value="available" ${(tracking.overrides || {})[selectedScenario.id] === "available" ? "selected" : ""}>Available</option>
+              <option value="unavailable" ${(tracking.overrides || {})[selectedScenario.id] === "unavailable" ? "selected" : ""}>Not available</option>
+            </select></label>` : '<p class="muted small">Select a predefined scenario above to adjust its availability.</p>'}
+          <label class="strategy-field">Manually required next scenario
+            <select data-required-scenario><option value="">None</option>${requiredOptions}</select></label>
+          ${availability.required.length ? `<div class="strategy-checks">${availability.required.map((item) => {
+            const target = scenarios.find((scenario) => scenario.id === item.id);
+            if (!target) return "";
+            return item.key === "manual" ? `<p class="small">Manually required: ${esc(target.title)}</p>`
+              : `<label class="strategy-check"><input type="checkbox" data-dismiss-required="${esc(item.key)}" ${item.dismissed ? "checked" : ""}><span>Dismiss required ${esc(target.title)} (${esc(item.source)})</span></label>`;
+          }).join("")}</div>` : '<p class="muted small">No required follow-up is currently tracked.</p>'}
+        </section>` : ""}
         ${activeTab === "heroes" ? `<section class="card">
           <h2>Hero states &amp; assignments</h2>
           <p class="muted small">Assign crisis responders during the event and choose the party and idle tasks during preparation. Scenario and crisis heroes return at resolution; idle tasks finish next turn. Scenario XP is managed on the scenario screen; level-ups are managed on hero sheets.</p>
           ${round.allHeroesScenario ? '<p class="callout">All heroes participate regardless of state. Existing scenario and idle assignments are ignored; crisis responders still receive crisis XP, and no current-turn idle assignments are recorded.</p>' : ""}
+          ${warningMarkup}
           ${partyLevel === null ? "" : `<p class="small">Selected party average level: <strong>${partyLevel}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>`}
           ${strategyError ? `<p class="strategy-warning" role="alert">${esc(strategyError)}</p>` : ""}
           ${["prepare", "scenario"].includes(s.phase) ? assignmentWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("") : ""}
@@ -906,7 +939,7 @@
         </section>` : ""}
         ${activeTab === "notes" ? `<section class="card">
           <h2><label for="board-notes">Siege camp &amp; campaign notes</label></h2>
-          <p class="muted small">Track buildings, construction, inventory, ongoing effects and unlocked scenarios here.</p>
+          <p class="muted small">Track inventory and other ongoing campaign effects here.</p>
           <textarea id="board-notes" rows="5" data-strategy-field="boardNotes">${esc(s.boardNotes)}</textarea>
         </section><section class="card">
           <h2>Current turn</h2>
@@ -1023,6 +1056,7 @@
 
   function applyScenarioResources(s, round, update) {
     s.resources = update.resources;
+    ScenarioFlow.observeMorale(s);
     const sheet = currentScenarioSheet(round);
     if (!sheet.appliedResources) sheet.autoResourceRewards = true;
     sheet.appliedResources = update.appliedRewards;
@@ -1125,6 +1159,8 @@
       ${back}
       ${customName}
       ${renderScenarioHeroReference(round)}
+      ${ScenarioFlow.scenarioWarnings(s, scenario, scenarioHeroes(round), scenarios).map((warning) =>
+        `<p class="strategy-warning">${esc(warning)}</p>`).join("")}
       <label class="strategy-field">Outcome<select data-scenario-result>
         <option value="" ${!round.outcome ? "selected" : ""}>Not recorded</option>
         <option value="Victory" ${ScenarioFlow.isVictory(round.outcome) ? "selected" : ""}>Victory</option>
@@ -1644,6 +1680,9 @@
     s.history.push({ label, scenario: r.scenario.trim(), outcome: r.outcome.trim(), event: r.event.trim(), notes: r.notes.trim(), assignments, idleHeroes, idleAssignments, idleXpResolved: Boolean(r.legacy), resources,
       allHeroesScenario: Boolean(r.allHeroesScenario),
       scenarioId: r.scenarioId || null, scenarioSheet: (r.scenarioSheets || {})[scenarioKey(r)] || null });
+    if (s.scenarioAvailability && s.scenarioAvailability.requiredId === r.scenarioId) {
+      delete s.scenarioAvailability.requiredId;
+    }
     s.round = newStrategicRound();
   }
 
@@ -2022,6 +2061,38 @@
     const el = e.target;
     if (campaign && ((parseRoute().strategy && parseRoute().strategyTab !== "levelups") || parseRoute().scenario)) {
       const s = strategicState();
+      if ("ghorgantus" in el.dataset || "scenarioAvailability" in el.dataset ||
+        "requiredScenario" in el.dataset || "dismissRequired" in el.dataset) {
+        const tracking = s.scenarioAvailability = s.scenarioAvailability || {};
+        if ("ghorgantus" in el.dataset) {
+          tracking.ghorgantus = el.checked;
+          ScenarioFlow.observeMorale(s);
+        } else if ("scenarioAvailability" in el.dataset) {
+          const selected = scenarios.find((item) => item.id === s.round.scenarioId);
+          if (!selected || !["auto", "available", "unavailable"].includes(el.value)) {
+            toast("Choose a valid scenario availability.");
+          } else {
+            tracking.overrides = tracking.overrides || {};
+            if (el.value === "auto") delete tracking.overrides[selected.id];
+            else tracking.overrides[selected.id] = el.value;
+          }
+        } else if ("requiredScenario" in el.dataset) {
+          const id = Number(el.value);
+          if (!el.value) delete tracking.requiredId;
+          else if (scenarios.some((item) => item.id === id)) tracking.requiredId = id;
+          else toast("Choose a valid required scenario.");
+        } else {
+          const item = ScenarioFlow.availability(s, scenarios).required.find((entry) => entry.key === el.dataset.dismissRequired && entry.key !== "manual");
+          if (!item) toast("This required scenario is no longer pending.");
+          else {
+            tracking.dismissed = tracking.dismissed || {};
+            if (el.checked) tracking.dismissed[item.key] = true;
+            else delete tracking.dismissed[item.key];
+          }
+        }
+        refreshStrategy();
+        return;
+      }
       if (["scenario", "outcome"].includes(el.dataset.strategyRound) && parseRoute().scenario) {
         refreshStrategy();
         return;

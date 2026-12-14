@@ -1,4 +1,126 @@
 const ScenarioFlow = (() => {
+  const aftermath = {
+    1: { required: 2 },
+    2: { unlocks: [3, 5, 10] },
+    4: { required: 6 },
+    6: { unlocks: [7, 8, 9, 11, 13] },
+    11: { unlocks: [25] },
+    12: { unlocks: [14] },
+    13: { unlocks: [19] },
+    14: { unlocks: [15] },
+    15: { unlocks: [17] },
+    17: { required: 18 },
+    18: { unlocks: [20] },
+    20: { unlocks: [21, 22, 23, 24, 29] },
+    22: { unlocks: [26] },
+    26: { required: 27 },
+    27: { unlocks: [30] },
+    30: { unlocks: [32] },
+  };
+  const requirements = {
+    6: { hero: "Kar Bjornson" },
+    7: { hero: "Dalnon the Dashing" },
+    8: { hero: "Moss Beard" },
+    9: { hero: "Brother Boldstand" },
+    10: { hero: "Kijo" },
+    12: { turn: 9 },
+    14: { turn: 11 },
+    15: { hero: "Grey Wolf" },
+    17: { turn: 13 },
+    20: { hero: "Amara" },
+    21: { hero: "Tatianne" },
+    22: { turn: 15 },
+    23: { hero: "Song of the Phoenix" },
+    24: { hero: "Ajax Aurelius" },
+    26: { turn: 17, building: "siege-grounds" },
+    27: { hero: "Inquisitor Daegon Kalth" },
+    29: { hero: "Jib Job" },
+    30: { turn: 19 },
+    32: { turn: 19 },
+    33: { morale: 20 },
+    34: { morale: 60 },
+    35: { morale: 100 },
+  };
+  const expansion = [[33, 20], [34, 60], [35, 100]];
+
+  function observeMorale(board) {
+    const tracking = board.scenarioAvailability;
+    const morale = board.resources && board.resources.morale;
+    if (tracking && tracking.ghorgantus && Number.isSafeInteger(morale) && morale >= 0) {
+      tracking.highestMorale = Math.max(tracking.highestMorale || 0, morale);
+    }
+  }
+
+  function availability(board, scenarios) {
+    const tracking = board.scenarioAvailability || {};
+    const unlocked = new Set([1]);
+    const pending = [];
+    const played = new Set();
+    for (const [index, entry] of (board.history || []).entries()) {
+      const scenario = scenarios.find((item) => item.id === entry.scenarioId) ||
+        scenarios.find((item) => item.title.toLowerCase() === (entry.scenario || "").trim().toLowerCase());
+      if (!scenario) continue;
+      played.add(scenario.id);
+      unlocked.add(scenario.id);
+      for (let i = pending.length - 1; i >= 0; i--) {
+        if (pending[i].id === scenario.id) pending.splice(i, 1);
+      }
+      if (!hasKnownOutcome(entry.outcome)) continue;
+      if ((scenario.id === 1 || scenario.id === 2) && !isVictory(entry.outcome)) continue;
+      const result = aftermath[scenario.id] || {};
+      (result.unlocks || []).forEach((id) => unlocked.add(id));
+      if (result.required) {
+        unlocked.add(result.required);
+        pending.push({ id: result.required, key: `history-${index}`, source: "Scenario aftermath" });
+      }
+    }
+    if (tracking.ghorgantus) {
+      for (const [id, threshold] of expansion) {
+        if ((tracking.highestMorale || 0) >= threshold && !played.has(id)) {
+          unlocked.add(id);
+          pending.unshift({ id, key: `expansion-${id}`, source: `Ghorgantus: morale reached ${threshold}` });
+        }
+      }
+    }
+    // Earlier Ghorgantus thresholds take precedence when several are pending.
+    const expansionPending = pending.filter((item) => item.key.startsWith("expansion-")).reverse();
+    const otherPending = pending.filter((item) => !item.key.startsWith("expansion-"));
+    if (tracking.requiredId) {
+      unlocked.add(tracking.requiredId);
+      otherPending.unshift({ id: tracking.requiredId, key: "manual", source: "Manually required" });
+    }
+    const required = [...expansionPending, ...otherPending].map((item) => ({
+      ...item, dismissed: Boolean((tracking.dismissed || {})[item.key]),
+    }));
+    return { unlocked, required };
+  }
+
+  function scenarioWarnings(board, scenario, party, scenarios) {
+    const tracking = board.scenarioAvailability || {};
+    const state = availability(board, scenarios);
+    const warnings = [];
+    const required = state.required.find((item) => !item.dismissed);
+    if (required && (!scenario || scenario.id !== required.id)) {
+      const target = scenarios.find((item) => item.id === required.id);
+      if (target) warnings.push(`Required next: ${target.title} (${required.source}).`);
+    }
+    if (!scenario || !scenario.id) return warnings;
+    const override = (tracking.overrides || {})[scenario.id];
+    if (override === "unavailable" || (override !== "available" && !state.unlocked.has(scenario.id))) {
+      warnings.push("This scenario is not marked as unlocked. Check the Campaign Map or mark it available.");
+    }
+    const rule = requirements[scenario.id] || {};
+    if (rule.turn && board.turn < rule.turn) warnings.push(`Cannot be attempted before campaign turn ${rule.turn}.`);
+    if (rule.hero && !party.some((hero) => hero.name === rule.hero)) warnings.push(`The party must contain ${rule.hero}.`);
+    if (rule.building && !(board.buildings && board.buildings[rule.building] && board.buildings[rule.building].completed)) {
+      warnings.push("The Siege Grounds must be built before this scenario.");
+    }
+    if (rule.morale && (!board.resources || !Number.isSafeInteger(board.resources.morale) || board.resources.morale < rule.morale)) {
+      warnings.push(`Listed requirement: morale ${rule.morale} or higher. Check the rules if morale has since fallen.`);
+    }
+    return warnings;
+  }
+
   function isVictory(outcome) {
     return /^(victory|success|win|won)$/i.test((outcome || "").trim());
   }
@@ -131,7 +253,7 @@ const ScenarioFlow = (() => {
     return result;
   }
 
-  return { isVictory, hasKnownOutcome, previousAwards, calculate, resourceFields, applyResourceRewards, reconcile };
+  return { availability, observeMorale, scenarioWarnings, isVictory, hasKnownOutcome, previousAwards, calculate, resourceFields, applyResourceRewards, reconcile };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = ScenarioFlow;
