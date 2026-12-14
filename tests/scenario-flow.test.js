@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const flow = require("../scenario-flow.js");
+const scenarios = require("../scenarios.json");
 
 const heroes = [{ id: "amara", name: "Amara" }, { id: "kijo", name: "Kijo" }];
 const scenario = { objectiveXp: [18, 10], successXp: 30, survivalXp: 6 };
@@ -37,6 +38,30 @@ test("enforces 0–6 survived turns and the scenario-specific survival rate", ()
   for (const other of ["-1", "1.5", "not a number"]) {
     assert.match(flow.calculate({ fields: { "other-party-xp": other } }, scenario, [], "").error, /non-negative/);
   }
+});
+
+test("suggests deterministic resource gains from outcome and secured objectives", () => {
+  const caravan = scenarios[0];
+  const sheet = { checks: { 0: true, 2: true } };
+  assert.deepEqual(flow.resourceFields(sheet, caravan, ""), { supplies: "2" });
+  assert.deepEqual(flow.resourceFields(sheet, caravan, "Victory"), { morale: "1", supplies: "2" });
+  assert.deepEqual(flow.resourceFields(sheet, caravan, "Defeat"), { supplies: "2" });
+  assert.deepEqual(flow.resourceFields({ checks: { 0: true } }, scenarios[2], "Victory"), { morale: "2" });
+  assert.deepEqual(flow.resourceFields({}, scenarios[3], "Victory"), { time: "3", morale: "2" });
+  assert.deepEqual(flow.resourceFields({}, scenarios[4], "Victory"), { morale: "1", supplies: "5" });
+  assert.deepEqual(flow.resourceFields({ checks: { 1: true } }, scenarios[1], "Victory"), { morale: "1" });
+  assert.deepEqual(flow.resourceFields({}, scenarios[6], "Victory"), { morale: "1" });
+});
+
+test("preserves manual rewards and avoids changing legacy applied rewards", () => {
+  const caravan = scenarios[0];
+  const sheet = { fields: { morale: "", supplies: "7" }, checks: { 0: true } };
+  assert.deepEqual(flow.resourceFields(sheet, caravan, "Victory"), { morale: "", supplies: "7" });
+  const legacy = { appliedResources: { morale: 1 }, fields: {} };
+  assert.deepEqual(flow.resourceFields(legacy, caravan, "Victory"), {});
+  const automatic = { appliedResources: { morale: 1 }, autoResourceRewards: true };
+  assert.deepEqual(flow.resourceFields(automatic, caravan, "Defeat"), {});
+  assert.deepEqual(flow.resourceFields(automatic, caravan, "Victory"), { morale: "1" });
 });
 
 test("adds entered scenario resource rewards to campaign totals", () => {

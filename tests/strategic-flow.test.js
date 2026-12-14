@@ -23,6 +23,212 @@ function sheets() {
   return { states, stateFor: (hero) => states[hero.name] };
 }
 
+test("construction charges the listed costs and observes instant and next-turn completion", () => {
+  const expected = {
+    stockade: 2, tavern: 2, "merchant-stall": 4, "siege-grounds": 5,
+    barracks: 4, shrine: 4, blacksmith: 4, library: 4,
+  };
+  assert.deepEqual(Object.fromEntries(flow.buildings.map(({ id, cost }) => [id, cost])), expected);
+  for (const [id, cost] of Object.entries(expected)) {
+    const b = { ...board(), phase: "base", turn: 3, resources: { supplies: cost } };
+    assert.equal(flow.startConstruction(b, id), "");
+    assert.equal(b.resources.supplies, 0);
+    assert.equal(b.buildings[id].completed, id === "stockade");
+    flow.completeConstruction(b);
+    assert.equal(b.buildings[id].completed, id === "stockade");
+    b.turn++;
+    flow.completeConstruction(b);
+    flow.completeConstruction(b);
+    assert.equal(b.buildings[id].completed, true);
+  }
+});
+
+test("construction rejects invalid requests without spending supplies or allowing duplicates", () => {
+  const b = { ...board(), phase: "opening", turn: 1, resources: { supplies: null } };
+  assert.match(flow.startConstruction(b, "unknown"), /valid building/);
+  assert.match(flow.startConstruction(b, "tavern"), /base management/);
+  b.phase = "base";
+  assert.match(flow.startConstruction(b, "tavern"), /Set your current supplies/);
+  b.resources.supplies = 1;
+  assert.match(flow.startConstruction(b, "tavern"), /Not enough/);
+  assert.equal(b.resources.supplies, 1);
+  b.resources.supplies = 10;
+  assert.equal(flow.startConstruction(b, "stockade"), "");
+  assert.match(flow.startConstruction(b, "tavern"), /one construction/);
+  assert.equal(b.resources.supplies, 8);
+  b.round = board().round;
+  assert.match(flow.startConstruction(b, "stockade"), /already built/);
+  assert.equal(flow.startConstruction(b, "tavern"), "");
+  b.round = board().round;
+  assert.match(flow.startConstruction(b, "tavern"), /under construction/);
+  assert.equal(b.resources.supplies, 6);
+});
+
+test("undo refunds instant and pending construction once and frees the turn's construction slot", () => {
+  for (const id of ["stockade", "library"]) {
+    const b = { ...board(), phase: "base", turn: 1, resources: { supplies: 10 } };
+    assert.equal(flow.startConstruction(b, id), "");
+    b.phase = "event";
+    assert.equal(flow.undoConstruction(b, id), "");
+    assert.equal(b.resources.supplies, 10);
+    assert.equal(b.buildings[id], undefined);
+    assert.equal(b.round.constructionStarted, undefined);
+    assert.match(flow.undoConstruction(b, id), /Only construction/);
+    b.phase = "base";
+    assert.equal(flow.startConstruction(b, "tavern"), "");
+  }
+});
+
+test("undo rejects old projects and invalid supply totals without changing construction", () => {
+  const b = { ...board(), phase: "base", turn: 1, resources: { supplies: 10 } };
+  assert.equal(flow.startConstruction(b, "library"), "");
+  b.resources.supplies = null;
+  assert.match(flow.undoConstruction(b, "library"), /supplies/);
+  b.resources.supplies = Number.MAX_SAFE_INTEGER;
+  assert.match(flow.undoConstruction(b, "library"), /supplies/);
+  assert.equal(b.buildings.library.completed, false);
+  assert.equal(b.round.constructionStarted, true);
+  b.turn++;
+  b.resources.supplies = 6;
+  assert.match(flow.undoConstruction(b, "library"), /Only construction/);
+  assert.equal(b.resources.supplies, 6);
+});
+
+test("skipping construction records a reversible turn decision and prevents building", () => {
+  const b = { ...board(), phase: "opening", turn: 1, resources: { supplies: 10 } };
+  assert.match(flow.constructionDecisionError(b), /choose not to build/);
+  assert.match(flow.skipConstruction(b), /base management/);
+  b.phase = "base";
+  assert.equal(flow.skipConstruction(b), "");
+  assert.equal(flow.constructionDecisionError(b), "");
+  assert.match(flow.startConstruction(b, "tavern"), /Undo the decision/);
+  assert.equal(b.resources.supplies, 10);
+  b.round.checks["base-2"] = true;
+  assert.equal(flow.undoSkipConstruction(b), "");
+  assert.equal(b.round.checks["base-2"], undefined);
+  assert.match(flow.constructionDecisionError(b), /choose not to build/);
+  assert.equal(flow.startConstruction(b, "tavern"), "");
+  assert.equal(flow.constructionDecisionError(b), "");
+  assert.match(flow.skipConstruction(b), /Undo the current construction/);
+});
+
+test("completed buildings apply their listed effects once per turn and reverse exactly", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { morale: 10, gold: 5, supplies: 3 } };
+  b.buildings = Object.fromEntries(flow.buildings.map(({ id }) => [id, { startedTurn: 1, completed: true }]));
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.deepEqual(b.resources, { morale: 15, gold: 3, supplies: 4 });
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.deepEqual(b.resources, { morale: 15, gold: 3, supplies: 4 });
+  delete b.buildings.tavern;
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.deepEqual(b.resources, { morale: 10, gold: 5, supplies: 3 });
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.deepEqual(b.resources, { morale: 13, gold: 3, supplies: 4 });
+  b.round = board().round;
+  b.turn++;
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.deepEqual(b.resources, { morale: 16, gold: 1, supplies: 5 });
+});
+
+test("each completed building applies its specified passive effect", () => {
+  const expected = {
+    stockade: { morale: 11, gold: 10, supplies: 10 },
+    tavern: { morale: 12, gold: 10, supplies: 10 },
+    "merchant-stall": { morale: 10, gold: 11, supplies: 10 },
+    "siege-grounds": { morale: 12, gold: 10, supplies: 10 },
+    barracks: { morale: 10, gold: 9, supplies: 10 },
+    shrine: { morale: 10, gold: 9, supplies: 10 },
+    blacksmith: { morale: 10, gold: 10, supplies: 11 },
+    library: { morale: 10, gold: 9, supplies: 10 },
+  };
+  for (const [id, resources] of Object.entries(expected)) {
+    const b = { ...board(), turn: 2, phase: "base", resources: { morale: 10, gold: 10, supplies: 10 },
+      buildings: { [id]: { startedTurn: 1, completed: true } } };
+    assert.equal(flow.setBuildingEffects(b, true), "");
+    assert.deepEqual(b.resources, resources, id);
+  }
+});
+
+test("a project has no effect until it is completed next turn", () => {
+  const b = { ...board(), turn: 1, phase: "base", resources: { morale: 10, gold: 10, supplies: 10 } };
+  assert.equal(flow.startConstruction(b, "blacksmith"), "");
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.equal(b.resources.supplies, 6);
+  b.round = board().round;
+  b.turn++;
+  flow.completeConstruction(b);
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.equal(b.resources.supplies, 7);
+});
+
+test("unaffordable upkeep leaves all resources unchanged until the player destroys enough buildings", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { morale: 10, gold: 0, supplies: 4 } };
+  b.buildings = Object.fromEntries(["stockade", "merchant-stall", "barracks", "shrine", "library"]
+    .map((id) => [id, { startedTurn: 1, completed: true }]));
+  assert.match(flow.setBuildingEffects(b, true), /Destroy 2.*Barracks.*Shrine.*Library/);
+  assert.deepEqual(b.resources, { morale: 10, gold: 0, supplies: 4 });
+  assert.equal(b.round.buildingEffects, undefined);
+  delete b.buildings.barracks;
+  delete b.buildings.library;
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.deepEqual(b.resources, { morale: 11, gold: 0, supplies: 4 });
+  assert.ok(b.buildings.shrine);
+});
+
+test("building effects require valid resources and reverse atomically", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { morale: null, gold: 0, supplies: 0 } };
+  b.buildings = { tavern: { startedTurn: 1, completed: true }, barracks: { startedTurn: 1, completed: true } };
+  assert.match(flow.setBuildingEffects(b, true), /Not enough gold/);
+  b.resources.gold = 1;
+  assert.match(flow.setBuildingEffects(b, true), /Set the current morale/);
+  assert.equal(b.resources.gold, 1);
+  b.resources.morale = 2;
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  b.resources.morale = 1;
+  assert.match(flow.setBuildingEffects(b, false), /morale total/);
+  assert.equal(b.resources.gold, 0);
+  assert.ok(b.round.buildingEffects);
+  b.resources.morale = 2;
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.deepEqual(b.resources, { morale: 0, gold: 1, supplies: 0 });
+});
+
+test("stockade built after effects waits until next turn, while undo reverses an applied stockade", () => {
+  const b = { ...board(), turn: 1, phase: "base", resources: { morale: 5, gold: 0, supplies: 4 } };
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.equal(flow.startConstruction(b, "stockade"), "");
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.equal(b.resources.morale, 5);
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.equal(b.resources.morale, 5);
+  b.round = board().round;
+  b.turn++;
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.equal(b.resources.morale, 6);
+
+  const early = { ...board(), turn: 1, phase: "base", resources: { morale: 5, gold: 0, supplies: 4 } };
+  assert.equal(flow.startConstruction(early, "stockade"), "");
+  assert.equal(flow.setBuildingEffects(early, true), "");
+  assert.equal(early.resources.morale, 6);
+  assert.equal(flow.undoConstruction(early, "stockade"), "");
+  assert.deepEqual(early.resources, { morale: 5, gold: 0, supplies: 4 });
+  assert.equal(flow.setBuildingEffects(early, false), "");
+  assert.equal(early.resources.morale, 5);
+});
+
+test("undoing a rebuilt stockade does not reverse the destroyed stockade's earlier effect", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { morale: 5, gold: 0, supplies: 4 } };
+  b.buildings = { stockade: { startedTurn: 1, completed: true } };
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  delete b.buildings.stockade;
+  assert.equal(flow.startConstruction(b, "stockade"), "");
+  assert.equal(flow.undoConstruction(b, "stockade"), "");
+  assert.equal(b.resources.morale, 6);
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.equal(b.resources.morale, 5);
+});
+
 test("requires a crisis decision and responders when a crisis occurs", () => {
   const b = board();
   assert.match(flow.crisisError(b), /Specify/);

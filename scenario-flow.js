@@ -45,6 +45,35 @@ const ScenarioFlow = (() => {
     return { error: "", monsterXp, objectiveXp, otherXp, successXp, partyXp, share, byHero };
   }
 
+  function resourceFields(sheet, scenario, outcome) {
+    const fields = { ...sheet.fields };
+    if (sheet.appliedResources && !sheet.autoResourceRewards) return fields;
+
+    const rules = scenario.rules || [];
+    const checks = sheet.checks || {};
+    const selected = (pattern) => (scenario.checks || []).filter((check, index) =>
+      checks[index] && pattern.test(check)).length;
+    const suggestions = {};
+    const clock = rules.map((rule) => /^Reinforcements Clock: Add (\d+) turns? to the Reinforcements Clock\.$/i.exec(rule)).find(Boolean);
+    if (clock) suggestions.time = Number(clock[1]);
+    if (isVictory(outcome)) {
+      const morale = (scenario.outcomes || []).map((text) => /^Scenario Victory: Morale \+(\d+)$/i.exec(text)).find(Boolean);
+      if (morale) suggestions.morale = Number(morale[1]);
+      const supplies = rules.map((rule) => /^Benefit of Success: The Party receives (\d+) Supplies\.$/i.exec(rule)).find(Boolean);
+      if (supplies) suggestions.supplies = Number(supplies[1]);
+    }
+    if (rules.some((rule) => /^Freed Captive Bonus: Each captive freed grants 1 Morale and 10 Party Exp\.$/i.test(rule))) {
+      suggestions.morale = (suggestions.morale || 0) + selected(/^Captive \d+$/);
+    }
+    if (rules.some((rule) => /^Treasure Chest Bonus: Each Treasure Chest secured grants the Party 18 party Exp and 1 Supply\.$/i.test(rule))) {
+      suggestions.supplies = (suggestions.supplies || 0) + selected(/^Treasure Chest \d+$/);
+    }
+    for (const [key, value] of Object.entries(suggestions)) {
+      if (fields[key] === undefined && value > 0) fields[key] = String(value);
+    }
+    return fields;
+  }
+
   function applyResourceRewards(resources, fields, applied = {}) {
     const rewards = [
       ["time", "clock", "reinforcement clock"],
@@ -102,7 +131,7 @@ const ScenarioFlow = (() => {
     return result;
   }
 
-  return { isVictory, hasKnownOutcome, previousAwards, calculate, applyResourceRewards, reconcile };
+  return { isVictory, hasKnownOutcome, previousAwards, calculate, resourceFields, applyResourceRewards, reconcile };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = ScenarioFlow;

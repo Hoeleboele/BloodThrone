@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-async function appWithCampaign(heroStates = {}) {
+async function appWithCampaign(heroStates = {}, strategic) {
   const root = path.join(__dirname, "..");
   const elements = {};
   function element(id) {
@@ -12,12 +12,12 @@ async function appWithCampaign(heroStates = {}) {
       elements[id] = {
         listeners: {}, dataset: {}, hidden: false, value: "", innerHTML: "",
         addEventListener(name, fn) { this.listeners[name] = fn; },
-        setAttribute() {}, querySelectorAll() { return []; }, contains() { return false; },
+        setAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; }, contains() { return false; },
       };
     }
     return elements[id];
   }
-  const campaign = { id: "test", name: "Test", heroes: heroStates, created: 1, updated: 1 };
+  const campaign = { id: "test", name: "Test", heroes: heroStates, strategic, created: 1, updated: 1 };
   let saved = JSON.stringify({ version: 2, campaigns: [campaign] });
   const location = {
     hash: "#/c/test/strategy/phase",
@@ -26,7 +26,7 @@ async function appWithCampaign(heroStates = {}) {
   const window = { listeners: {}, scrollY: 0, scrollTo() {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
   const context = vm.createContext({
     document: { getElementById: element, title: "" },
-    window, location, console, clearTimeout() {}, setTimeout() {},
+    window, location, console, confirm() { return true; }, clearTimeout() {}, setTimeout() {},
     localStorage: { getItem() { return saved; }, setItem(key, value) { saved = value; } },
     fetch: async (url) => ({
       ok: true,
@@ -39,16 +39,371 @@ async function appWithCampaign(heroStates = {}) {
   await new Promise((resolve) => setImmediate(resolve));
   const app = element("app");
   return {
-    app, location,
+    app, location, window,
     route(hash) { location.hash = hash; window.listeners.hashchange(); },
-    click(action) {
-      const target = { dataset: { action }, closest(selector) { return selector === "[data-action]" ? this : null; } };
+    click(action, dataset = {}) {
+      const target = { dataset: { action, ...dataset }, closest(selector) { return selector === "[data-action]" ? this : null; } };
       app.listeners.click({ target });
     },
     change(dataset, value) { app.listeners.change({ target: { dataset, value } }); },
+    check(key, checked = true) { app.listeners.change({ target: { dataset: { strategyCheck: key }, checked } }); },
     saved() { return JSON.parse(saved).campaigns[0].heroes; },
+    savedStrategic() { return JSON.parse(saved).campaigns[0].strategic; },
   };
 }
+
+test("construction decision checkbox requires a choice and resets when that choice is undone", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "base",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: { "base-2": true },
+      crisis: "", knockedOut: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.check("base-2");
+  assert.match(app.app.innerHTML, /Start construction or choose not to build/);
+  assert.notEqual(app.savedStrategic().round.checks["base-2"], true);
+  app.route("#/c/test/strategy/resources");
+  app.click("skip-construction");
+  assert.equal(app.savedStrategic().round.constructionSkipped, true);
+  assert.equal(app.savedStrategic().resources.supplies, 10);
+  app.route("#/c/test/strategy/phase");
+  app.check("base-2");
+  assert.equal(app.savedStrategic().round.checks["base-2"], true);
+  app.route("#/c/test/strategy/resources");
+  app.click("undo-skip-construction");
+  assert.notEqual(app.savedStrategic().round.checks["base-2"], true);
+  app.click("start-construction", { building: "library" });
+  app.route("#/c/test/strategy/phase");
+  app.check("base-2");
+  assert.equal(app.savedStrategic().round.checks["base-2"], true);
+  app.route("#/c/test/strategy/resources");
+  app.click("undo-construction", { building: "library" });
+  assert.notEqual(app.savedStrategic().round.checks["base-2"], true);
+  app.route("#/c/test/strategy/phase");
+  app.check("base-2");
+  assert.match(app.app.innerHTML, /Start construction or choose not to build/);
+});
+
+test("building effects apply when checked and upkeep shortages let the player choose destruction", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 2, phase: "base",
+    resources: { supplies: 3, gold: 0, morale: 10, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    buildings: {
+      tavern: { startedTurn: 1, completed: true },
+      barracks: { startedTurn: 1, completed: true },
+      library: { startedTurn: 1, completed: true },
+    },
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {},
+      crisis: "", knockedOut: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.check("base-0");
+  assert.match(app.app.innerHTML, /Destroy 2 of these buildings.*Barracks.*Library/);
+  assert.equal(app.savedStrategic().resources.morale, 10);
+  assert.notEqual(app.savedStrategic().round.checks["base-0"], true);
+  app.route("#/c/test/strategy/resources");
+  app.click("destroy-building", { building: "library" });
+  app.click("destroy-building", { building: "barracks" });
+  app.route("#/c/test/strategy/phase");
+  app.check("base-0");
+  assert.equal(app.savedStrategic().resources.morale, 12);
+  assert.equal(app.savedStrategic().resources.gold, 0);
+  app.check("base-0", false);
+  assert.equal(app.savedStrategic().resources.morale, 10);
+  app.check("base-0");
+  assert.equal(app.savedStrategic().resources.morale, 12);
+});
+
+test("a previously checked building-effects task is not applied again after upgrade", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 2, phase: "base",
+    resources: { supplies: 3, gold: 0, morale: 12, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    buildings: { tavern: { startedTurn: 1, completed: true } },
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: { "base-0": true },
+      crisis: "", knockedOut: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  assert.match(app.app.innerHTML, /data-strategy-check="base-0" checked disabled/);
+  assert.match(app.app.innerHTML, /assumed to have been applied manually this turn/);
+  assert.equal(app.savedStrategic().resources.morale, 12);
+});
+
+test("resources tab starts construction and completes previous projects when the turn starts", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "ready",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    buildings: { tavern: { startedTurn: 1, completed: false } },
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {},
+      crisis: "", knockedOut: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.click("start-turn");
+  app.route("#/c/test/strategy/resources");
+  assert.match(app.app.innerHTML, /Tavern<\/strong><div class="muted small">2 supplies · Built/);
+  app.click("start-construction", { building: "blacksmith" });
+  assert.match(app.app.innerHTML, /Blacksmith<\/strong><div class="muted small">4 supplies · Under construction · completes turn 3/);
+  assert.equal(app.savedStrategic().resources.supplies, 6);
+  assert.equal(app.savedStrategic().round.constructionStarted, true);
+  app.route("#/c/test/strategy/phase");
+  app.check("base-0");
+  app.check("base-1");
+  app.check("base-2");
+  app.click("next-step");
+  assert.equal(app.savedStrategic().phase, "event");
+  app.click("previous-step");
+  app.route("#/c/test/strategy/resources");
+  assert.match(app.app.innerHTML, /A construction project has already been started this turn/);
+  assert.equal(app.savedStrategic().resources.supplies, 6);
+});
+
+test("turn controls require each current checkbox but not automatic tasks", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "base",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {},
+      crisis: "", knockedOut: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.click("next-step");
+  assert.equal(app.savedStrategic().phase, "base");
+  assert.match(app.app.innerHTML, /Check all tasks in this step before continuing/);
+  app.check("base-0");
+  app.check("base-1");
+  app.click("next-step");
+  assert.equal(app.savedStrategic().phase, "base");
+  app.route("#/c/test/strategy/resources");
+  app.click("skip-construction");
+  app.route("#/c/test/strategy/phase");
+  app.check("base-2");
+  app.click("next-step");
+  assert.equal(app.savedStrategic().phase, "event");
+  app.change({ strategyCrisis: "" }, "no");
+  app.check("event-0");
+  app.click("next-step");
+  assert.equal(app.savedStrategic().phase, "event");
+  app.check("event-1");
+  app.click("next-step");
+  assert.equal(app.savedStrategic().phase, "idle");
+  app.click("next-step");
+  assert.equal(app.savedStrategic().phase, "idle");
+  app.check("idle-0");
+  app.click("next-step");
+  assert.equal(app.savedStrategic().phase, "prepare");
+
+  const end = app.savedStrategic();
+  end.phase = "end";
+  const endApp = await appWithCampaign({}, end);
+  endApp.click("finish-turn");
+  assert.equal(endApp.savedStrategic().phase, "end");
+  assert.match(endApp.app.innerHTML, /Check all tasks in this step before continuing/);
+  endApp.check("end-0");
+  endApp.click("finish-turn");
+  assert.doesNotMatch(endApp.app.innerHTML, /Check all tasks in this step before continuing/);
+});
+
+test("completing a scenario checks its task before advancing", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "Victory", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, crisis: "no",
+      knockedOut: { "ajax-aurelius": "no" }, automationVersion: 1,
+      scenarioSheets: { custom: { survivalTurns: { "ajax-aurelius": 6 } } } },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/c/test/scenario");
+  app.click("complete-scenario");
+  assert.equal(app.savedStrategic().phase, "resolve");
+  assert.equal(app.savedStrategic().round.checks["scenario-0"], true);
+});
+
+test("scenario hero references show current party abilities and calculated stats", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario", "dalnon-the-dashing": "scenario" }, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({
+    "ajax-aurelius": { level: 4, damage: 5, feats: { level_2: "Shield Adept", level_4: "Shield Specialist", level_6: "Weapon Master" },
+      boosts: {}, upgrades: { main_hand: ["Swift Gladius (Initiative +1)"], off_hand: ["Shield Spikes"] },
+      custom: { accuracy: [{ label: "Blessing", value: 2 }] } },
+    "dalnon-the-dashing": { level: 1, damage: 0, feats: {}, boosts: {}, upgrades: {}, custom: {} },
+  }, strategic);
+  app.route("#/c/test/scenario");
+  const rules = app.app.innerHTML.split("<summary>Hero special rules</summary>")[1].split("</details>")[0];
+  const stats = app.app.innerHTML.split("<summary>Hero stats</summary>")[1].split("</details>")[0];
+  assert.match(rules, /Untiring: This model heals/);
+  assert.match(rules, /Shield Specialist<\/strong>: This model may re-roll/);
+  assert.match(rules, /Shield Spikes<\/strong>/);
+  assert.match(rules, /Blinding Speed<\/strong>: Initiative \+2; may rotate/);
+  assert.match(rules, /Dual Wield<\/strong>: Use these weapons/);
+  assert.doesNotMatch(rules, /Shield Adept|Weapon Master|Swift Gladius|Weapon Focus|Amara/);
+  assert.match(stats, /<dt>HP<\/dt><dd>20 \/ 25<\/dd>/);
+  assert.match(stats, /<dt>Accuracy<\/dt><dd>4<\/dd>/);
+  assert.match(stats, /<dt>Evasion<\/dt><dd>8<\/dd>/);
+  assert.match(stats, /<dt>Initiative<\/dt><dd>3<\/dd>/);
+  assert.match(stats, /Dalnon the Dashing/);
+  assert.doesNotMatch(stats, /Amara/);
+});
+
+test("scenario hero references handle an empty party and all-heroes scenarios", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  };
+  const empty = await appWithCampaign({}, strategic);
+  empty.route("#/c/test/scenario");
+  assert.match(empty.app.innerHTML, /Select participating heroes on the campaign board/);
+  strategic.round.allHeroesScenario = true;
+  const all = await appWithCampaign({}, strategic);
+  all.route("#/c/test/scenario");
+  const rules = all.app.innerHTML.split("<summary>Hero special rules</summary>")[1].split("</details>")[0];
+  assert.match(rules, /Ajax Aurelius/);
+  assert.match(rules, /Tatianne/);
+  assert.match(rules, /Combat Casting<\/strong> <span class="muted">\(rules text not available in tracker\)/);
+  assert.doesNotMatch(rules, /<strong>Tough<\/strong>|<strong>Gifted<\/strong>/);
+});
+
+test("prepare, scenario, resolve and end enforce their manual tasks", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "prepare",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "Victory", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, crisis: "no",
+      knockedOut: { "ajax-aurelius": "no" }, automationVersion: 1,
+      scenarioSheets: { custom: { survivalTurns: { "ajax-aurelius": 6 } } } },
+  };
+  const prepare = await appWithCampaign({}, strategic);
+  prepare.check("prepare-0");
+  prepare.check("prepare-1");
+  prepare.click("next-step");
+  assert.equal(prepare.savedStrategic().phase, "prepare");
+  prepare.check("prepare-2");
+  prepare.click("next-step");
+  assert.equal(prepare.savedStrategic().phase, "scenario");
+
+  const scenario = await appWithCampaign({}, prepare.savedStrategic());
+  scenario.click("next-step");
+  assert.equal(scenario.savedStrategic().phase, "scenario");
+  scenario.check("scenario-0");
+  scenario.click("next-step");
+  assert.equal(scenario.savedStrategic().phase, "resolve");
+
+  const resolve = await appWithCampaign({}, scenario.savedStrategic());
+  resolve.click("next-step");
+  assert.equal(resolve.savedStrategic().phase, "resolve");
+  resolve.check("resolve-3");
+  resolve.click("next-step");
+  assert.equal(resolve.savedStrategic().phase, "end");
+
+  const end = await appWithCampaign({}, resolve.savedStrategic());
+  end.click("finish-turn");
+  assert.equal(end.savedStrategic().resources.morale, 20);
+  end.check("end-0");
+  end.click("finish-turn");
+  assert.equal(end.savedStrategic().phase, "ready");
+  assert.equal(end.savedStrategic().resources.morale, 18);
+  assert.equal(end.savedStrategic().resources.clock, 9);
+});
+
+test("destroying a building permits rebuilding without refunding or bypassing the turn limit", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "base",
+    resources: { supplies: 6, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    buildings: { stockade: { startedTurn: 1, completed: true } },
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {},
+      crisis: "", knockedOut: {}, automationVersion: 1, constructionStarted: true },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/c/test/strategy/resources");
+  assert.match(app.app.innerHTML, /data-action="undo-construction" data-building="stockade"/);
+  assert.match(app.app.innerHTML, /data-action="destroy-building" data-building="stockade"/);
+  app.click("destroy-building", { building: "stockade" });
+  assert.equal(app.savedStrategic().buildings.stockade, undefined);
+  assert.equal(app.savedStrategic().resources.supplies, 6);
+  assert.match(app.app.innerHTML, /A construction project has already been started this turn/);
+  const next = app.savedStrategic();
+  next.phase = "ready";
+  delete next.round.constructionStarted;
+  const nextTurn = await appWithCampaign({}, next);
+  nextTurn.click("start-turn");
+  nextTurn.route("#/c/test/strategy/resources");
+  nextTurn.click("start-construction", { building: "stockade" });
+  assert.equal(nextTurn.savedStrategic().resources.supplies, 4);
+  assert.equal(nextTurn.savedStrategic().buildings.stockade.completed, true);
+});
+
+test("undo from resources refunds supplies and permits another construction", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "base",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {},
+      crisis: "", knockedOut: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/c/test/strategy/resources");
+  app.click("start-construction", { building: "library" });
+  assert.match(app.app.innerHTML, /data-action="undo-construction" data-building="library"/);
+  assert.doesNotMatch(app.app.innerHTML, /data-action="destroy-building" data-building="library"/);
+  app.click("undo-construction", { building: "library" });
+  assert.equal(app.savedStrategic().resources.supplies, 10);
+  assert.equal(app.savedStrategic().buildings.library, undefined);
+  app.click("start-construction", { building: "tavern" });
+  assert.equal(app.savedStrategic().resources.supplies, 8);
+  assert.equal(app.savedStrategic().buildings.tavern.completed, false);
+});
+
+test("campaign tab menu toggles and closes on selection, outside click and Escape", async () => {
+  const { app, window } = await appWithCampaign();
+  let expanded = "false";
+  let open = false;
+  let focused = false;
+  const toggle = {
+    getAttribute() { return expanded; },
+    setAttribute(name, value) { expanded = value; },
+    focus() { focused = true; },
+  };
+  const tabs = { classList: {
+    toggle(name, value) { open = value; },
+    remove() { open = false; },
+  } };
+  app.querySelector = (selector) => selector === ".strategy-menu-toggle" ? toggle : tabs;
+  const click = (type) => window.listeners.click({
+    target: { closest(selector) {
+      if (type === "toggle" && selector === ".strategy-menu-toggle") return toggle;
+      if (type === "link" && (selector === ".strategy-tabs" || selector === ".strategy-tabs a")) return tabs;
+      return null;
+    } },
+  });
+  click("toggle");
+  assert.equal(expanded, "true");
+  assert.equal(open, true);
+  click("link");
+  assert.equal(expanded, "false");
+  assert.equal(open, false);
+  click("toggle");
+  click("outside");
+  assert.equal(expanded, "false");
+  click("toggle");
+  window.listeners.keydown({ key: "Escape" });
+  assert.equal(expanded, "false");
+  assert.equal(open, false);
+  assert.equal(focused, true);
+});
 
 test("level-up tab tracks eligible heroes, choices, navigation and saved progress", async () => {
   const app = await appWithCampaign({
@@ -57,6 +412,7 @@ test("level-up tab tracks eligible heroes, choices, navigation and saved progres
     amara: { level: 2 },
   });
   assert.match(app.app.innerHTML, /Level-ups \(2\)/);
+  assert.match(app.app.innerHTML, /class="levelup-badge".*?>2<\/span>.*?2 heroes need level-up attention/);
   app.route("#/c/test/strategy/levelups");
   assert.match(app.app.innerHTML, /Ajax Aurelius/);
   app.click("level-up");
@@ -66,10 +422,12 @@ test("level-up tab tracks eligible heroes, choices, navigation and saved progres
   app.change({ field: "feat", level: "2" }, "Skillful Counters");
   assert.match(app.app.innerHTML, /Ajax Aurelius/);
   assert.match(app.app.innerHTML, /Level-ups \(1\)/);
+  assert.match(app.app.innerHTML, /class="levelup-badge".*?>1<\/span>.*?1 hero needs level-up attention/);
   app.change({ field: "feat", level: "2" }, "Shield Adept");
   assert.equal(app.location.hash, "#/c/test/strategy/phase");
   app.route(app.location.hash);
   assert.doesNotMatch(app.app.innerHTML, /Level-ups \(/);
+  assert.doesNotMatch(app.app.innerHTML, /class="levelup-badge"/);
   assert.equal(app.saved()["ajax-aurelius"].feats.level_2, "Shield Adept");
   assert.equal(app.saved().amara.feats.level_2, "Skillful Counters");
 });
