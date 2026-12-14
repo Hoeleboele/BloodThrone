@@ -64,8 +64,8 @@
 
   const STRATEGIC_STEPS = [
     { id: "base", title: "Base management", tasks: [
-      "Complete last turn's construction and apply its benefits and upkeep.",
-      "Apply ongoing building, scenario and idle-hero resource effects.",
+      "Complete last turn's construction and apply its building benefits and upkeep. Enter other ongoing gold income first.",
+      "Apply other ongoing scenario and idle-hero resource effects; enter gold income before applying building upkeep.",
       "Decide whether to start a construction project (at most one per turn).",
     ] },
     { id: "event", title: "Random event", tasks: [
@@ -888,7 +888,6 @@
     }).join("");
     const assignmentWarnings = [];
     const party = round.allHeroesScenario ? heroes : heroes.filter((hero) => round.assignments[slugify(hero.name)] === "scenario");
-    const partyLevel = party.length ? Math.ceil(party.reduce((sum, hero) => sum + stateFor(hero).level, 0) / party.length) : null;
     ["Martial", "Skill", "Arcane"].forEach((archetype) => {
       const group = heroes.filter((hero) => hero.archetype === archetype);
       if (!round.allHeroesScenario && group.filter((hero) => round.assignments[slugify(hero.name)] === "scenario").length > 2) {
@@ -949,7 +948,7 @@
           </span>
           <span class="sr-only">Toggle campaign board sections</span>
         </button>
-        ${activeTab === "levelups" ? renderLevelUps(levelUpHeroes) : ""}
+        ${activeTab === "levelups" ? `<section class="card">${renderPartyLevel(scenarioHeroes(round))}</section>${renderLevelUps(levelUpHeroes)}` : ""}
         ${activeTab === "resources" ? `<section class="card">
           <h2>Strategic resources</h2>
           <p class="muted small">Enter the values from your campaign board. Apply event effects manually; building effects and scenario rewards are added during their respective steps.</p>
@@ -958,7 +957,7 @@
         </section>
         <section class="card">
           <h2>Base construction</h2>
-          <p class="muted small">Start one project or choose not to build during base management. Supplies are spent immediately. The Stockade is built immediately; other buildings finish at the start of the next turn. Building effects apply when the base-management construction task is checked. A Stockade built after that applies its effect next turn. Undo this turn's construction to refund its cost, or destroy a completed building without a refund.</p>
+          <p class="muted small">Start one project or choose not to build during base management. Supplies are spent immediately. The Stockade is built immediately; other buildings finish at the start of the next turn. Building effects apply when the base-management construction task is checked. Apply gold income before upkeep; gold cannot fall below zero and buildings are not lost for unpaid upkeep. A Stockade built after that applies its effect next turn. Undo this turn's construction to refund its cost, or destroy a completed building without a refund.</p>
           ${s.phase !== "base" ? '<p class="muted small">Construction is available during base management.</p>' : ""}
           ${round.constructionStarted ? '<p class="muted small">A construction project has already been started this turn.</p>' : ""}
           ${round.constructionSkipped ? '<p class="muted small">You chose not to build this turn.</p>' : ""}
@@ -1025,7 +1024,7 @@
           <p class="muted small">Assign crisis responders during the event and choose the party and idle tasks during preparation. Scenario and crisis heroes return at resolution; idle tasks finish next turn. Scenario XP is managed on the scenario screen; level-ups are managed on hero sheets.</p>
           ${round.allHeroesScenario ? '<p class="callout">All heroes participate regardless of state. Existing scenario and idle assignments are ignored; crisis responders still receive crisis XP, and no current-turn idle assignments are recorded.</p>' : ""}
           ${warningMarkup}
-          ${partyLevel === null ? "" : `<p class="small">Selected party average level: <strong>${partyLevel}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>`}
+          ${renderPartyLevel(party)}
           ${strategyError ? `<p class="strategy-warning" role="alert">${esc(strategyError)}</p>` : ""}
           ${["prepare", "scenario"].includes(s.phase) ? assignmentWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("") : ""}
           <div class="strategy-heroes">${heroRows}</div>
@@ -1116,6 +1115,17 @@
     if (!round || round.allHeroesScenario) return heroes;
     const assignments = round.completedAssignments || round.assignments;
     return heroes.filter((hero) => assignments[slugify(hero.name)] === "scenario");
+  }
+
+  function renderPartyLevel(party) {
+    if (!party.length) return '<p class="muted small">Select participating heroes to calculate average party level (AvPL).</p>';
+    const level = Math.ceil(party.reduce((sum, hero) => sum + stateFor(hero).level, 0) / party.length);
+    const monsterTier = level >= 7 ? "AvPL 7+" : level >= 4 ? "AvPL 4–6" : "AvPL 1–3";
+    return `<div class="callout">
+      <p>Selected party average level (AvPL): <strong>${level}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>
+      <p class="small">Treasure deck: check that cards up to level ${level} are included; add any newly eligible cards when AvPL increases.</p>
+      <p class="small">Monster HP: use the ${monsterTier} values on monster cards, unless the scenario says otherwise. HP improves at AvPL 4 and 7.</p>
+    </div>`;
   }
 
   function changeScenario(round, change = () => {}) {
@@ -1388,6 +1398,7 @@
     return `<div class="scenario-sheet">
       <h3>${esc(scenario.custom ? "" : scenario.plot ? `Plot scenario ${scenario.plot}: ` : "Side quest: ")}${esc(scenario.title)}</h3>
       ${scenarioPanel("setup", `
+      ${round ? renderPartyLevel(scenarioHeroes(round)) : ""}
       ${scenario.custom ? "" : `<p class="muted small">Source: scenario sheets, part ${scenario.part}, page ${scenario.page}.</p>`}
       <h4>Game board setup</h4>
       ${scenario.setup.map((text) => `<p>${esc(text)}</p>`).join("")}

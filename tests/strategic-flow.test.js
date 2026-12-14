@@ -161,27 +161,56 @@ test("a project has no effect until it is completed next turn", () => {
   assert.equal(b.resources.supplies, 7);
 });
 
-test("unaffordable upkeep leaves all resources unchanged until the player destroys enough buildings", () => {
+test("building income is applied before upkeep, gold stops at zero, and no buildings are lost", () => {
   const b = { ...board(), turn: 2, phase: "base", resources: { morale: 10, gold: 0, supplies: 4 } };
   b.buildings = Object.fromEntries(["stockade", "merchant-stall", "barracks", "shrine", "library"]
     .map((id) => [id, { startedTurn: 1, completed: true }]));
-  assert.match(flow.setBuildingEffects(b, true), /Destroy 2.*Barracks.*Shrine.*Library/);
-  assert.deepEqual(b.resources, { morale: 10, gold: 0, supplies: 4 });
-  assert.equal(b.round.buildingEffects, undefined);
-  delete b.buildings.barracks;
-  delete b.buildings.library;
   assert.equal(flow.setBuildingEffects(b, true), "");
   assert.deepEqual(b.resources, { morale: 11, gold: 0, supplies: 4 });
+  assert.ok(b.buildings.barracks);
   assert.ok(b.buildings.shrine);
+  assert.ok(b.buildings.library);
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.deepEqual(b.resources, { morale: 10, gold: 0, supplies: 4 });
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.deepEqual(b.resources, { morale: 11, gold: 0, supplies: 4 });
+});
+
+test("capped upkeep reverses only the gold actually spent", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { gold: 1 } };
+  b.buildings = Object.fromEntries(["barracks", "shrine", "library"]
+    .map((id) => [id, { startedTurn: 1, completed: true }]));
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.equal(b.resources.gold, 0);
+  b.resources.gold += 2;
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.equal(b.resources.gold, 3);
+  assert.equal(b.round.buildingGoldDelta, undefined);
+});
+
+test("merchant income is spent on upkeep before the gold floor is applied", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { gold: 0 } };
+  b.buildings = Object.fromEntries(["merchant-stall", "barracks"]
+    .map((id) => [id, { startedTurn: 1, completed: true }]));
+  assert.equal(flow.setBuildingEffects(b, true), "");
+  assert.equal(b.resources.gold, 0);
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.equal(b.resources.gold, 0);
+});
+
+test("building effects saved before gold-delta tracking still reverse correctly", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { gold: 2 } };
+  b.round.buildingEffects = { barracks: { startedTurn: 1, effect: { gold: -1 } } };
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.equal(b.resources.gold, 3);
 });
 
 test("building effects require valid resources and reverse atomically", () => {
   const b = { ...board(), turn: 2, phase: "base", resources: { morale: null, gold: 0, supplies: 0 } };
   b.buildings = { tavern: { startedTurn: 1, completed: true }, barracks: { startedTurn: 1, completed: true } };
-  assert.match(flow.setBuildingEffects(b, true), /Not enough gold/);
-  b.resources.gold = 1;
   assert.match(flow.setBuildingEffects(b, true), /Set the current morale/);
-  assert.equal(b.resources.gold, 1);
+  assert.equal(b.resources.gold, 0);
+  b.resources.gold = 1;
   b.resources.morale = 2;
   assert.equal(flow.setBuildingEffects(b, true), "");
   b.resources.morale = 1;
