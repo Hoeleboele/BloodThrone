@@ -118,6 +118,8 @@
   const scenarioViews = new Map();
   let scenarioReturn = null;
   let previousRoute = null;
+  let hostedSession = null;
+  let hostSessionBusy = false;
 
   const app = document.getElementById("app");
   const titleEl = document.getElementById("title");
@@ -703,6 +705,7 @@
           <button class="btn accent" type="submit">Start</button>
         </form>
         <p class="muted small">Every new campaign starts with all heroes fresh at level 1.</p>
+        <a class="btn" href="join.html">Join a session</a>
       </section>
       <h2 class="section-title">${db.campaigns.length ? "Continue a campaign" : "No campaigns yet"}</h2>
       ${list ? `<ul class="hero-list">${list}</ul>` : ""}`;
@@ -1179,68 +1182,128 @@
     return "";
   }
 
-  function renderScenarioHeroReference(round) {
+  function scenarioHeroAbilities(hero, state) {
+    const levelOne = hero.level_1_feats.filter((feat) =>
+      !Object.keys(parseOptionBonuses(feat)).length && !/\((?:stat boost point|hp)\s*\+/i.test(feat))
+      .map((feat) => {
+        const { name, detail } = splitFeat(feat);
+        const knownRule = referenceEntries.find((entry) => entry.name.toLowerCase() === name.toLowerCase());
+        return { kind: "feat", name, text: detail || (knownRule && knownRule.text) || "",
+          label: "", details: [], references: referencesInText(feat) };
+      });
+    const feats = FEAT_LEVELS.filter((level) => level <= state.level && state.feats[`level_${level}`])
+      .flatMap((level) => {
+        const name = state.feats[`level_${level}`];
+        const info = featInfo(hero, name);
+        if (Object.keys(info.bonuses || {}).length) return [];
+        return [{ kind: "feat", name, text: info.text || "", label: "", details: [],
+          references: referencesInText(`${name} ${info.text}`) }];
+      });
+    const upgrades = EQUIPMENT_SLOTS.flatMap(([slot, label]) => (state.upgrades[slot] || []).flatMap((option) => {
+      const bonuses = parseOptionBonuses(option);
+      if (Object.keys(bonuses).some((key) => key !== "consumables")) return [];
+      const entries = upgradeReferences(option, slot);
+      return [{ kind: "upgrade", name: option, text: "", label, details: entries.map(({ name, text }) => ({ name, text })), references: entries }];
+    }));
+    return [...levelOne, ...feats, ...upgrades];
+  }
+
+  function renderTableParty(round) {
     const party = scenarioHeroes(round);
-    const rulesOpen = app.querySelector('[data-scenario-reference="rules"][open]') ? "open" : "";
-    const statsOpen = app.querySelector('[data-scenario-reference="stats"][open]') ? "open" : "";
-    if (!party.length) {
-      return `<div class="scenario-reference">
-        <details data-scenario-reference="rules" ${rulesOpen}><summary>Hero special rules</summary><p class="muted small">Select participating heroes on the campaign board.</p></details>
-        <details data-scenario-reference="stats" ${statsOpen}><summary>Hero stats</summary><p class="muted small">Select participating heroes on the campaign board.</p></details>
-      </div>`;
-    }
-
-    const rules = party.map((hero) => {
+    if (!party.length) return '<p class="muted">Select participating heroes on the campaign board to see them here.</p>';
+    return `<div class="table-party">${party.map((hero) => {
+      const id = slugify(hero.name);
       const state = stateFor(hero);
-      const levelOne = hero.level_1_feats.filter((feat) =>
-        !Object.keys(parseOptionBonuses(feat)).length && !/\((?:stat boost point|hp)\s*\+/i.test(feat))
-        .map((feat) => {
-          const { name, detail } = splitFeat(feat);
-          const knownRule = referenceEntries.find((entry) => entry.name.toLowerCase() === name.toLowerCase());
-          const text = detail || (knownRule && knownRule.text);
-          return `<li><strong>${esc(name)}</strong>${text ? `: ${esc(text)}` : ' <span class="muted">(rules text not available in tracker)</span>'}
-            ${referenceLinks(referencesInText(feat))}</li>`;
-        }).join("");
-      const feats = FEAT_LEVELS.filter((level) => level <= state.level && state.feats[`level_${level}`])
-        .map((level) => {
-          const name = state.feats[`level_${level}`];
-          const info = featInfo(hero, name);
-          if (Object.keys(info.bonuses || {}).length) return "";
-          return `<li><strong>${esc(name)}</strong>${info.text ? `: ${esc(info.text)}` : ' <span class="muted">(rules text not available in tracker)</span>'}
-            ${referenceLinks(referencesInText(`${name} ${info.text}`))}</li>`;
-        }).join("");
-      const upgrades = EQUIPMENT_SLOTS.flatMap(([slot, label]) => (state.upgrades[slot] || []).map((option) => {
-        const bonuses = parseOptionBonuses(option);
-        if (Object.keys(bonuses).some((key) => key !== "consumables")) return "";
-        const entries = upgradeReferences(option, slot);
-        return `<li><strong>${esc(option)}</strong> <span class="muted">(${esc(label)} upgrade)</span>
-          ${entries.map((entry) => `<div>${esc(entry.name)}: ${esc(entry.text)}</div>`).join("")}
-          ${referenceLinks(entries)}</li>`;
-      })).join("");
-      return `<section class="scenario-reference-hero"><h4>${esc(hero.name)}</h4>
-        <p><strong>Class ability:</strong> ${esc(hero.class_ability)}</p>
-        ${referenceLinks(referencesInText(hero.class_ability))}
-        ${levelOne || feats || upgrades ? `<ul>${levelOne}${feats}${upgrades}</ul>` : ""}
-      </section>`;
-    }).join("");
+      const abilities = scenarioHeroAbilities(hero, state).map((ability) => {
+        const description = ability.kind === "upgrade"
+          ? ` <span class="muted">(${esc(ability.label)} upgrade)</span>
+            ${ability.details.map((entry) => `<div>${esc(entry.name)}: ${esc(entry.text)}</div>`).join("")}`
+          : ability.text ? `: ${esc(ability.text)}` : ' <span class="muted">(rules text not available in tracker)</span>';
+        return `<li><strong>${esc(ability.name)}</strong>${description} ${referenceLinks(ability.references)}</li>`;
+      }).join("");
+      const current = compute(hero, state);
+      const statRow = (label, value, baseline) => {
+        const changed = value !== baseline;
+        return `<div><dt>${esc(label)}</dt><dd${changed ? ' class="changed"' : ""}>${esc(value)}${changed
+          ? `<span aria-hidden="true"> ★</span><span class="sr-only"> (level-1 value ${esc(baseline)})</span>` : ""}</dd></div>`;
+      };
+      const rows = STATS.filter(([key]) => key !== "hp").map(([key, label]) => {
+        const stat = current.stats[key];
+        return statRow(label, stat.total, stat.printed);
+      }).join("");
+      const attributes = ATTRIBUTES.map(([key, label]) => {
+        const attribute = current.attributes[key];
+        return statRow(label, attribute.total, attribute.base);
+      }).join("");
+      const extras = Object.entries(current.extras).filter(([, value]) => value.total !== 0).map(([key, value]) =>
+        `<div><dt>${esc(EXTRA_LABEL[key] || key)}</dt><dd class="changed">${esc(signed(value.total))}<span aria-hidden="true"> ★</span><span class="sr-only"> (additional bonus)</span></dd></div>`).join("");
+      return `<article class="table-hero">
+        <h3><a href="#/c/${esc(campaign.id)}/hero/${esc(id)}">${esc(hero.name)}</a></h3>
+        <p class="muted small">Level ${esc(state.level)}</p>
+        <details data-scenario-detail="${esc(`hero-${id}-stats`)}">
+          <summary>Stats</summary>
+          <p class="muted small">★ Differs from the level-1 sheet or is an additional bonus.</p>
+          <dl class="scenario-stat-grid">${rows}${attributes}${extras}</dl>
+        </details>
+        <details data-scenario-detail="${esc(`hero-${id}-abilities`)}">
+          <summary>Abilities and upgrades</summary>
+          ${abilities ? `<ul>${abilities}</ul>` : '<p class="muted small">No additional abilities or upgrades to show.</p>'}
+        </details>
+      </article>`;
+    }).join("")}</div>`;
+  }
 
-    const stats = party.map((hero) => {
+  function sessionSnapshot(round) {
+    return { heroes: scenarioHeroes(round).map((hero) => {
       const state = stateFor(hero);
       const current = compute(hero, state);
-      const rows = STATS.filter(([key]) => key !== "hp").map(([key, label]) =>
-        `<div><dt>${esc(label)}</dt><dd>${esc(current.stats[key].total)}</dd></div>`).join("");
-      const attributes = ATTRIBUTES.map(([key, label]) =>
-        `<div><dt>${esc(label)}</dt><dd>${esc(current.attributes[key].total)}</dd></div>`).join("");
-      const extras = Object.entries(current.extras).filter(([, value]) => value.total !== 0).map(([key, value]) =>
-        `<div><dt>${esc(EXTRA_LABEL[key] || key)}</dt><dd>${esc(signed(value.total))}</dd></div>`).join("");
-      return `<section class="scenario-reference-hero"><h4>${esc(hero.name)} <span class="muted small">Level ${esc(state.level)}</span></h4>
-        <dl class="scenario-stat-grid"><div><dt>HP</dt><dd>${esc(current.currentHp)} / ${esc(current.maxHp)}</dd></div>${rows}${attributes}${extras}</dl>
-      </section>`;
-    }).join("");
-    return `<div class="scenario-reference">
-      <details data-scenario-reference="rules" ${rulesOpen}><summary>Hero special rules</summary>${rules}</details>
-      <details data-scenario-reference="stats" ${statsOpen}><summary>Hero stats</summary>${stats}</details>
+      const stat = (label, value, baseline) => ({
+        label, value: String(value), changed: value !== baseline,
+        description: value !== baseline ? `Level-1 value ${baseline}` : "",
+      });
+      return {
+        id: slugify(hero.name), name: hero.name, level: state.level,
+        stats: [
+          ...STATS.filter(([key]) => key !== "hp").map(([key, label]) =>
+            stat(label, current.stats[key].total, current.stats[key].printed)),
+          ...ATTRIBUTES.map(([key, label]) => stat(label, current.attributes[key].total, current.attributes[key].base)),
+          ...Object.entries(current.extras).filter(([, value]) => value.total !== 0).map(([key, value]) => ({
+            label: EXTRA_LABEL[key] || key, value: signed(value.total), changed: true, description: "Additional bonus",
+          })),
+        ],
+        abilities: scenarioHeroAbilities(hero, state).map(({ kind, name, text, label, details }) =>
+          ({ kind, name, text, label, details })),
+      };
+    }) };
+  }
+
+  function renderHostSession() {
+    if (!hostedSession) return `<div class="session-host">
+      <button type="button" class="btn" data-action="host-session" ${hostSessionBusy ? "disabled" : ""}>Host session</button>
+      <p class="muted small">Share a snapshot of the participating heroes with up to two players over the internet.</p>
     </div>`;
+    return `<div class="session-host">
+      <h3>Hosted session</h3>
+      <p>Join code: <strong class="session-code">${esc(hostedSession.code)}</strong></p>
+      <p>Players open this app, choose Join a session and enter the code.</p>
+      <p class="muted small">Stats and abilities are a snapshot. Keep this tab open; reloading it ends the session. A four-digit code is not private.</p>
+      <button type="button" class="btn danger" data-action="end-session" ${hostSessionBusy ? "disabled" : ""}>End session</button>
+    </div>`;
+  }
+
+  function refreshHostSession() {
+    if (campaign && parseRoute().scenario) {
+      rememberScenarioDetails(strategicState().round);
+      renderScenario();
+    }
+  }
+
+  function endHostSession() {
+    if (!hostedSession || hostSessionBusy) return;
+    hostedSession.close();
+    hostedSession = null;
+    refreshHostSession();
+    toast("Session closed.");
   }
 
   function scenarioView(round) {
@@ -1250,9 +1313,9 @@
   }
 
   function rememberScenarioDetails(round) {
-    scenarioView(round).openDetails = [...app.querySelectorAll("details[data-scenario-detail], details[data-scenario-reference]")]
+    scenarioView(round).openDetails = [...app.querySelectorAll("details[data-scenario-detail]")]
       .filter((detail) => detail.open)
-      .map((detail) => detail.dataset.scenarioDetail || detail.dataset.scenarioReference);
+      .map((detail) => detail.dataset.scenarioDetail);
   }
 
   function focusScenarioControl(action, values) {
@@ -1264,23 +1327,6 @@
   function scenarioPanel(stage, content, readonly = false) {
     const hidden = !readonly && scenarioView(strategicState().round).stage !== stage ? " hidden" : "";
     return `<section data-scenario-panel="${stage}"${hidden}>${content}</section>`;
-  }
-
-  function renderTableParty(round) {
-    const party = scenarioHeroes(round);
-    if (!party.length) return '<p class="muted">Select heroes on the campaign board to see them here.</p>';
-    return `<div class="table-party">${party.map((hero) => {
-      const id = slugify(hero.name);
-      const hp = compute(hero, stateFor(hero));
-      return `<article class="table-hero">
-        <h3><a href="#/c/${esc(campaign.id)}/hero/${id}">${esc(hero.name)}</a></h3>
-        <p class="table-hp"><strong>${hp.currentHp}</strong> / ${hp.maxHp} HP</p>
-        <div class="table-actions">
-          <button type="button" class="btn" data-action="scenario-hp" data-hero-id="${id}" data-delta="-1" aria-label="Damage ${esc(hero.name)} by 1 HP">−1 HP</button>
-          <button type="button" class="btn" data-action="scenario-hp" data-hero-id="${id}" data-delta="1" aria-label="Heal ${esc(hero.name)} by 1 HP">+1 HP</button>
-        </div>
-      </article>`;
-    }).join("")}</div>`;
   }
 
   function renderScenario() {
@@ -1308,7 +1354,7 @@
       <nav class="scenario-stages" aria-label="Scenario sections">
         ${stages.map(([id, label]) => `<button type="button" class="btn${view.stage === id ? " accent" : ""}" data-action="scenario-stage" data-stage="${id}" ${view.stage === id ? 'aria-current="step"' : ""}>${label}</button>`).join("")}
       </nav>
-      ${scenarioPanel("play", `<h2>Party at the table</h2>${renderTableParty(round)}
+      ${scenarioPanel("play", `${renderHostSession()}<h2>Party at the table</h2>${renderTableParty(round)}
         <details data-scenario-detail="quick-actions"><summary>Common action rules</summary>
           ${referenceLinks(referenceEntries.filter((entry) => entry.category === "Common actions"))}
         </details>
@@ -1317,7 +1363,7 @@
         </details>
         <details data-scenario-detail="scenario-rules"><summary>Scenario objectives and rules</summary>
           ${scenario.rules.map((text) => `<p class="preserve-lines">${esc(text)}</p>`).join("")}
-        </details>${renderScenarioHeroReference(round)}`)}
+        </details>`)}
       ${scenarioPanel("aftermath", `
       <label class="strategy-field">Outcome<select data-scenario-result>
         <option value="" ${!round.outcome ? "selected" : ""}>Not recorded</option>
@@ -1333,8 +1379,8 @@
         : '<p class="muted small">Complete the scenario during the opening or scenario step.</p>'}`)}
       <a class="btn scenario-open" href="#/c/${esc(campaign.id)}/strategy">Back to campaign board</a>
     </section></div>`;
-    app.querySelectorAll("details[data-scenario-detail], details[data-scenario-reference]").forEach((detail) => {
-      if (view.openDetails) detail.open = view.openDetails.includes(detail.dataset.scenarioDetail || detail.dataset.scenarioReference);
+    app.querySelectorAll("details[data-scenario-detail]").forEach((detail) => {
+      if (view.openDetails) detail.open = view.openDetails.includes(detail.dataset.scenarioDetail);
     });
   }
 
@@ -2041,6 +2087,35 @@
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const action = btn.dataset.action;
+    if (campaign && parseRoute().scenario && action === "host-session") {
+      if (hostSessionBusy || hostedSession) return;
+      const snapshot = sessionSnapshot(strategicState().round);
+      if (!snapshot.heroes.length) {
+        toast("Select participating heroes before hosting a session.");
+        return;
+      }
+      hostSessionBusy = true;
+      const sessionCampaignId = campaign.id;
+      const sessionScenarioKey = scenarioKey(strategicState().round);
+      refreshHostSession();
+      SharedSession.host(snapshot, (message) => {
+        hostedSession = null;
+        refreshHostSession();
+        toast(message);
+      }).then((session) => {
+        hostedSession = { ...session, campaignId: sessionCampaignId, scenarioKey: sessionScenarioKey };
+      }).catch((error) => {
+        toast(`Could not start session: ${error.message}`);
+      }).finally(() => {
+        hostSessionBusy = false;
+        refreshHostSession();
+      });
+      return;
+    }
+    if (campaign && parseRoute().scenario && action === "end-session") {
+      endHostSession();
+      return;
+    }
     if (campaign && parseRoute().scenario && action === "scenario-stage") {
       if (!["setup", "play", "aftermath"].includes(btn.dataset.stage)) return;
       rememberScenarioDetails(strategicState().round);
@@ -2048,18 +2123,6 @@
       renderScenario();
       window.scrollTo(0, 0);
       focusScenarioControl("scenario-stage", { stage: btn.dataset.stage });
-      return;
-    }
-    if (campaign && parseRoute().scenario && action === "scenario-hp") {
-      const hero = scenarioHeroes(strategicState().round).find((item) => slugify(item.name) === btn.dataset.heroId);
-      if (!hero || !["-1", "1"].includes(btn.dataset.delta)) {
-        toast("Choose a participating hero and a valid HP adjustment.");
-        return;
-      }
-      const state = stateFor(hero);
-      state.damage = clamp(state.damage - Number(btn.dataset.delta), 0, compute(hero, state).maxHp);
-      refreshStrategy();
-      focusScenarioControl("scenario-hp", { heroId: btn.dataset.heroId, delta: btn.dataset.delta });
       return;
     }
     if (campaign && parseRoute().scenario && action === "scenario-toggle-monster") {
@@ -2131,6 +2194,12 @@
     }
     if (campaign && parseRoute().scenario && action === "complete-scenario") {
       const s = strategicState();
+      if (hostSessionBusy) {
+        toast("Wait for the session request to finish before completing the scenario.");
+        return;
+      }
+      const closeHostedSession = hostedSession && hostedSession.campaignId === campaign.id &&
+        hostedSession.scenarioKey === scenarioKey(s.round);
       if (!["opening", "scenario", "resolve", "end"].includes(s.phase)) {
         toast("Complete the scenario during the opening or scenario step.");
         return;
@@ -2183,6 +2252,7 @@
         s.phase = "resolve";
       }
       save();
+      if (closeHostedSession) endHostSession();
       location.hash = `#/c/${campaign.id}/strategy`;
       toast("Scenario rewards applied.");
       return;
