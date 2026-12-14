@@ -23,7 +23,7 @@ async function appWithCampaign(heroStates = {}, strategic) {
     hash: "#/c/test/strategy/phase",
     replace(hash) { this.hash = hash; },
   };
-  const window = { listeners: {}, scrollY: 0, scrollTo() {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
+  const window = { listeners: {}, scrollY: 0, scrollTo(x, y) { this.scrollY = y; }, addEventListener(name, fn) { this.listeners[name] = fn; } };
   const context = vm.createContext({
     document: { getElementById: element, title: "" },
     window, location, console, confirm() { return true; }, clearTimeout() {}, setTimeout() {},
@@ -273,6 +273,72 @@ test("scenario hero references handle an empty party and all-heroes scenarios", 
   assert.match(rules, /Tatianne/);
   assert.match(rules, /Combat Casting<\/strong> <span class="muted">\(rules text not available in tracker\)/);
   assert.doesNotMatch(rules, /<strong>Tough<\/strong>|<strong>Gifted<\/strong>/);
+});
+
+test("continue playing opens the current scenario or the appropriate campaign phase", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/");
+  assert.match(app.app.innerHTML, /Continue playing/);
+  assert.match(app.app.innerHTML, /Phase: Play the tactical scenario/);
+  assert.match(app.app.innerHTML, /Scenario: Custom scenario/);
+  assert.match(app.app.innerHTML, /href="#\/c\/test\/scenario">Continue scenario/);
+  strategic.phase = "base";
+  const base = await appWithCampaign({}, strategic);
+  base.route("#/");
+  assert.match(base.app.innerHTML, /href="#\/c\/test\/strategy\/phase">Continue campaign/);
+});
+
+test("scenario sections remain available and one-tap HP and slain controls save and undo", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Save the Caravan", scenarioId: 1, outcome: "", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/c/test/scenario");
+  assert.match(app.app.innerHTML, /data-scenario-panel="setup">/);
+  assert.match(app.app.innerHTML, /data-scenario-panel="play" hidden>/);
+  app.click("scenario-stage", { stage: "play" });
+  assert.match(app.app.innerHTML, /data-scenario-panel="play">/);
+  assert.match(app.app.innerHTML, /data-scenario-panel="aftermath" hidden>/);
+  app.click("scenario-hp", { heroId: "ajax-aurelius", delta: "-1" });
+  assert.equal(app.saved()["ajax-aurelius"].damage, 1);
+  app.click("scenario-hp", { heroId: "ajax-aurelius", delta: "1" });
+  assert.equal(app.saved()["ajax-aurelius"].damage, 0);
+  const key = /data-action="scenario-toggle-monster" data-monster-key="([^"]+)"/.exec(app.app.innerHTML)[1];
+  app.click("scenario-toggle-monster", { monsterKey: key });
+  assert.equal(app.savedStrategic().round.scenarioSheets["1"].kills[key].xp, 12);
+  app.click("scenario-toggle-monster", { monsterKey: key });
+  assert.equal(app.savedStrategic().round.scenarioSheets["1"].kills[key], undefined);
+  app.click("scenario-stage", { stage: "aftermath" });
+  assert.match(app.app.innerHTML, /data-scenario-panel="aftermath">/);
+});
+
+test("returning from a hero restores the scenario section and scroll position", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/c/test/scenario");
+  app.click("scenario-stage", { stage: "play" });
+  app.window.scrollY = 350;
+  app.route("#/c/test/hero/ajax-aurelius");
+  assert.match(app.app.innerHTML, /href="#\/c\/test\/scenario">Scenario/);
+  app.route("#/c/test/scenario");
+  assert.match(app.app.innerHTML, /data-scenario-panel="play">/);
+  assert.equal(app.window.scrollY, 350);
 });
 
 test("prepare, scenario, resolve and end enforce their manual tasks", async () => {

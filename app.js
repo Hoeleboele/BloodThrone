@@ -115,6 +115,9 @@
   let campaign = null;
   let strategyError = "";
   let levelUpHero = null;
+  const scenarioViews = new Map();
+  let scenarioReturn = null;
+  let previousRoute = null;
 
   const app = document.getElementById("app");
   const titleEl = document.getElementById("title");
@@ -127,13 +130,28 @@
   const referenceResults = document.getElementById("reference-results");
   const referenceAll = document.getElementById("reference-all");
   const referenceStatus = document.getElementById("reference-status");
+  const referenceRecent = document.getElementById("reference-recent");
   const referenceEntries = RULE_REFERENCE.flatMap((group) => group.entries.map((entry) => ({
     ...entry, category: group.category, source: entry.source || group.source,
   })));
+  const referenceSearchStorageKey = "blood-throne-recent-rule-searches";
+  const maxRecentReferenceSearches = 6;
   let selectedReference = null;
   let officialEntries = null;
   let referenceRequest = null;
   let referenceTimer = null;
+  let recentReferenceSearches = [];
+
+  try {
+    const savedSearches = JSON.parse(localStorage.getItem(referenceSearchStorageKey) || "[]");
+    if (Array.isArray(savedSearches)) {
+      recentReferenceSearches = savedSearches.filter((query) => typeof query === "string" && query.trim())
+        .slice(0, maxRecentReferenceSearches);
+    }
+  } catch (error) {
+    console.warn("Could not load recent rules searches:", error);
+    toast("Could not load recent rules searches.");
+  }
 
   // ---------- helpers ----------
 
@@ -214,7 +232,7 @@
           <p class="muted small">${esc(entry.source)}</p>${selectedReference ? referenceLinks(related) : ""}</article>`;
       }).join("")}</section>`;
     }).join("");
-    referenceResults.innerHTML = groups || '<p class="muted">No matching rules found.</p>';
+    return groups;
   }
 
   function renderOfficialReference(entries) {
@@ -239,7 +257,7 @@
       if (!groups.has(entry.category)) groups.set(entry.category, []);
       groups.get(entry.category).push(entry);
     });
-    referenceResults.innerHTML = [...groups].map(([category, items]) => `
+    return [...groups].map(([category, items]) => `
       <section class="reference-group"><h3>${esc(category)}</h3>
         ${items.map((entry) => `<article class="reference-entry">
           <h4>${esc(entry.name)}</h4>
@@ -251,10 +269,43 @@
       </section>`).join("");
   }
 
+  function renderReferenceResults(official = [], checkingOfficial = false) {
+    const local = renderLocalReference();
+    const officialHtml = official.length
+      ? `<div class="reference-official"><p class="muted small">Official Blood Throne rules</p>${renderOfficialReference(official)}</div>`
+      : "";
+    referenceResults.innerHTML = `${local}${officialHtml}` ||
+      `<p class="muted">${checkingOfficial ? "No matching local rules found; checking official rules…" : "No matching rules found."}</p>`;
+  }
+
+  function renderRecentReferenceSearches() {
+    referenceRecent.hidden = selectedReference || !recentReferenceSearches.length;
+    referenceRecent.innerHTML = recentReferenceSearches.length
+      ? `<span class="muted small">Recent searches:</span> ${recentReferenceSearches.map((query) =>
+        `<button type="button" class="reference-link" data-reference-query="${esc(query)}">${esc(query)}</button>`).join(" ")}`
+      : "";
+  }
+
+  function rememberReferenceSearch(query) {
+    const normalized = query.trim().replace(/\s+/g, " ");
+    if (!normalized) return;
+    recentReferenceSearches = [normalized, ...recentReferenceSearches.filter((item) =>
+      item.toLowerCase() !== normalized.toLowerCase())].slice(0, maxRecentReferenceSearches);
+    try {
+      localStorage.setItem(referenceSearchStorageKey, JSON.stringify(recentReferenceSearches));
+    } catch (error) {
+      console.warn("Could not save recent rules searches:", error);
+      toast("Could not save recent rules searches.");
+    }
+    renderRecentReferenceSearches();
+  }
+
   function cancelReferenceLookup() {
     clearTimeout(referenceTimer);
+    referenceTimer = null;
     if (referenceRequest) referenceRequest.abort();
     referenceRequest = null;
+    referenceResults.setAttribute("aria-busy", "false");
   }
 
   async function lookupReference() {
@@ -265,29 +316,32 @@
     const selectedNames = localEntry ? [localEntry.name, ...(localEntry.aliases || [])] : null;
     const query = referenceSearch.value;
     referenceAll.hidden = !selectedReference;
-    referenceStatus.textContent = "Searching the official rules...";
-    referenceResults.innerHTML = "";
+    referenceStatus.textContent = "Showing local results; searching the official rules…";
+    referenceResults.setAttribute("aria-busy", "true");
     try {
       const lookup = await OfficialRules.lookup({ cached: officialEntries, query, selectedNames, signal: controller.signal });
       if (controller.signal.aborted) return;
       officialEntries = lookup.entries;
       if (lookup.result.length) {
-        referenceStatus.textContent = "Showing official Blood Throne rules.";
-        renderOfficialReference(lookup.result);
+        referenceStatus.textContent = "Showing local results and official Blood Throne rules.";
+        renderReferenceResults(lookup.result);
       } else {
         referenceStatus.textContent = lookup.reason === "unavailable"
           ? "Official rules unavailable after two attempts. Showing the local reference."
           : "No matching official rule after two attempts. Showing the local reference.";
-        renderLocalReference();
+        renderReferenceResults();
       }
     } catch (error) {
       if (!controller.signal.aborted) {
         referenceStatus.textContent = "Could not search the official rules. Showing the local reference.";
         console.error("Official rules lookup failed:", error);
-        renderLocalReference();
+        renderReferenceResults();
       }
     } finally {
-      if (referenceRequest === controller) referenceRequest = null;
+      if (referenceRequest === controller) {
+        referenceRequest = null;
+        referenceResults.setAttribute("aria-busy", "false");
+      }
     }
   }
 
@@ -295,8 +349,11 @@
     selectedReference = id || null;
     referenceSearch.value = "";
     if (!referenceDialog.open) referenceDialog.showModal();
+    renderRecentReferenceSearches();
     referenceSearch.focus();
     referenceDialog.scrollTop = 0;
+    referenceStatus.textContent = "Showing local results; searching the official rules…";
+    renderReferenceResults([], true);
     lookupReference();
   }
 
@@ -305,10 +362,28 @@
   referenceSearch.addEventListener("input", () => {
     selectedReference = null;
     cancelReferenceLookup();
+    renderRecentReferenceSearches();
     referenceAll.hidden = true;
-    referenceStatus.textContent = "Searching the official rules...";
-    referenceResults.innerHTML = "";
-    referenceTimer = setTimeout(lookupReference, 300);
+    referenceStatus.textContent = "Showing local results; searching the official rules…";
+    renderReferenceResults([], true);
+    referenceTimer = setTimeout(() => {
+      referenceTimer = null;
+      rememberReferenceSearch(referenceSearch.value);
+      lookupReference();
+    }, 300);
+  });
+  referenceRecent.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-reference-query]");
+    if (!button) return;
+    selectedReference = null;
+    referenceSearch.value = button.dataset.referenceQuery;
+    cancelReferenceLookup();
+    renderRecentReferenceSearches();
+    referenceSearch.focus();
+    referenceStatus.textContent = "Showing local results; searching the official rules…";
+    renderReferenceResults([], true);
+    rememberReferenceSearch(referenceSearch.value);
+    lookupReference();
   });
   referenceAll.addEventListener("click", () => openReference());
   referenceDialog.addEventListener("click", (e) => {
@@ -584,7 +659,24 @@
     backBtn.hidden = true;
     document.title = "Blood Throne Hero Tracker";
 
-    const list = [...db.campaigns].sort((a, b) => b.updated - a.updated).map((c) => `
+    const ordered = [...db.campaigns].sort((a, b) => b.updated - a.updated);
+    const latest = ordered[0];
+    const strategic = latest && latest.strategic;
+    const round = strategic && strategic.round;
+    const selected = round && scenarioFor(round);
+    const phase = !strategic || strategic.phase === "opening"
+      ? "Opening scenarios"
+      : strategic.phase === "ready" ? "Ready for next turn"
+        : (STRATEGIC_STEPS.find((step) => step.id === strategic.phase) || {}).title || "Campaign board";
+    const playScenario = selected && ["opening", "scenario"].includes(strategic.phase);
+    const continuation = latest ? `<section class="card continue-card">
+      <h2>Continue playing</h2>
+      <p><strong>${esc(latest.name)}</strong></p>
+      <p>Phase: ${esc(phase)}</p>
+      <p>Scenario: ${selected ? esc(selected.title) : "Not selected"}</p>
+      <a class="btn accent scenario-open" href="#/c/${esc(latest.id)}/${playScenario ? "scenario" : "strategy/phase"}">${playScenario ? "Continue scenario" : "Continue campaign"}</a>
+    </section>` : "";
+    const list = ordered.map((c) => `
       <li class="campaign">
         <a class="hero-card" href="#/c/${esc(c.id)}">
           <div class="hero-card-head">
@@ -603,6 +695,7 @@
       </li>`).join("");
 
     app.innerHTML = `
+      ${continuation}
       <section class="card start">
         <h2>New campaign</h2>
         <form class="new-campaign">
@@ -1140,6 +1233,46 @@
     </div>`;
   }
 
+  function scenarioView(round) {
+    const key = `${campaign.id}:${scenarioKey(round)}`;
+    if (!scenarioViews.has(key)) scenarioViews.set(key, { stage: "setup", scroll: 0 });
+    return scenarioViews.get(key);
+  }
+
+  function rememberScenarioDetails(round) {
+    scenarioView(round).openDetails = [...app.querySelectorAll("details[data-scenario-detail], details[data-scenario-reference]")]
+      .filter((detail) => detail.open)
+      .map((detail) => detail.dataset.scenarioDetail || detail.dataset.scenarioReference);
+  }
+
+  function focusScenarioControl(action, values) {
+    const control = [...app.querySelectorAll(`[data-action="${action}"]`)]
+      .find((element) => Object.entries(values).every(([key, value]) => element.dataset[key] === value));
+    if (control) control.focus({ preventScroll: true });
+  }
+
+  function scenarioPanel(stage, content, readonly = false) {
+    const hidden = !readonly && scenarioView(strategicState().round).stage !== stage ? " hidden" : "";
+    return `<section data-scenario-panel="${stage}"${hidden}>${content}</section>`;
+  }
+
+  function renderTableParty(round) {
+    const party = scenarioHeroes(round);
+    if (!party.length) return '<p class="muted">Select heroes on the campaign board to see them here.</p>';
+    return `<div class="table-party">${party.map((hero) => {
+      const id = slugify(hero.name);
+      const hp = compute(hero, stateFor(hero));
+      return `<article class="table-hero">
+        <h3><a href="#/c/${esc(campaign.id)}/hero/${id}">${esc(hero.name)}</a></h3>
+        <p class="table-hp"><strong>${hp.currentHp}</strong> / ${hp.maxHp} HP</p>
+        <div class="table-actions">
+          <button type="button" class="btn" data-action="scenario-hp" data-hero-id="${id}" data-delta="-1" aria-label="Damage ${esc(hero.name)} by 1 HP">−1 HP</button>
+          <button type="button" class="btn" data-action="scenario-hp" data-hero-id="${id}" data-delta="1" aria-label="Heal ${esc(hero.name)} by 1 HP">+1 HP</button>
+        </div>
+      </article>`;
+    }).join("")}</div>`;
+  }
+
   function renderScenario() {
     const s = strategicState();
     const round = s.round;
@@ -1155,12 +1288,27 @@
       app.innerHTML = `<section class="card">${back}${customName}<p class="error">${round.scenarioId ? "This scenario could not be found." : "Enter a custom scenario name to continue."}</p></section>`;
       return;
     }
+    const view = scenarioView(round);
+    const stages = [["setup", "Setup"], ["play", "Play"], ["aftermath", "Aftermath"]];
     app.innerHTML = `<div class="strategy-board"><section class="card">
-      ${back}
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/c/${esc(campaign.id)}">${esc(campaign.name)}</a> <span aria-hidden="true">→</span> <span aria-current="page">Scenario</span></nav>
       ${customName}
-      ${renderScenarioHeroReference(round)}
       ${ScenarioFlow.scenarioWarnings(s, scenario, scenarioHeroes(round), scenarios).map((warning) =>
         `<p class="strategy-warning">${esc(warning)}</p>`).join("")}
+      <nav class="scenario-stages" aria-label="Scenario sections">
+        ${stages.map(([id, label]) => `<button type="button" class="btn${view.stage === id ? " accent" : ""}" data-action="scenario-stage" data-stage="${id}" ${view.stage === id ? 'aria-current="step"' : ""}>${label}</button>`).join("")}
+      </nav>
+      ${scenarioPanel("play", `<h2>Party at the table</h2>${renderTableParty(round)}
+        <details data-scenario-detail="quick-actions"><summary>Common action rules</summary>
+          ${referenceLinks(referenceEntries.filter((entry) => entry.category === "Common actions"))}
+        </details>
+        <details data-scenario-detail="status-rules"><summary>Status effect rules</summary>
+          ${referenceLinks(referenceEntries.filter((entry) => /^(Beneficial|Harmful) status effects$/.test(entry.category)))}
+        </details>
+        <details data-scenario-detail="scenario-rules"><summary>Scenario objectives and rules</summary>
+          ${scenario.rules.map((text) => `<p class="preserve-lines">${esc(text)}</p>`).join("")}
+        </details>${renderScenarioHeroReference(round)}`)}
+      ${scenarioPanel("aftermath", `
       <label class="strategy-field">Outcome<select data-scenario-result>
         <option value="" ${!round.outcome ? "selected" : ""}>Not recorded</option>
         <option value="Victory" ${ScenarioFlow.isVictory(round.outcome) ? "selected" : ""}>Victory</option>
@@ -1168,13 +1316,16 @@
         ${round.outcome && !ScenarioFlow.hasKnownOutcome(round.outcome) ? `<option value="${esc(round.outcome)}" selected>${esc(round.outcome)} (choose Victory or Defeat)</option>` : ""}
       </select></label>
       <label class="strategy-field">Other outcome<input type="text" maxlength="120" data-strategy-round="outcome"
-        value="${ScenarioFlow.hasKnownOutcome(round.outcome) ? "" : esc(round.outcome)}" placeholder="Optional custom outcome"></label>
+        value="${ScenarioFlow.hasKnownOutcome(round.outcome) ? "" : esc(round.outcome)}" placeholder="Optional custom outcome"></label>`)}
       ${renderScenarioSheet(scenario, currentScenarioSheet(round), false, round)}
-      ${["opening", "scenario", "resolve", "end"].includes(s.phase)
+      ${scenarioPanel("aftermath", `${["opening", "scenario", "resolve", "end"].includes(s.phase)
         ? '<button type="button" class="btn accent scenario-open" data-action="complete-scenario">Complete scenario</button>'
-        : '<p class="muted small">Complete the scenario during the opening or scenario step.</p>'}
+        : '<p class="muted small">Complete the scenario during the opening or scenario step.</p>'}`)}
       <a class="btn scenario-open" href="#/c/${esc(campaign.id)}/strategy">Back to campaign board</a>
     </section></div>`;
+    app.querySelectorAll("details[data-scenario-detail], details[data-scenario-reference]").forEach((detail) => {
+      if (view.openDetails) detail.open = view.openDetails.includes(detail.dataset.scenarioDetail || detail.dataset.scenarioReference);
+    });
   }
 
   function renderScenarioSheet(scenario, state, readonly = false, round = null, recordedOutcome = "") {
@@ -1207,10 +1358,12 @@
         .map((hero) => `<option value="${esc(slugify(hero.name))}" ${slugify(hero.name) === killer ? "selected" : ""}>${esc(hero.name)}</option>`).join("");
       return `<div class="scenario-monster">
         <span>${esc(monster.group)}<br><strong>${esc(monster.name)}</strong> · ${esc(monster.xp)} XP</span>
+        ${readonly ? "" : `<button type="button" class="btn" data-action="scenario-toggle-monster" data-monster-key="${esc(key)}" aria-label="${kill ? "Undo slain" : "Mark slain"}: ${esc(monster.name)}, ${esc(monster.group)}">${kill ? "✓ Slain · undo" : "○ Mark slain"}</button>`}
+        <details data-scenario-detail="${esc(`monster-${key}`)}"><summary>Slain by${killer ? `: ${esc((heroes.find((hero) => slugify(hero.name) === killer) || {}).name || killer)}` : ""}</summary>
         <label>Slain by <select aria-label="${esc(`Slain by for ${monster.name}, ${monster.group}`)}" data-scenario-killer="${esc(key)}" ${disabled}>
           <option value="" ${!kill ? "selected" : ""}>Not marked slain</option>
           <option value="unattributed" ${kill && !killer ? "selected" : ""}>Slain (hero not specified)</option>${options}
-        </select></label>
+        </select></label></details>
         ${extra && !readonly ? `<button type="button" class="link" data-action="remove-scenario-monster" data-monster-key="${esc(key)}">Remove</button>` : ""}
       </div>`;
     }).join("");
@@ -1234,6 +1387,7 @@
       /^(scenario-xp|monster-xp|party-xp|hero-\d+-(individual|total))$/.test(key) && value !== "");
     return `<div class="scenario-sheet">
       <h3>${esc(scenario.custom ? "" : scenario.plot ? `Plot scenario ${scenario.plot}: ` : "Side quest: ")}${esc(scenario.title)}</h3>
+      ${scenarioPanel("setup", `
       ${scenario.custom ? "" : `<p class="muted small">Source: scenario sheets, part ${scenario.part}, page ${scenario.page}.</p>`}
       <h4>Game board setup</h4>
       ${scenario.setup.map((text) => `<p>${esc(text)}</p>`).join("")}
@@ -1241,7 +1395,9 @@
         : `<img class="scenario-map" src="${esc(scenario.map)}" alt="Deployment map and monster legend for ${esc(scenario.title)}" loading="lazy">`}
       <h4>Objectives and special rules</h4>
       ${scenario.rules.map((text) => `<p class="preserve-lines">${esc(text)}</p>`).join("")}
-      ${scenario.rule_image ? `<img class="scenario-rule-image" src="${esc(scenario.rule_image)}" alt="Printed treasure chest bonus dice symbols" loading="lazy">` : ""}
+      ${scenario.rule_image ? `<img class="scenario-rule-image" src="${esc(scenario.rule_image)}" alt="Printed treasure chest bonus dice symbols" loading="lazy">` : ""}`, readonly)}
+      ${scenarioPanel("play", `
+      <h4>Objectives</h4>
       ${scenario.checks.map((text, index) => `<label class="strategy-check">
         <input type="checkbox" data-scenario-check="${index}" ${checks[index] ? "checked" : ""} ${disabled}><span>${esc(text)}${(scenario.objectiveXp || [])[index] ? ` · ${scenario.objectiveXp[index]} party XP` : ""}</span></label>`).join("")}
       <div class="scenario-fields">${numberField("campaign-turn", "Campaign turn")}</div>
@@ -1249,7 +1405,8 @@
       <p class="muted small">Mark each destroyed monster. Its XP is shared by the party, regardless of who defeated it.</p>
       ${!readonly && monsters ? '<button type="button" class="btn" data-action="scenario-slay-all">Mark all monsters slain</button>' : ""}
       <div class="scenario-monsters">${monsters}</div>
-      ${extras}
+      ${readonly ? "" : `<details data-scenario-detail="extra-monsters"><summary>Additional monsters</summary>${extras}</details>`}`, readonly)}
+      ${scenarioPanel("aftermath", `
       <h4>Party and survival</h4>
       <p class="muted small">The party is selected on the campaign board. Enter each participating hero's 0–6 full turns survived; each earns ${esc(scenario.survivalXp || 6)} individual XP per turn (maximum ${(scenario.survivalXp || 6) * 6}).</p>
       ${partyRows}
@@ -1262,16 +1419,16 @@
         ${scenario.successXp && !ScenarioFlow.hasKnownOutcome(round ? round.outcome : recordedOutcome) ? '<p class="strategy-warning">Choose Victory or Defeat to determine the success bonus.</p>' : ""}`}
       <p class="muted small">The amounts below have been applied to hero XP${state.xpVersion ? " and include individual survival XP" : ""}.</p>
       ${heroAwards ? `<ul>${heroAwards}</ul>` : ""}
-      <h4>Other rewards</h4>
+      <details data-scenario-detail="rewards"><summary>Other rewards</summary>
       <p class="muted small">${readonly
         ? "Resource gains are shown below; previously completed scenarios were not updated."
         : "Known gains are filled in automatically until edited. Dice rolls, ongoing bonuses and losses must be handled manually. Completing or recording applies changes to the campaign board; clear gains already applied manually."}</p>
-      <div class="scenario-fields">${rewards}</div>
+      <div class="scenario-fields">${rewards}</div></details>
       ${oldNotes.length ? `<details><summary>Previous manual XP notes</summary>${oldNotes.map(([key, value]) => `<p>${esc(key)}: ${esc(value)}</p>`).join("")}</details>` : ""}
-      <details><summary>Victory, failure and aftermath</summary>
+      <details data-scenario-detail="outcomes"><summary>Victory, failure and aftermath</summary>
         ${scenario.outcomes.map((text) => `<p>${esc(text)}</p>`).join("")}
         ${scenario.aftermath ? `<p><strong>Aftermath:</strong> ${esc(scenario.aftermath)}</p>` : ""}
-      </details>
+      </details>`, readonly)}
     </div>`;
   }
 
@@ -1284,9 +1441,14 @@
     titleEl.textContent = hero.name;
     document.title = `${hero.name} – ${campaign.name}`;
     backBtn.hidden = false;
-    backBtn.setAttribute("aria-label", `Back to ${campaign.name}`);
+    const fromScenario = scenarioReturn && scenarioReturn.campaignId === campaign.id &&
+      scenarioReturn.heroSlug === slug;
+    backBtn.setAttribute("aria-label", fromScenario ? "Back to scenario" : `Back to ${campaign.name}`);
 
     app.innerHTML = `
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/c/${esc(campaign.id)}">${esc(campaign.name)}</a>
+        ${fromScenario ? ` <span aria-hidden="true">→</span> <a href="#/c/${esc(campaign.id)}/scenario">Scenario</a>` : ""}
+        <span aria-hidden="true">→</span> <span aria-current="page">${esc(hero.name)}</span></nav>
       <article class="sheet" data-slug="${slug}">
         ${renderHeader(hero, state)}
         ${renderVitals(hero, state, c)}
@@ -1694,7 +1856,10 @@
       if (app.contains(document.activeElement)) document.activeElement.blur();
       save();
       const y = window.scrollY;
-      if (parseRoute().scenario) renderScenario();
+      if (parseRoute().scenario) {
+        rememberScenarioDetails(strategicState().round);
+        renderScenario();
+      }
       else renderStrategy();
       window.scrollTo(0, y);
     } finally {
@@ -1865,6 +2030,45 @@
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const action = btn.dataset.action;
+    if (campaign && parseRoute().scenario && action === "scenario-stage") {
+      if (!["setup", "play", "aftermath"].includes(btn.dataset.stage)) return;
+      rememberScenarioDetails(strategicState().round);
+      scenarioView(strategicState().round).stage = btn.dataset.stage;
+      renderScenario();
+      window.scrollTo(0, 0);
+      focusScenarioControl("scenario-stage", { stage: btn.dataset.stage });
+      return;
+    }
+    if (campaign && parseRoute().scenario && action === "scenario-hp") {
+      const hero = scenarioHeroes(strategicState().round).find((item) => slugify(item.name) === btn.dataset.heroId);
+      if (!hero || !["-1", "1"].includes(btn.dataset.delta)) {
+        toast("Choose a participating hero and a valid HP adjustment.");
+        return;
+      }
+      const state = stateFor(hero);
+      state.damage = clamp(state.damage - Number(btn.dataset.delta), 0, compute(hero, state).maxHp);
+      refreshStrategy();
+      focusScenarioControl("scenario-hp", { heroId: btn.dataset.heroId, delta: btn.dataset.delta });
+      return;
+    }
+    if (campaign && parseRoute().scenario && action === "scenario-toggle-monster") {
+      const round = strategicState().round;
+      const scenario = scenarioFor(round);
+      const sheet = currentScenarioSheet(round);
+      const item = scenario && scenarioMonsters(scenario, sheet).find((monster) => monster.key === btn.dataset.monsterKey);
+      if (!item) {
+        toast("That monster could not be found.");
+        return;
+      }
+      const error = changeScenario(round, (next) => {
+        if (next.kills[item.key]) delete next.kills[item.key];
+        else next.kills[item.key] = { hero: "", xp: item.monster.xp };
+      });
+      if (error) toast(error);
+      refreshStrategy();
+      focusScenarioControl("scenario-toggle-monster", { monsterKey: btn.dataset.monsterKey });
+      return;
+    }
     if (campaign && parseRoute().strategy && action === "start-construction") {
       const error = StrategicFlow.startConstruction(strategicState(), btn.dataset.building);
       if (error) toast(error);
@@ -1922,7 +2126,21 @@
       }
       const invalid = app.querySelector("input:invalid, select:invalid, textarea:invalid");
       if (invalid) {
-        invalid.reportValidity();
+        const panel = invalid.closest("[data-scenario-panel]");
+        if (panel && panel.hidden) {
+          scenarioView(s.round).stage = panel.dataset.scenarioPanel;
+          renderScenario();
+          const visibleInvalid = app.querySelector("input:invalid, select:invalid, textarea:invalid");
+          if (visibleInvalid) {
+            const details = visibleInvalid.closest("details");
+            if (details) details.open = true;
+            visibleInvalid.reportValidity();
+          }
+        } else {
+          const details = invalid.closest("details");
+          if (details) details.open = true;
+          invalid.reportValidity();
+        }
         return;
       }
       if (!s.round.outcome.trim()) {
@@ -2423,6 +2641,8 @@
         ["delete", "Delete campaign", "danger"],
       ]
       : [["import", "Import campaign"]];
+    items.push(["contrast", document.documentElement && document.documentElement.dataset.contrast === "high"
+      ? "Use standard contrast" : "Use high contrast"]);
     menu.innerHTML = items.map(([action, label, cls]) =>
       `<button type="button" data-action="${action}" class="${cls || ""}">${label}</button>`).join("");
   }
@@ -2440,7 +2660,9 @@
   backBtn.addEventListener("click", () => {
     const current = parseRoute();
     location.hash = current.scenario ? `#/c/${campaign.id}/strategy`
-      : (currentHero() || current.strategy) ? `#/c/${campaign.id}` : "#/";
+      : current.heroSlug && scenarioReturn && scenarioReturn.campaignId === campaign.id &&
+        scenarioReturn.heroSlug === current.heroSlug ? `#/c/${campaign.id}/scenario`
+        : (currentHero() || current.strategy) ? `#/c/${campaign.id}` : "#/";
   });
 
   menu.addEventListener("click", (e) => {
@@ -2449,6 +2671,15 @@
     closeMenu();
     if (action === "switch") {
       location.hash = "#/";
+    } else if (action === "contrast") {
+      const high = document.documentElement.dataset.contrast !== "high";
+      document.documentElement.dataset.contrast = high ? "high" : "standard";
+      try {
+        localStorage.setItem("bloodthrone-contrast", high ? "high" : "standard");
+      } catch (error) {
+        toast("Could not save contrast preference.");
+      }
+      renderMenu();
     } else if (action === "import") {
       importInput.click();
     } else if (action === "export") {
@@ -2496,8 +2727,22 @@
   });
 
   window.addEventListener("hashchange", () => {
+    const next = parseRoute();
+    if (previousRoute && previousRoute.scenario && campaign && campaign.strategic) {
+      rememberScenarioDetails(campaign.strategic.round);
+      const view = scenarioView(campaign.strategic.round);
+      view.scroll = window.scrollY;
+      scenarioReturn = next.heroSlug && next.campaignId === campaign.id
+        ? { campaignId: campaign.id, heroSlug: next.heroSlug, key: scenarioKey(campaign.strategic.round) } : null;
+    } else if (next.heroSlug && (!previousRoute || previousRoute.heroSlug !== next.heroSlug)) {
+      scenarioReturn = null;
+    }
+    const restore = next.scenario && previousRoute && previousRoute.heroSlug && scenarioReturn &&
+      next.campaignId === scenarioReturn.campaignId && campaign && campaign.strategic &&
+      scenarioKey(campaign.strategic.round) === scenarioReturn.key;
     route();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, restore ? scenarioView(campaign.strategic.round).scroll : 0);
+    previousRoute = next;
   });
 
   // ---------- boot ----------
@@ -2512,7 +2757,15 @@
     sheetData = extra || {};
     scenarios = scenarioData;
     load();
+    if (document.documentElement) {
+      try {
+        document.documentElement.dataset.contrast = localStorage.getItem("bloodthrone-contrast") === "high" ? "high" : "standard";
+      } catch (error) {
+        toast("Could not load contrast preference.");
+      }
+    }
     route();
+    previousRoute = parseRoute();
   }).catch(() => {
     app.innerHTML = '<p class="error">Could not load the app data. If you opened the file directly, serve the folder over HTTP (e.g. <code>python -m http.server</code>).</p>';
   });
