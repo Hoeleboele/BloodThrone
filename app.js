@@ -95,6 +95,14 @@
     ] },
   ];
 
+  const STRATEGY_TABS = [
+    ["resources", "Strategic resources"],
+    ["phase", "Scenario phase"],
+    ["heroes", "Heroes"],
+    ["notes", "Notes"],
+    ["history", "History"],
+  ];
+
   let heroes = [];
   let sheetData = {};
   let scenarios = [];
@@ -102,6 +110,7 @@
   let db = { version: 2, campaigns: [] };
   let campaign = null;
   let strategyError = "";
+  let levelUpHero = null;
 
   const app = document.getElementById("app");
   const titleEl = document.getElementById("title");
@@ -548,6 +557,13 @@
     return count;
   }
 
+  function heroesNeedingLevelUps() {
+    return heroes.filter((hero) => {
+      const state = stateFor(hero);
+      return xpLevel(state.xp) > state.level || pendingChoices(hero, state) > 0;
+    });
+  }
+
   // ---------- rendering: start menu ----------
 
   function campaignSummary(c) {
@@ -611,10 +627,10 @@
         <li>
           <a class="hero-card" href="#/c/${esc(campaign.id)}/hero/${slugify(hero.name)}">
             <div class="hero-card-head">
-              <span class="hero-name">${esc(hero.name)}</span>
+              <span class="hero-name">${esc(hero.name)} <span class="hero-class">${esc(hero.class)}</span></span>
               <span class="badge">Lv ${state.level}</span>
             </div>
-            <div class="hero-meta">${esc(hero.class)} · ${esc(hero.heritage)} · ${esc(hero.archetype)}</div>
+            <div class="hero-meta">${esc(hero.heritage)} · ${esc(hero.archetype)}</div>
             <div class="hp-bar" role="img" aria-label="HP ${c.currentHp} of ${c.maxHp}">
               <span style="width:${pct}%" class="${pct <= 25 ? "low" : ""}"></span>
             </div>
@@ -642,6 +658,17 @@
   function renderStrategy() {
     const s = strategicState();
     const round = s.round;
+    const activeTab = parseRoute().strategyTab || "phase";
+    const levelUpHeroes = heroesNeedingLevelUps();
+    if (activeTab === "levelups" && !levelUpHeroes.length) {
+      location.replace(`#/c/${campaign.id}/strategy/phase`);
+      return;
+    }
+    if (activeTab === "levelups" && !levelUpHeroes.some((hero) => slugify(hero.name) === levelUpHero)) {
+      const previousIndex = heroes.findIndex((hero) => slugify(hero.name) === levelUpHero);
+      const next = levelUpHeroes.find((hero) => heroes.indexOf(hero) > previousIndex) || levelUpHeroes[0];
+      levelUpHero = slugify(next.name);
+    }
     const previousIdle = StrategicFlow.previousIdle(s, heroes);
     const stepIndex = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
     const step = STRATEGIC_STEPS[stepIndex];
@@ -740,7 +767,7 @@
         return `<option value="${value}" ${assignment === value ? "selected" : ""} ${allowed ? "" : "disabled"}>${label}</option>`;
       }).join("");
       return `<div class="strategy-hero">
-        <a href="#/c/${esc(campaign.id)}/hero/${slug}">${esc(hero.name)}</a>
+        <a href="#/c/${esc(campaign.id)}/hero/${slug}">${esc(hero.name)} <span class="hero-class">${esc(hero.class)}</span></a>
         <span class="muted small">${esc(hero.archetype)}</span>
         <label><span class="sr-only">${esc(hero.name)} state</span><select data-strategy-hero-state="${slug}" ${stateLocked ? "disabled" : ""}>
           ${["Available", "Tired", "Exhausted", "Injured"].map((value) => `<option ${state === value ? "selected" : ""}>${value}</option>`).join("")}
@@ -796,13 +823,18 @@
 
     app.innerHTML = `
       <div class="strategy-board">
-        <section class="card">
+        <nav class="strategy-tabs" aria-label="Campaign board sections">
+          ${[...STRATEGY_TABS, ...(levelUpHeroes.length ? [["levelups", `Level-ups (${levelUpHeroes.length})`]] : [])].map(([id, label]) => `<a href="#/c/${esc(campaign.id)}/strategy/${id}"
+            ${activeTab === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
+        </nav>
+        ${activeTab === "levelups" ? renderLevelUps(levelUpHeroes) : ""}
+        ${activeTab === "resources" ? `<section class="card">
           <h2>Strategic resources</h2>
           <p class="muted small">Enter the values from your campaign board. Apply event and building effects manually; scenario rewards are added when completed or recorded.</p>
           <div class="strategy-resources">${resourceFields}</div>
           ${lost ? '<p class="strategy-warning" role="alert">Morale or the reinforcement clock is zero: the campaign is lost unless a scenario has already won it.</p>' : ""}
-        </section>
-        <section class="card">${phaseContent}</section>
+        </section>` : ""}
+        ${activeTab === "phase" ? `<section class="card">${phaseContent}</section>
         ${s.phase !== "ready" ? `<section class="card">
           <h2>Current scenario</h2>
           <div class="strategy-fields">
@@ -819,25 +851,59 @@
             <label>Turn notes<textarea rows="3" data-strategy-round="notes" placeholder="Rewards, idle effects, mandatory next scenario...">${esc(round.notes)}</textarea></label>
           </div>
           <a class="btn accent scenario-open" href="#/c/${esc(campaign.id)}/scenario">Open scenario screen</a>
-        </section>` : ""}
-        <section class="card">
+        </section>` : ""}` : ""}
+        ${activeTab === "heroes" ? `<section class="card">
           <h2>Hero states &amp; assignments</h2>
           <p class="muted small">Assign crisis responders during the event and choose the party and idle tasks during preparation. Scenario and crisis heroes return at resolution; idle tasks finish next turn. Scenario XP is managed on the scenario screen; level-ups are managed on hero sheets.</p>
           ${round.allHeroesScenario ? '<p class="callout">All heroes participate regardless of state. Existing scenario and idle assignments are ignored; crisis responders still receive crisis XP, and no current-turn idle assignments are recorded.</p>' : ""}
           ${partyLevel === null ? "" : `<p class="small">Selected party average level: <strong>${partyLevel}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>`}
+          ${strategyError ? `<p class="strategy-warning" role="alert">${esc(strategyError)}</p>` : ""}
           ${["prepare", "scenario"].includes(s.phase) ? assignmentWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("") : ""}
           <div class="strategy-heroes">${heroRows}</div>
-        </section>
-        <section class="card">
+        </section>` : ""}
+        ${activeTab === "notes" ? `<section class="card">
           <h2><label for="board-notes">Siege camp &amp; campaign notes</label></h2>
           <p class="muted small">Track buildings, construction, inventory, ongoing effects and unlocked scenarios here.</p>
           <textarea id="board-notes" rows="5" data-strategy-field="boardNotes">${esc(s.boardNotes)}</textarea>
-        </section>
-        <section class="card">
+        </section>` : ""}
+        ${activeTab === "history" ? `<section class="card">
           <h2>Scenario history</h2>
           ${history ? `<ol class="strategy-history">${history}</ol>` : '<p class="muted small">No scenarios recorded yet.</p>'}
-        </section>
+        </section>` : ""}
       </div>`;
+  }
+
+  function renderLevelUps(available) {
+    const index = available.findIndex((hero) => slugify(hero.name) === levelUpHero);
+    const hero = available[index];
+    const state = stateFor(hero);
+    const hasBoost = boostSlots(hero).some((slot) => slot.level <= state.level && !state.boosts[slot.key]);
+    const hasFeat = FEAT_LEVELS.some((level) =>
+      level <= state.level && hero.feat_options[`level_${level}`] && !state.feats[`level_${level}`]);
+    return `<div class="levelup-panel">
+      <section class="card levelup-navigation">
+        <h2>${esc(hero.name)} <span class="hero-class">${esc(hero.class)}</span></h2>
+        <p class="muted small">Hero ${index + 1} of ${available.length} · Swipe to navigate</p>
+        <div class="btn-row">
+          <button type="button" class="btn" data-action="previous-levelup-hero" ${index === 0 ? "disabled" : ""}>Previous hero</button>
+          <button type="button" class="btn" data-action="next-levelup-hero" ${index === available.length - 1 ? "disabled" : ""}>Next hero</button>
+        </div>
+        <a class="link" href="#/c/${esc(campaign.id)}/hero/${esc(levelUpHero)}">Open hero sheet</a>
+      </section>
+      ${xpLevel(state.xp) > state.level ? renderProgress(hero, state) : ""}
+      ${hasBoost ? renderAttributes(hero, state, compute(hero, state), true) : ""}
+      ${hasFeat ? renderFeats(hero, state, true) : ""}
+    </div>`;
+  }
+
+  function moveLevelUpHero(delta) {
+    const available = heroesNeedingLevelUps();
+    const index = available.findIndex((hero) => slugify(hero.name) === levelUpHero);
+    const next = available[index + delta];
+    if (!next) return;
+    levelUpHero = slugify(next.name);
+    renderStrategy();
+    window.scrollTo(0, 0);
   }
 
   function scenarioFor(round) {
@@ -1195,7 +1261,7 @@
       </section>`;
   }
 
-  function renderAttributes(hero, state, c) {
+  function renderAttributes(hero, state, c, pendingOnly = false) {
     const tiles = ATTRIBUTES.map(([key, label]) => {
       const a = c.attributes[key];
       return `
@@ -1208,7 +1274,7 @@
     const boostChoices = boostSlots(hero);
     const hasDuplicateBoost = boostChoices.some((slot) => state.boosts[slot.key] &&
       boostUsedElsewhere(hero, state, slot.key, state.boosts[slot.key]));
-    const slots = boostChoices.map((slot) => {
+    const slots = boostChoices.filter((slot) => !pendingOnly || (slot.level <= state.level && !state.boosts[slot.key])).map((slot) => {
       const locked = slot.level > state.level;
       const options = ATTRIBUTES.map(([key, label]) => {
         const linked = ATTRIBUTE_STATS[key].map((s) => STAT_LABEL[s]).join(", ");
@@ -1237,7 +1303,7 @@
       </section>`;
   }
 
-  function renderFeats(hero, state) {
+  function renderFeats(hero, state, pendingOnly = false) {
     const level1 = hero.level_1_feats.map((f) => {
       const { name, detail } = splitFeat(f);
       return `<li><div class="feat chosen"><strong>${esc(name)}</strong>${detail ? `<span>${esc(detail)}</span>` : ""}</div>
@@ -1246,6 +1312,8 @@
 
     const groups = [];
     for (let lvl = 2; lvl <= MAX_LEVEL; lvl += 1) {
+      if (pendingOnly && (!FEAT_LEVELS.includes(lvl) || lvl > state.level ||
+        !hero.feat_options[`level_${lvl}`] || state.feats[`level_${lvl}`])) continue;
       const locked = lvl > state.level;
       const lockText = locked ? ' <span class="lock">🔒 Unlocks at level ' + lvl + "</span>" : "";
       if (FEAT_LEVELS.includes(lvl)) {
@@ -1291,10 +1359,10 @@
     return `
       <section class="card">
         <h2>Feats</h2>
-        <div class="feat-group">
+        ${pendingOnly ? "" : `<div class="feat-group">
           <div class="legend">Level 1 – Pre-selected</div>
           <ul class="feat-options static">${level1}</ul>
-        </div>
+        </div>`}
         ${groups.join("")}
         <p class="muted small">Class Skills of level ${CLASS_FEAT_LEVELS.filter((l) => l <= state.level).concat(1).sort((a, b) => b - a)[0]} and below may be used.</p>
       </section>`;
@@ -1339,13 +1407,14 @@
   // ---------- routing ----------
 
   function parseRoute() {
-    const m = /^#\/c\/([a-z0-9]+)(?:\/(strategy|scenario)|\/hero\/([a-z0-9-]+))?$/.exec(location.hash);
-    return m ? { campaignId: m[1], strategy: m[2] === "strategy", scenario: m[2] === "scenario", heroSlug: m[3] || null }
-      : { campaignId: null, strategy: false, scenario: false, heroSlug: null };
+    const m = /^#\/c\/([a-z0-9]+)(?:\/(strategy)(?:\/(resources|phase|heroes|notes|history|levelups))?|\/(scenario)|\/hero\/([a-z0-9-]+))?$/.exec(location.hash);
+    return m ? { campaignId: m[1], strategy: Boolean(m[2]), strategyTab: m[3] || null, scenario: Boolean(m[4]), heroSlug: m[5] || null }
+      : { campaignId: null, strategy: false, strategyTab: null, scenario: false, heroSlug: null };
   }
 
   function currentHero() {
-    const { heroSlug } = parseRoute();
+    const route = parseRoute();
+    const heroSlug = route.strategyTab === "levelups" ? levelUpHero : route.heroSlug;
     return campaign && heroSlug ? heroes.find((h) => slugify(h.name) === heroSlug) : null;
   }
 
@@ -1383,6 +1452,12 @@
     const hero = currentHero();
     if (!hero) return;
     const y = window.scrollY;
+    if (parseRoute().strategyTab === "levelups") {
+      const previousHero = levelUpHero;
+      renderStrategy();
+      window.scrollTo(0, previousHero === levelUpHero ? y : 0);
+      return;
+    }
     const open = [...app.querySelectorAll("details[open] .custom-form")].map((f) => f.dataset.stat);
     renderSheet(hero);
     open.forEach((stat) => {
@@ -1667,6 +1742,12 @@
     }
     if (handleStrategyAction(action)) return;
     switch (action) {
+      case "previous-levelup-hero":
+        moveLevelUpHero(-1);
+        break;
+      case "next-levelup-hero":
+        moveLevelUpHero(1);
+        break;
       case "hp":
         update((s, hero) => {
           const c = compute(hero, s);
@@ -1726,7 +1807,7 @@
 
   app.addEventListener("change", (e) => {
     const el = e.target;
-    if (campaign && (parseRoute().strategy || parseRoute().scenario)) {
+    if (campaign && ((parseRoute().strategy && parseRoute().strategyTab !== "levelups") || parseRoute().scenario)) {
       const s = strategicState();
       if ("scenarioSelect" in el.dataset) {
         const selected = scenarios.find((item) => item.id === Number(el.value));
@@ -1922,6 +2003,24 @@
       });
     }
   });
+
+  let levelUpTouch = null;
+  app.addEventListener("touchstart", (e) => {
+    if (parseRoute().strategyTab !== "levelups" || e.touches.length !== 1 ||
+      !e.target.closest(".levelup-panel") || e.target.closest("input, select, textarea, button, a, label")) {
+      levelUpTouch = null;
+      return;
+    }
+    levelUpTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  app.addEventListener("touchend", (e) => {
+    if (!levelUpTouch || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - levelUpTouch.x;
+    const dy = e.changedTouches[0].clientY - levelUpTouch.y;
+    levelUpTouch = null;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) moveLevelUpHero(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  app.addEventListener("touchcancel", () => { levelUpTouch = null; }, { passive: true });
 
   app.addEventListener("input", (e) => {
     if (campaign && (parseRoute().strategy || parseRoute().scenario)) {

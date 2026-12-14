@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blood Throne - Rules Overview</title>
+  <style>
+    @page { size: A4; margin: 9mm 10mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #25201c; font: 9pt/1.22 Arial, sans-serif; }
+    .page { height: 279mm; display: flex; flex-direction: column; break-after: page; }
+    .page:last-child { break-after: auto; }
+    header { border-bottom: 2px solid #78332d; margin-bottom: 2.4mm; padding-bottom: 2mm; }
+    h1 { margin: 0; font-size: 19pt; letter-spacing: .3px; color: #632922; }
+    .subtitle { margin-top: 1mm; color: #64584f; font-size: 9pt; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; flex: 1; align-content: start; }
+    h2 { margin: 0 0 1.5mm; padding: 1mm 1.5mm; background: #e8ded6; color: #632922; font-size: 10pt; }
+    h2:not(:first-child) { margin-top: 2.5mm; }
+    p { margin: 0 0 1.35mm; }
+    strong { color: #412620; }
+    .note { padding: 1.7mm 2mm; background: #f3efeb; margin-bottom: 2mm; }
+    .status, .actions { font-size: 8.7pt; }
+    .status p, .actions p { margin-bottom: 1mm; }
+    .status { line-height: 1.16; }
+    .status p { margin-bottom: .8mm; }
+    footer { border-top: 1px solid #c8b9ad; padding-top: 1.5mm; margin-top: auto; color: #64584f; font-size: 7.5pt; display: flex; justify-content: space-between; gap: 4mm; }
+    a { color: inherit; text-decoration: none; }
+    @media screen {
+      body { background: #ddd; }
+      .page { width: 210mm; height: 297mm; margin: 8mm auto; padding: 9mm 10mm; background: white; }
+    }
+    @media print { .page { overflow: hidden; } }
+  </style>
+</head>
+<body>
+  <section class="page status">
+    <header>
+      <h1>Status effects</h1>
+      <div class="subtitle">Blood Throne quick reference | Beneficial effects and harmful effects</div>
+    </header>
+    <div class="columns">
+      <div>
+        <h2>Beneficial</h2>
+        <p><strong>Armored.</strong> +1 Damage Reduction.</p>
+        <p><strong>Berserk.</strong> +1 Power and +1 Advantage; you may reroll any damage dice. Charge if possible. Take 2 Raw Dice damage at the end of your activation.</p>
+        <p><strong>Braced.</strong> While inactive, you have no rear arc.</p>
+        <p><strong>Defense.</strong> Braced; +2 Evasion, Fortitude and Will.</p>
+        <p><strong>Fly.</strong> Move ignoring vertical distance and intervening models; movement may still trigger Attacks of Opportunity.</p>
+        <p><strong>Full Defense.</strong> Braced; +4 Evasion, Fortitude and Will.</p>
+        <p><strong>Hasted.</strong> Gain 1 Standard Action.</p>
+        <p><strong>Hidden.</strong> Hobbled and cannot be targeted by actions, including AoEs; your attacks originate in the target's rear arc. Lose Hidden after any action other than Move or Defend (after the attack of a Charge resolves). Also lose it if, at the end of any model's Move, an opposing model is within Short Range and line of sight.</p>
+        <p><strong>Invisible.</strong> Hidden, but without Hobbled.</p>
+        <p><strong>Lucky.</strong> You may reroll one die in your Action Dice Pool.</p>
+        <p><strong>Panoptic.</strong> While active, you have no rear arc.</p>
+        <p><strong>True Sight.</strong> Ignore Hidden, Invisible and Smoke Hazards when determining line of sight.</p>
+        <h2>Duration reminders</h2>
+        <p>Inspirations and Afflictions normally end when their source would next activate; specific rules can change this. A self-inflicted Affliction lasts until after your first full activation.</p>
+        <p>Only one Blessing and one Curse may be active; a new one replaces the previous one of its kind. Duplicate effects do not stack: the new effect replaces the old one.</p>
+        <p><strong>Healing / damage over time.</strong> On the affected model's first activation, heal / take 2 Raw Dice; on its second, heal / take 1 Raw Dice and remove the effect. Different effects can coexist. Resolve healing before damage when both trigger on activation.</p>
+        <h2>When you gain Advantage</h2>
+        <p><strong>Rear arc:</strong> Your action originates in the target's rear arc. <strong>Flanking:</strong> Your melee attack targets an opponent also engaged by an ally. <strong>Charge:</strong> Your Charge attack gains 1 Advantage. Each applies separately.</p>
+        <p><strong>Other rules:</strong> Abilities or effects can grant or remove Advantage; Berserk grants +1.</p>
+        <h2>Action roll dice</h2>
+        <p>Roll 2 Action Dice plus the difference between your action modifier (Damage Dice) and the target's defense or Action Threshold (Block Dice). Roll only the remaining modifier dice type.</p>
+        <p><strong>Focus:</strong> Spend a Focus token before a roll for +1 Damage Die in that Action Dice Pool. Abilities may grant other modifiers.</p>
+        <p><strong>Critical hit:</strong> Spend 1 Advantage on a Black Explosion to replace 1 Damage Die with a Raw Die in the damage pool.</p>
+      </div>
+      <div>
+        <h2>Harmful</h2>
+        <p><strong>Bleeding.</strong> Take 1 Raw Dice damage on activation and for every square moved.</p>
+        <p><strong>Blinded.</strong> Accuracy and Finesse action-roll modifiers are 0 and cannot increase.</p>
+        <p><strong>Charmed.</strong> Immediately Move toward and Attack the nearest friendly model.</p>
+        <p><strong>Confused.</strong> Cannot use Special Actions or Special Abilities.</p>
+        <p><strong>Dazzled.</strong> Evasion is halved.</p>
+        <p><strong>Disarmed.</strong> Cannot make actions with the affected weapon.</p>
+        <p><strong>Dodged.</strong> May only make Move or Defense Actions.</p>
+        <p><strong>Enfeebled.</strong> Power is 0 and cannot increase.</p>
+        <p><strong>Fear.</strong> Cannot move within Short Range of, or target with actions, the model that caused Fear. A model can be affected by Fear only once per tactical scenario.</p>
+        <p><strong>Festering Wounds.</strong> Cannot regain HP by any means.</p>
+        <p><strong>Hobbled.</strong> Movement is halved.</p>
+        <p><strong>Knocked Down.</strong> You are Stunned and Vulnerable.</p>
+        <p><strong>Paralyzed.</strong> Vulnerable; cannot make actions during your activation.</p>
+        <p><strong>Pinned.</strong> Movement is 0; cannot rotate in place.</p>
+        <p><strong>Resisted.</strong> May only make Move or Defense Actions.</p>
+        <p><strong>Silenced.</strong> Metaphysics and Denial are 0 and cannot increase.</p>
+        <p><strong>Stunned.</strong> On activation, use your first Standard Action to remove Stunned.</p>
+        <p><strong>Terror.</strong> Immediately turn directly away from the source and Move as far from it as possible. This can trigger Attacks of Opportunity.</p>
+        <p><strong>Unlucky.</strong> Disadvantage on all actions.</p>
+        <p><strong>Vulnerable.</strong> The next action targeting you is treated as originating in your rear arc; then remove Vulnerable.</p>
+        <h2>When you have Disadvantage</h2>
+        <p><strong>Distant target:</strong> An action with Long Range targets a model beyond Medium Range. <strong>Firing into combat:</strong> A ranged attack targets an opponent engaging or engaged by an ally; a miss hits the nearest ally engaged with or by the target.</p>
+        <p><strong>Mobile Casting:</strong> Always has Disadvantage. <strong>Other rules:</strong> Abilities and effects can impose it; Unlucky applies it to all actions.</p>
+        <p><strong>Both can apply:</strong> Advantage and Disadvantage do not cancel each other. With Disadvantage, Unlucky symbols count as Critical Failures.</p>
+        <h2>Damage dice and cover</h2>
+        <p>After a hit, add weapon / ability Damage Dice and Power (unless the ability omits + Power). <strong>Charge:</strong> +1 Damage Die. <strong>High ground:</strong> a ranged attack from at least 2 levels above the target gains +1 Damage Die.</p>
+        <p><strong>Cover:</strong> Within 1 square of terrain between you and the attacker, gain +1 Damage Reduction (DR). Each DR removes 1 Damage Die per successful action roll, to a minimum pool of 1 Damage Die. Raw Dice ignore DR.</p>
+      </div>
+    </div>
+    <footer><span>Sources: official rules reference, Core Rulebook pp. 40, 43-49, 52-53, 142-143; ruling R-022.</span><span>1 / 2</span></footer>
+  </section>
+
+  <section class="page actions">
+    <header>
+      <h1>Character actions</h1>
+      <div class="subtitle">Blood Throne quick reference | Hero tactical activation</div>
+    </header>
+    <div class="note"><strong>On your activation:</strong> normally 2 Standard Actions + 1 Simple Action, or 1 Full Round Action + 1 Simple Action, in any order. An attempted action counts even if it fails. Each action keyword may be used at most twice per activation.</div>
+    <div class="columns">
+      <div>
+        <h2>Standard actions</h2>
+        <p><strong>Move.</strong> Move using your Movement; choose your final orientation.</p>
+        <p><strong>Attack (Accuracy).</strong> Attack an opposing model with a weapon. Melee requires engagement range; ranged requires range and line of sight. Ranged weapons normally cannot be used while engaged and may be used once per activation. Melee and ranged share the Attack keyword.</p>
+        <p><strong>Throw (Accuracy).</strong> Throw an item. Cannot be attempted while engaged.</p>
+        <p><strong>Mechanics (Finesse).</strong> Interact with an inanimate object, use an item, or use a Mechanics-based skill on a model.</p>
+        <p><strong>Defense.</strong> Gain Braced and +2 Evasion, Fortitude and Will.</p>
+        <p><strong>Delay.</strong> Requires at least 2 Standard Actions remaining. Wait until all other models have activated, then use 1 Standard Action and/or your Simple Action before the turn ends. Only one model per party may Delay each game turn.</p>
+        <p><strong>Casting (Metaphysics).</strong> Cast a spell. Casting while engaged triggers an Attack of Opportunity.</p>
+        <p><strong>Shout (Metaphysics).</strong> Use an invocation or command.</p>
+        <p><strong>Negation (Denial).</strong> Attempt to undo an opposing model's action. Usually reactive; use while active only when the action says so.</p>
+        <h2>Compound actions - 1 Standard</h2>
+        <p><strong>Charge (Accuracy).</strong> Move, then melee attack a visible opponent you can engage; take the most direct route. Cannot Charge while engaged or against a model you already engage. End the Move engaging the target with it in your action arc. The attack gets +1 Advantage and +1 Damage Die.</p>
+        <p><strong>Mobile Casting (Metaphysics).</strong> Move then Cast. Roll with Disadvantage, even for an automatic success; Action Threshold is 2 Block Dice.</p>
+        <p><strong>Other compounds.</strong> Follow the ability's listed order; each component's keyword counts toward the limit.</p>
+        <h2>Objectives</h2>
+        <p><strong>Disarm chest.</strong> Mechanics vs 4 Block Dice in melee range and action arc: success disarms and opens; failure deals 3 Raw Dice damage and leaves it closed. Disarming while engaged triggers an Attack of Opportunity.</p>
+        <p><strong>Open / secure.</strong> Open a sprung, closed chest with 1 Standard Action; secure an objective in melee range and action arc with another. Neither requires a roll. Securing while engaged triggers an Attack of Opportunity.</p>
+      </div>
+      <div>
+        <h2>Full Round actions</h2>
+        <p>Require at least 2 Standard Actions available. No other actions before or after, except a Simple Action.</p>
+        <p><strong>Full Defense.</strong> Gain Braced and +4 Evasion, Fortitude and Will.</p>
+        <p><strong>Ritual / Summoning.</strong> Perform a complex metaphysical action as specified by the ability. A summon is placed in an open square within Short Range; a party may have only one summon in play.</p>
+        <p><strong>Arcane Overload.</strong> Arcane classes only: make 3 Casting Actions, none Mobile Casting or Full Round. You cannot Cast during your next activation.</p>
+        <h2>Simple actions</h2>
+        <p><strong>Focus.</strong> Place a Focus token. Before an Action Roll, spend it to add 1 Damage Die to that roll's Action Dice Pool. If unused, remove it before your next activation's actions.</p>
+        <p><strong>Other Simple Actions.</strong> Use an ability or item that specifies a Simple Action. Normally one Simple Action per activation.</p>
+        <h2>Free and reactive actions</h2>
+        <p>Free Actions do not consume your action economy. Reactions can occur outside your activation when their conditions are met.</p>
+        <p><strong>Block.</strong> With a shield, react to a successful damaging action from your front arc. Roll Block Dice equal to half its damage pool, excluding Raw Dice, rounded up. You can Block further front-arc attacks until your next activation; gain Hobbled.</p>
+        <p><strong>Parry.</strong> With an eligible melee weapon, react to successful melee attacks from one opponent in your front arc. Roll Block Dice as for Block. After that opponent's melee attacks resolve, the weapon becomes Disarmed.</p>
+        <p><strong>Dodge (Finesse).</strong> After a successful Physical Action affects you, roll against 9 Block Dice. On success, negate all its effects and gain Dodged.</p>
+        <p><strong>Resist (Denial).</strong> After a successful Metaphysical Action affects you, make a Negation roll against 9 Block Dice. On success, negate all its effects and gain Resisted.</p>
+        <p><strong>Attack of Opportunity.</strong> React after a triggering action is declared but before it is performed. Triggers include voluntarily leaving engagement, disarming a chest, securing an objective, Casting while engaged, or a specified Special Action while engaged. If the target survives, it may complete its action.</p>
+        <h2>Special actions</h2>
+        <p>Class skills, items and other abilities specify their effects, action type and conditions. The same Special Action normally cannot be attempted more than once per activation; observe any once-per-game or one-time-use limit.</p>
+      </div>
+    </div>
+    <footer><span>Source: <a href="https://cdn.shopify.com/s/files/1/0491/7225/0789/files/rules.json">official connected rules</a>, Core Rulebook pp. 46-53. Ability text and specific rules take precedence.</span><span>2 / 2</span></footer>
+  </section>
+</body>
+</html>

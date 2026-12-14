@@ -1,4 +1,5 @@
 *.pdf
+!rules-overview.pdf
 __pycache__/
 .DS_Store
 Thumbs.db
