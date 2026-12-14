@@ -845,10 +845,6 @@
                 <optgroup label="Side quests">${scenarioOptions(scenarios.filter((item) => !item.plot))}</optgroup>
               </select>
             </label>
-            <label>Scenario<input type="text" maxlength="120" data-strategy-round="scenario" value="${esc(round.scenario)}" placeholder="Name or map location" ${selectedScenario ? "readonly" : ""}></label>
-            <label>Outcome<input type="text" maxlength="120" data-strategy-round="outcome" value="${esc(round.outcome)}" placeholder="e.g. victory or defeat"></label>
-            ${s.phase !== "opening" ? `<label>Random event / crisis<input type="text" maxlength="160" data-strategy-round="event" value="${esc(round.event)}"></label>` : ""}
-            <label>Turn notes<textarea rows="3" data-strategy-round="notes" placeholder="Rewards, idle effects, mandatory next scenario...">${esc(round.notes)}</textarea></label>
           </div>
           <a class="btn accent scenario-open" href="#/c/${esc(campaign.id)}/scenario">Open scenario screen</a>
         </section>` : ""}` : ""}
@@ -865,6 +861,10 @@
           <h2><label for="board-notes">Siege camp &amp; campaign notes</label></h2>
           <p class="muted small">Track buildings, construction, inventory, ongoing effects and unlocked scenarios here.</p>
           <textarea id="board-notes" rows="5" data-strategy-field="boardNotes">${esc(s.boardNotes)}</textarea>
+        </section><section class="card">
+          <h2>Current turn</h2>
+          ${s.phase !== "opening" ? `<label class="strategy-field">Random event / crisis<input type="text" maxlength="160" data-strategy-round="event" value="${esc(round.event)}"></label>` : ""}
+          <label class="strategy-field">Turn notes<textarea rows="3" data-strategy-round="notes" placeholder="Rewards, idle effects, mandatory next scenario...">${esc(round.notes)}</textarea></label>
         </section>` : ""}
         ${activeTab === "history" ? `<section class="card">
           <h2>Scenario history</h2>
@@ -1001,18 +1001,23 @@
     backBtn.hidden = false;
     backBtn.setAttribute("aria-label", "Back to campaign board");
     const back = `<a class="link" href="#/c/${esc(campaign.id)}/strategy">← Back to campaign board</a>`;
+    const customName = !round.scenarioId ? `<label class="strategy-field">Custom scenario name
+      <input type="text" maxlength="120" data-strategy-round="scenario" value="${esc(round.scenario)}" placeholder="Name or map location"></label>` : "";
     if (!scenario) {
-      app.innerHTML = `<section class="card">${back}<p class="error">Choose or enter a scenario on the campaign board first.</p></section>`;
+      app.innerHTML = `<section class="card">${back}${customName}<p class="error">${round.scenarioId ? "This scenario could not be found." : "Enter a custom scenario name to continue."}</p></section>`;
       return;
     }
     app.innerHTML = `<div class="strategy-board"><section class="card">
       ${back}
+      ${customName}
       <label class="strategy-field">Outcome<select data-scenario-result>
         <option value="" ${!round.outcome ? "selected" : ""}>Not recorded</option>
         <option value="Victory" ${ScenarioFlow.isVictory(round.outcome) ? "selected" : ""}>Victory</option>
         <option value="Defeat" ${ScenarioFlow.hasKnownOutcome(round.outcome) && !ScenarioFlow.isVictory(round.outcome) ? "selected" : ""}>Defeat</option>
         ${round.outcome && !ScenarioFlow.hasKnownOutcome(round.outcome) ? `<option value="${esc(round.outcome)}" selected>${esc(round.outcome)} (choose Victory or Defeat)</option>` : ""}
       </select></label>
+      <label class="strategy-field">Other outcome<input type="text" maxlength="120" data-strategy-round="outcome"
+        value="${ScenarioFlow.hasKnownOutcome(round.outcome) ? "" : esc(round.outcome)}" placeholder="Optional custom outcome"></label>
       ${renderScenarioSheet(scenario, currentScenarioSheet(round), false, round)}
       ${["opening", "scenario", "resolve", "end"].includes(s.phase)
         ? '<button type="button" class="btn accent scenario-open" data-action="complete-scenario">Complete scenario</button>'
@@ -1809,6 +1814,10 @@
     const el = e.target;
     if (campaign && ((parseRoute().strategy && parseRoute().strategyTab !== "levelups") || parseRoute().scenario)) {
       const s = strategicState();
+      if (["scenario", "outcome"].includes(el.dataset.strategyRound) && parseRoute().scenario) {
+        refreshStrategy();
+        return;
+      }
       if ("scenarioSelect" in el.dataset) {
         const selected = scenarios.find((item) => item.id === Number(el.value));
         if ((selected ? selected.id : null) !== (s.round.scenarioId || null) &&
