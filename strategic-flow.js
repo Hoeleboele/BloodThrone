@@ -2,6 +2,138 @@ const StrategicFlow = (() => {
   const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   const stateOf = (board, hero) => board.heroStates[slug(hero.name)] || "Available";
 
+  const buildings = [
+    { id: "stockade", name: "Stockade", cost: 2, instant: true, effect: { morale: 1 } },
+    { id: "tavern", name: "Tavern", cost: 2, effect: { morale: 2 } },
+    { id: "merchant-stall", name: "Merchant stall", cost: 4, effect: { gold: 1 } },
+    { id: "siege-grounds", name: "Siege grounds", cost: 5, effect: { morale: 2 } },
+    { id: "barracks", name: "Barracks", cost: 4, effect: { gold: -1 } },
+    { id: "shrine", name: "Shrine to the deh'vas", cost: 4, effect: { gold: -1 } },
+    { id: "blacksmith", name: "Blacksmith", cost: 4, effect: { supplies: 1 } },
+    { id: "library", name: "Library", cost: 4, effect: { gold: -1 } },
+  ];
+
+  function adjustBuildingResources(resources, effects, direction) {
+    const deltas = {};
+    for (const effect of effects) {
+      for (const [resource, amount] of Object.entries(effect)) {
+        deltas[resource] = (deltas[resource] || 0) + direction * amount;
+      }
+    }
+    const next = { ...resources };
+    for (const [resource, delta] of Object.entries(deltas)) {
+      const current = resources[resource];
+      if (!Number.isSafeInteger(current) || current < 0) {
+        return { error: `Set the current ${resource} before adjusting building effects.` };
+      }
+      const value = current + delta;
+      if (!Number.isSafeInteger(value) || value < 0) {
+        return { error: `Cannot adjust building effects: the ${resource} total would be invalid.` };
+      }
+      next[resource] = value;
+    }
+    return { error: "", resources: next };
+  }
+
+  function setBuildingEffects(board, checked) {
+    const applied = board.round.buildingEffects;
+    if (checked && applied) return "";
+    if (!checked && !applied) return "Previously recorded building effects cannot be undone automatically.";
+    const effects = checked ? Object.fromEntries(buildings
+      .filter((building) => {
+        const state = board.buildings && board.buildings[building.id];
+        return state && state.completed && (!state.effectsStartTurn || state.effectsStartTurn <= board.turn);
+      })
+      .map((building) => [building.id, { startedTurn: board.buildings[building.id].startedTurn, effect: building.effect }])) : applied;
+    if (checked) {
+      const upkeep = buildings.filter((building) => effects[building.id] && building.effect.gold < 0);
+      if (upkeep.length && Number.isSafeInteger(board.resources.gold) && board.resources.gold >= 0) {
+        const goldGain = Object.values(effects).reduce((sum, entry) => sum + Math.max(0, entry.effect.gold || 0), 0);
+        const shortage = upkeep.length - board.resources.gold - goldGain;
+        if (shortage > 0) {
+          return `Not enough gold for upkeep. Destroy ${shortage} of these buildings in Strategic resources, then try again: ${upkeep.map((building) => building.name).join(", ")}.`;
+        }
+      }
+    }
+    const update = adjustBuildingResources(board.resources, Object.values(effects).map((entry) => entry.effect), checked ? 1 : -1);
+    if (update.error) return update.error;
+    board.resources = update.resources;
+    if (checked) board.round.buildingEffects = effects;
+    else delete board.round.buildingEffects;
+    return "";
+  }
+
+  function constructionError(board, id) {
+    const building = buildings.find((item) => item.id === id);
+    if (!building) return "Choose a valid building.";
+    if (board.phase !== "base") return "Start construction during base management.";
+    if (board.round.constructionStarted) return "Only one construction project may be started per turn.";
+    if (board.round.constructionSkipped) return "Undo the decision not to build before starting construction.";
+    if (board.buildings && board.buildings[id]) return `${building.name} is already built or under construction.`;
+    if (!Number.isSafeInteger(board.resources.supplies) || board.resources.supplies < 0) return "Set your current supplies first.";
+    if (board.resources.supplies < building.cost) return `Not enough supplies to construct ${building.name}.`;
+    return "";
+  }
+
+  function startConstruction(board, id) {
+    const error = constructionError(board, id);
+    if (error) return error;
+    const building = buildings.find((item) => item.id === id);
+    if (!board.buildings) board.buildings = {};
+    board.resources.supplies -= building.cost;
+    board.buildings[id] = { startedTurn: board.turn, completed: Boolean(building.instant) };
+    if (building.instant && (board.round.buildingEffects || board.round.checks["base-0"])) {
+      board.buildings[id].effectsStartTurn = board.turn + 1;
+    }
+    board.round.constructionStarted = true;
+    return "";
+  }
+
+  function undoConstruction(board, id) {
+    const building = buildings.find((item) => item.id === id);
+    const state = board.buildings && board.buildings[id];
+    if (!building || !state || !board.round.constructionStarted || state.startedTurn !== board.turn) {
+      return "Only construction started this turn can be undone.";
+    }
+    const appliedEntry = board.round.buildingEffects && board.round.buildingEffects[id];
+    const applied = appliedEntry && appliedEntry.startedTurn === state.startedTurn ? appliedEntry.effect : null;
+    const effects = [{ supplies: building.cost }];
+    if (applied) effects.push(Object.fromEntries(Object.entries(applied).map(([resource, amount]) => [resource, -amount])));
+    const update = adjustBuildingResources(board.resources, effects, 1);
+    if (update.error) return update.error;
+    board.resources = update.resources;
+    if (applied) delete board.round.buildingEffects[id];
+    delete board.buildings[id];
+    delete board.round.constructionStarted;
+    delete board.round.checks["base-2"];
+    return "";
+  }
+
+  function constructionDecisionError(board) {
+    return board.round.constructionStarted || board.round.constructionSkipped
+      ? "" : "Start construction or choose not to build on the Strategic resources tab first.";
+  }
+
+  function skipConstruction(board) {
+    if (board.phase !== "base") return "Make the construction decision during base management.";
+    if (board.round.constructionStarted) return "Undo the current construction before choosing not to build.";
+    board.round.constructionSkipped = true;
+    return "";
+  }
+
+  function undoSkipConstruction(board) {
+    if (!board.round.constructionSkipped) return "There is no decision not to build to undo.";
+    delete board.round.constructionSkipped;
+    delete board.round.checks["base-2"];
+    return "";
+  }
+
+  function completeConstruction(board) {
+    Object.values(board.buildings || {}).forEach((building) => {
+      if (!building.completed && building.startedTurn < board.turn) building.completed = true;
+    });
+  }
+
   function previousIdle(board, heroes) {
     const last = board.history[board.history.length - 1];
     if (!last || board.round.idleResolved) return [];
@@ -125,6 +257,8 @@ const StrategicFlow = (() => {
   return {
     previousIdle, assignmentError, crisisError, partyError, resultError,
     setKnockedOutFromSurvival, resolveIdle, resolveTurn,
+    buildings, constructionError, startConstruction, undoConstruction, completeConstruction, setBuildingEffects,
+    constructionDecisionError, skipConstruction, undoSkipConstruction,
   };
 })();
 

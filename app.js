@@ -103,6 +103,10 @@
     ["history", "History"],
   ];
 
+  function isAutomaticStrategicTask(key) {
+    return key === "idle-1" || ["resolve-0", "resolve-1", "resolve-2"].includes(key);
+  }
+
   let heroes = [];
   let sheetData = {};
   let scenarios = [];
@@ -421,6 +425,7 @@
       r.legacyCrisisXp = r.checks["resolve-0"] ? "yes" : "";
       r.legacyHeroStates = r.checks["resolve-1"] && r.checks["resolve-2"] ? "yes" : "";
     }
+    if (s.phase === "base" && StrategicFlow.constructionDecisionError(s)) delete r.checks["base-2"];
     return campaign.strategic;
   }
 
@@ -706,19 +711,22 @@
     } else if (step) {
       const tasks = step.tasks.map((task, index) => {
         const key = `${step.id}-${index}`;
-        if (key === "idle-1" || ["resolve-0", "resolve-1", "resolve-2"].includes(key)) {
+        if (isAutomaticStrategicTask(key)) {
           return `<p class="small">${esc(task)}</p>`;
         }
         const label = round.allHeroesScenario && key === "prepare-1"
           ? "All heroes participate, regardless of hero states."
           : round.allHeroesScenario && key === "prepare-2" ? "Prepare all heroes, decks and equipment." : task;
-        return `<label class="strategy-check"><input type="checkbox" data-strategy-check="${key}" ${round.checks[key] ? "checked" : ""}><span>${esc(label)}</span></label>`;
+        const legacyBuildingCheck = key === "base-0" && round.checks[key] && !round.buildingEffects;
+        return `<label class="strategy-check"><input type="checkbox" data-strategy-check="${key}" ${round.checks[key] ? "checked" : ""} ${legacyBuildingCheck ? "disabled" : ""}><span>${esc(label)}</span></label>`;
       }).join("");
       const previousBlocked = (step.id === "prepare" && round.idleResolved) || (step.id === "end" && round.turnResolved);
       phaseContent = `
         <p class="muted small">Turn ${s.turn} · Step ${stepIndex + 1} of ${STRATEGIC_STEPS.length}</p>
         <h2>${esc(step.title)}</h2>
         <div class="strategy-checks">${tasks}</div>
+        ${step.id === "base" ? `<p class="small"><a class="strategy-sheet-link" href="#/c/${esc(campaign.id)}/strategy/resources">Manage construction in Strategic resources</a>.</p>` : ""}
+        ${step.id === "base" && round.checks["base-0"] && !round.buildingEffects ? '<p class="muted small">This building-effects step was checked before automatic tracking; it is assumed to have been applied manually this turn.</p>' : ""}
         ${step.id === "event" ? `<p class="callout">${esc(eventGuide)}</p>` : ""}
         ${step.id === "event" ? `<label class="strategy-field">Does the event require a crisis response?
           <select data-strategy-crisis>
@@ -840,9 +848,38 @@
         ${activeTab === "levelups" ? renderLevelUps(levelUpHeroes) : ""}
         ${activeTab === "resources" ? `<section class="card">
           <h2>Strategic resources</h2>
-          <p class="muted small">Enter the values from your campaign board. Apply event and building effects manually; scenario rewards are added when completed or recorded.</p>
+          <p class="muted small">Enter the values from your campaign board. Apply event effects manually; building effects and scenario rewards are added during their respective steps.</p>
           <div class="strategy-resources">${resourceFields}</div>
           ${lost ? '<p class="strategy-warning" role="alert">Morale or the reinforcement clock is zero: the campaign is lost unless a scenario has already won it.</p>' : ""}
+        </section>
+        <section class="card">
+          <h2>Base construction</h2>
+          <p class="muted small">Start one project or choose not to build during base management. Supplies are spent immediately. The Stockade is built immediately; other buildings finish at the start of the next turn. Building effects apply when the base-management construction task is checked. A Stockade built after that applies its effect next turn. Undo this turn's construction to refund its cost, or destroy a completed building without a refund.</p>
+          ${s.phase !== "base" ? '<p class="muted small">Construction is available during base management.</p>' : ""}
+          ${round.constructionStarted ? '<p class="muted small">A construction project has already been started this turn.</p>' : ""}
+          ${round.constructionSkipped ? '<p class="muted small">You chose not to build this turn.</p>' : ""}
+          ${round.constructionSkipped
+            ? '<button type="button" class="btn" data-action="undo-skip-construction">Undo no construction decision</button>'
+            : `<button type="button" class="btn" data-action="skip-construction" ${s.phase !== "base" || round.constructionStarted ? "disabled" : ""}>Do not build this turn</button>`}
+          ${s.phase === "base" && s.resources.supplies === null ? '<p class="muted small">Set your current supplies before starting construction.</p>' : ""}
+          <div class="construction-list">${StrategicFlow.buildings.map((building) => {
+            const state = (s.buildings || {})[building.id];
+            const error = StrategicFlow.constructionError(s, building.id);
+            const effect = Object.entries(building.effect).map(([resource, amount]) =>
+              `${amount > 0 ? "+" : ""}${amount} ${resource} per turn`).join(", ");
+            const canUndo = state && round.constructionStarted && state.startedTurn === s.turn;
+            const status = state ? (state.completed ? "Built" : `Under construction · completes turn ${state.startedTurn + 1}`)
+              : s.phase === "base" && !round.constructionStarted && !round.constructionSkipped && Number.isSafeInteger(s.resources.supplies) &&
+                s.resources.supplies < building.cost ? "Not enough supplies" : "";
+            return `<div class="construction-row">
+              <div><strong>${esc(building.name)}</strong><div class="muted small">${building.cost} supplies${status ? ` · ${esc(status)}` : ""}</div><div class="muted small">${esc(effect)}</div></div>
+              <div class="construction-actions">
+                ${canUndo ? `<button type="button" class="btn" data-action="undo-construction" data-building="${building.id}">Undo <span class="sr-only">${esc(building.name)}</span></button>` : ""}
+                ${state && state.completed ? `<button type="button" class="btn" data-action="destroy-building" data-building="${building.id}">Destroy <span class="sr-only">${esc(building.name)}</span></button>`
+                  : state ? "" : `<button type="button" class="btn" data-action="start-construction" data-building="${building.id}" ${error ? `disabled title="${esc(error)}"` : ""}>Build <span class="sr-only">${esc(building.name)}</span></button>`}
+              </div>
+            </div>`;
+          }).join("")}</div>
         </section>` : ""}
         ${activeTab === "phase" ? `<section class="card">${phaseContent}</section>
         ${s.phase !== "ready" ? `<section class="card">
@@ -1005,6 +1042,70 @@
     return "";
   }
 
+  function renderScenarioHeroReference(round) {
+    const party = scenarioHeroes(round);
+    const rulesOpen = app.querySelector('[data-scenario-reference="rules"][open]') ? "open" : "";
+    const statsOpen = app.querySelector('[data-scenario-reference="stats"][open]') ? "open" : "";
+    if (!party.length) {
+      return `<div class="scenario-reference">
+        <details data-scenario-reference="rules" ${rulesOpen}><summary>Hero special rules</summary><p class="muted small">Select participating heroes on the campaign board.</p></details>
+        <details data-scenario-reference="stats" ${statsOpen}><summary>Hero stats</summary><p class="muted small">Select participating heroes on the campaign board.</p></details>
+      </div>`;
+    }
+
+    const rules = party.map((hero) => {
+      const state = stateFor(hero);
+      const levelOne = hero.level_1_feats.filter((feat) =>
+        !Object.keys(parseOptionBonuses(feat)).length && !/\((?:stat boost point|hp)\s*\+/i.test(feat))
+        .map((feat) => {
+          const { name, detail } = splitFeat(feat);
+          const knownRule = referenceEntries.find((entry) => entry.name.toLowerCase() === name.toLowerCase());
+          const text = detail || (knownRule && knownRule.text);
+          return `<li><strong>${esc(name)}</strong>${text ? `: ${esc(text)}` : ' <span class="muted">(rules text not available in tracker)</span>'}
+            ${referenceLinks(referencesInText(feat))}</li>`;
+        }).join("");
+      const feats = FEAT_LEVELS.filter((level) => level <= state.level && state.feats[`level_${level}`])
+        .map((level) => {
+          const name = state.feats[`level_${level}`];
+          const info = featInfo(hero, name);
+          if (Object.keys(info.bonuses || {}).length) return "";
+          return `<li><strong>${esc(name)}</strong>${info.text ? `: ${esc(info.text)}` : ' <span class="muted">(rules text not available in tracker)</span>'}
+            ${referenceLinks(referencesInText(`${name} ${info.text}`))}</li>`;
+        }).join("");
+      const upgrades = EQUIPMENT_SLOTS.flatMap(([slot, label]) => (state.upgrades[slot] || []).map((option) => {
+        const bonuses = parseOptionBonuses(option);
+        if (Object.keys(bonuses).some((key) => key !== "consumables")) return "";
+        const entries = upgradeReferences(option, slot);
+        return `<li><strong>${esc(option)}</strong> <span class="muted">(${esc(label)} upgrade)</span>
+          ${entries.map((entry) => `<div>${esc(entry.name)}: ${esc(entry.text)}</div>`).join("")}
+          ${referenceLinks(entries)}</li>`;
+      })).join("");
+      return `<section class="scenario-reference-hero"><h4>${esc(hero.name)}</h4>
+        <p><strong>Class ability:</strong> ${esc(hero.class_ability)}</p>
+        ${referenceLinks(referencesInText(hero.class_ability))}
+        ${levelOne || feats || upgrades ? `<ul>${levelOne}${feats}${upgrades}</ul>` : ""}
+      </section>`;
+    }).join("");
+
+    const stats = party.map((hero) => {
+      const state = stateFor(hero);
+      const current = compute(hero, state);
+      const rows = STATS.filter(([key]) => key !== "hp").map(([key, label]) =>
+        `<div><dt>${esc(label)}</dt><dd>${esc(current.stats[key].total)}</dd></div>`).join("");
+      const attributes = ATTRIBUTES.map(([key, label]) =>
+        `<div><dt>${esc(label)}</dt><dd>${esc(current.attributes[key].total)}</dd></div>`).join("");
+      const extras = Object.entries(current.extras).filter(([, value]) => value.total !== 0).map(([key, value]) =>
+        `<div><dt>${esc(EXTRA_LABEL[key] || key)}</dt><dd>${esc(signed(value.total))}</dd></div>`).join("");
+      return `<section class="scenario-reference-hero"><h4>${esc(hero.name)} <span class="muted small">Level ${esc(state.level)}</span></h4>
+        <dl class="scenario-stat-grid"><div><dt>HP</dt><dd>${esc(current.currentHp)} / ${esc(current.maxHp)}</dd></div>${rows}${attributes}${extras}</dl>
+      </section>`;
+    }).join("");
+    return `<div class="scenario-reference">
+      <details data-scenario-reference="rules" ${rulesOpen}><summary>Hero special rules</summary>${rules}</details>
+      <details data-scenario-reference="stats" ${statsOpen}><summary>Hero stats</summary>${stats}</details>
+    </div>`;
+  }
+
   function renderScenario() {
     const s = strategicState();
     const round = s.round;
@@ -1020,6 +1121,7 @@
     }
     app.innerHTML = `<div class="strategy-board"><section class="card">
       ${back}
+      ${renderScenarioHeroReference(round)}
       <label class="strategy-field">Outcome<select data-scenario-result>
         <option value="" ${!round.outcome ? "selected" : ""}>Not recorded</option>
         <option value="Victory" ${ScenarioFlow.isVictory(round.outcome) ? "selected" : ""}>Victory</option>
@@ -1589,6 +1691,18 @@
     const s = strategicState();
     const index = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
     strategyError = "";
+    if (index >= 0 && ((action === "next-step" && index < STRATEGIC_STEPS.length - 1) ||
+      (action === "finish-turn" && s.phase === "end"))) {
+      const step = STRATEGIC_STEPS[index];
+      if (step.tasks.some((task, taskIndex) => {
+        const key = `${step.id}-${taskIndex}`;
+        return !isAutomaticStrategicTask(key) && !s.round.checks[key];
+      })) {
+        strategyError = "Check all tasks in this step before continuing.";
+        refreshStrategy();
+        return true;
+      }
+    }
     if (action === "skip-opening" && s.phase === "opening") {
       if (hasScenarioAwards(s.round) || hasAppliedScenarioResources(s.round)) {
         toast("Remove the current scenario's applied rewards before skipping the opening.");
@@ -1628,6 +1742,7 @@
       if (s.openingCompleted === 2) s.phase = "ready";
     } else if (action === "start-turn" && s.phase === "ready") {
       s.turn += 1;
+      StrategicFlow.completeConstruction(s);
       s.phase = STRATEGIC_STEPS[0].id;
     } else if (action === "previous-step" && index > 0 &&
       !(s.phase === "prepare" && s.round.idleResolved) && !(s.phase === "end" && s.round.turnResolved)) {
@@ -1706,6 +1821,36 @@
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const action = btn.dataset.action;
+    if (campaign && parseRoute().strategy && action === "start-construction") {
+      const error = StrategicFlow.startConstruction(strategicState(), btn.dataset.building);
+      if (error) toast(error);
+      refreshStrategy();
+      return;
+    }
+    if (campaign && parseRoute().strategy && action === "undo-construction") {
+      const error = StrategicFlow.undoConstruction(strategicState(), btn.dataset.building);
+      if (error) toast(error);
+      refreshStrategy();
+      return;
+    }
+    if (campaign && parseRoute().strategy && ["skip-construction", "undo-skip-construction"].includes(action)) {
+      const s = strategicState();
+      const error = action === "skip-construction" ? StrategicFlow.skipConstruction(s) : StrategicFlow.undoSkipConstruction(s);
+      if (error) toast(error);
+      refreshStrategy();
+      return;
+    }
+    if (campaign && parseRoute().strategy && action === "destroy-building") {
+      const s = strategicState();
+      const building = StrategicFlow.buildings.find((item) => item.id === btn.dataset.building);
+      if (!building || !s.buildings || !s.buildings[building.id] || !s.buildings[building.id].completed) {
+        toast("Choose a completed building to destroy.");
+      } else if (confirm(`Destroy ${building.name}? Supplies will not be refunded.`)) {
+        delete s.buildings[building.id];
+      }
+      refreshStrategy();
+      return;
+    }
     if (campaign && parseRoute().scenario && ["scenario-slay-all", "scenario-survived"].includes(action)) {
       const round = strategicState().round;
       const scenario = scenarioFor(round);
@@ -1761,6 +1906,7 @@
         s.openingCompleted += 1;
         if (s.openingCompleted === 2) s.phase = "ready";
       } else if (s.phase === "scenario") {
+        s.round.checks["scenario-0"] = true;
         s.phase = "resolve";
       }
       save();
@@ -1990,8 +2136,10 @@
         s.round.legacyHeroStates = el.value;
       } else if (el.dataset.strategyCheck) {
         const key = el.dataset.strategyCheck;
-        const error = !el.checked ? ""
-          : key === "event-1" ? StrategicFlow.crisisError(s)
+        const error = key === "base-0" ? StrategicFlow.setBuildingEffects(s, el.checked)
+          : !el.checked ? ""
+          : key === "base-2" ? StrategicFlow.constructionDecisionError(s)
+            : key === "event-1" ? StrategicFlow.crisisError(s)
             : key === "prepare-0" && !s.round.scenario.trim() ? "Enter the scenario name first."
               : key === "prepare-1" ? StrategicFlow.partyError(s, heroes)
                 : key === "scenario-0" ? StrategicFlow.resultError(s, heroes) : "";
