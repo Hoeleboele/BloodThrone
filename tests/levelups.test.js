@@ -39,7 +39,7 @@ async function appWithCampaign(heroStates = {}) {
   await new Promise((resolve) => setImmediate(resolve));
   const app = element("app");
   return {
-    app, location,
+    app, location, window,
     route(hash) { location.hash = hash; window.listeners.hashchange(); },
     click(action) {
       const target = { dataset: { action }, closest(selector) { return selector === "[data-action]" ? this : null; } };
@@ -50,6 +50,44 @@ async function appWithCampaign(heroStates = {}) {
   };
 }
 
+test("campaign tab menu toggles and closes on selection, outside click and Escape", async () => {
+  const { app, window } = await appWithCampaign();
+  let expanded = "false";
+  let open = false;
+  let focused = false;
+  const toggle = {
+    getAttribute() { return expanded; },
+    setAttribute(name, value) { expanded = value; },
+    focus() { focused = true; },
+  };
+  const tabs = { classList: {
+    toggle(name, value) { open = value; },
+    remove() { open = false; },
+  } };
+  app.querySelector = (selector) => selector === ".strategy-menu-toggle" ? toggle : tabs;
+  const click = (type) => window.listeners.click({
+    target: { closest(selector) {
+      if (type === "toggle" && selector === ".strategy-menu-toggle") return toggle;
+      if (type === "link" && (selector === ".strategy-tabs" || selector === ".strategy-tabs a")) return tabs;
+      return null;
+    } },
+  });
+  click("toggle");
+  assert.equal(expanded, "true");
+  assert.equal(open, true);
+  click("link");
+  assert.equal(expanded, "false");
+  assert.equal(open, false);
+  click("toggle");
+  click("outside");
+  assert.equal(expanded, "false");
+  click("toggle");
+  window.listeners.keydown({ key: "Escape" });
+  assert.equal(expanded, "false");
+  assert.equal(open, false);
+  assert.equal(focused, true);
+});
+
 test("level-up tab tracks eligible heroes, choices, navigation and saved progress", async () => {
   const app = await appWithCampaign({
     "kar-bjornson": { boosts: { level_1: "might" } },
@@ -57,6 +95,7 @@ test("level-up tab tracks eligible heroes, choices, navigation and saved progres
     amara: { level: 2 },
   });
   assert.match(app.app.innerHTML, /Level-ups \(2\)/);
+  assert.match(app.app.innerHTML, /class="levelup-badge".*?>2<\/span>.*?2 heroes need level-up attention/);
   app.route("#/c/test/strategy/levelups");
   assert.match(app.app.innerHTML, /Ajax Aurelius/);
   app.click("level-up");
@@ -66,10 +105,12 @@ test("level-up tab tracks eligible heroes, choices, navigation and saved progres
   app.change({ field: "feat", level: "2" }, "Skillful Counters");
   assert.match(app.app.innerHTML, /Ajax Aurelius/);
   assert.match(app.app.innerHTML, /Level-ups \(1\)/);
+  assert.match(app.app.innerHTML, /class="levelup-badge".*?>1<\/span>.*?1 hero needs level-up attention/);
   app.change({ field: "feat", level: "2" }, "Shield Adept");
   assert.equal(app.location.hash, "#/c/test/strategy/phase");
   app.route(app.location.hash);
   assert.doesNotMatch(app.app.innerHTML, /Level-ups \(/);
+  assert.doesNotMatch(app.app.innerHTML, /class="levelup-badge"/);
   assert.equal(app.saved()["ajax-aurelius"].feats.level_2, "Shield Adept");
   assert.equal(app.saved().amara.feats.level_2, "Skillful Counters");
 });

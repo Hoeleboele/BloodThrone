@@ -820,13 +820,23 @@
     const selectedScenario = scenarios.find((item) => item.id === round.scenarioId);
     const scenarioOptions = (items) => items.map((item) =>
       `<option value="${item.id}" ${selectedScenario === item ? "selected" : ""}>${esc(item.plot ? `Plot ${item.plot}: ${item.title}` : item.title)}</option>`).join("");
+    const tabs = [...STRATEGY_TABS, ...(levelUpHeroes.length ? [["levelups", `Level-ups (${levelUpHeroes.length})`]] : [])];
+    const activeTabLabel = tabs.find(([id]) => id === activeTab)[1];
 
     app.innerHTML = `
       <div class="strategy-board">
-        <nav class="strategy-tabs" aria-label="Campaign board sections">
-          ${[...STRATEGY_TABS, ...(levelUpHeroes.length ? [["levelups", `Level-ups (${levelUpHeroes.length})`]] : [])].map(([id, label]) => `<a href="#/c/${esc(campaign.id)}/strategy/${id}"
+        <nav id="strategy-tabs" class="strategy-tabs" aria-label="Campaign board sections">
+          ${tabs.map(([id, label]) => `<a href="#/c/${esc(campaign.id)}/strategy/${id}"
             ${activeTab === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
         </nav>
+        <button type="button" class="strategy-menu-toggle" aria-expanded="false" aria-controls="strategy-tabs">
+          <span>${esc(activeTabLabel)}</span>
+          <span class="strategy-menu-indicator">
+            ${levelUpHeroes.length ? `<span class="levelup-badge"><span aria-hidden="true">${levelUpHeroes.length}</span><span class="sr-only">${levelUpHeroes.length} ${levelUpHeroes.length === 1 ? "hero needs" : "heroes need"} level-up attention</span></span>` : ""}
+            <span class="strategy-menu-icon" aria-hidden="true">&#9776;</span>
+          </span>
+          <span class="sr-only">Toggle campaign board sections</span>
+        </button>
         ${activeTab === "levelups" ? renderLevelUps(levelUpHeroes) : ""}
         ${activeTab === "resources" ? `<section class="card">
           <h2>Strategic resources</h2>
@@ -1468,6 +1478,31 @@
   }
 
   // ---------- events ----------
+
+  function closeStrategyMenu(restoreFocus = false) {
+    const toggle = app.querySelector(".strategy-menu-toggle");
+    const tabs = app.querySelector(".strategy-tabs");
+    if (!toggle || !tabs || toggle.getAttribute("aria-expanded") !== "true") return;
+    toggle.setAttribute("aria-expanded", "false");
+    tabs.classList.remove("is-open");
+    if (restoreFocus) toggle.focus();
+  }
+
+  window.addEventListener("click", (e) => {
+    const toggle = e.target.closest(".strategy-menu-toggle");
+    if (toggle) {
+      const tabs = app.querySelector(".strategy-tabs");
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      tabs.classList.toggle("is-open", open);
+    } else if (!e.target.closest(".strategy-tabs") || e.target.closest(".strategy-tabs a")) {
+      closeStrategyMenu();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeStrategyMenu(true);
+  });
 
   function update(mutator) {
     const hero = currentHero();
