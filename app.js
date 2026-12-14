@@ -980,12 +980,15 @@
 
   function scenarioResourceUpdate(s, round) {
     const sheet = currentScenarioSheet(round);
-    return ScenarioFlow.applyResourceRewards(s.resources, sheet.fields, sheet.appliedResources);
+    return ScenarioFlow.applyResourceRewards(s.resources,
+      ScenarioFlow.resourceFields(sheet, scenarioFor(round), round.outcome), sheet.appliedResources);
   }
 
   function applyScenarioResources(s, round, update) {
     s.resources = update.resources;
-    currentScenarioSheet(round).appliedResources = update.appliedRewards;
+    const sheet = currentScenarioSheet(round);
+    if (!sheet.appliedResources) sheet.autoResourceRewards = true;
+    sheet.appliedResources = update.appliedRewards;
   }
 
   function scenarioCompletionError(round) {
@@ -1033,6 +1036,8 @@
 
   function renderScenarioSheet(scenario, state, readonly = false, round = null, recordedOutcome = "") {
     const fields = state.fields || {};
+    const resourceFields = readonly && !state.autoResourceRewards ? fields
+      : ScenarioFlow.resourceFields(state, scenario, round ? round.outcome : recordedOutcome);
     const checks = state.checks || {};
     const kills = state.kills || {};
     const legacyHistory = readonly && !state.xpVersion;
@@ -1049,6 +1054,7 @@
         <strong>${esc(hero.name)}</strong>
         <label>Full turns survived <input type="number" min="0" max="6" step="1" inputmode="numeric"
           data-scenario-turns="${esc(id)}" value="${turns === undefined ? "" : esc(turns)}" placeholder="0–6" ${disabled}></label>
+        ${readonly ? "" : `<button type="button" class="btn" data-action="scenario-survived" data-hero-id="${esc(id)}" aria-label="${esc(`${hero.name} survived all 6 turns`)}">Survived</button>`}
       </div>`;
     }).join("");
     const monsters = scenarioMonsters(scenario, state).map(({ key, monster, extra }) => {
@@ -1079,7 +1085,8 @@
       <button type="button" class="btn" data-action="add-scenario-monster">Add monster</button>`;
     const rewards = [["time", "Time gained"], ["morale", "Morale gained"],
       ["supplies", "Supplies gained"], ["gold", "Gold gained"]]
-      .map(([key, label]) => numberField(key, label)).join("");
+      .map(([key, label]) => `<label>${esc(label)}<input type="number" min="0" step="1" inputmode="numeric"
+        data-scenario-field="${esc(key)}" value="${esc(resourceFields[key] === undefined ? "" : resourceFields[key])}" ${disabled}></label>`).join("");
     const oldNotes = Object.entries(fields).filter(([key, value]) =>
       /^(scenario-xp|monster-xp|party-xp|hero-\d+-(individual|total))$/.test(key) && value !== "");
     return `<div class="scenario-sheet">
@@ -1097,6 +1104,7 @@
       <div class="scenario-fields">${numberField("campaign-turn", "Campaign turn")}</div>
       <h4>Monsters and rewards</h4>
       <p class="muted small">Mark each destroyed monster. Its XP is shared by the party, regardless of who defeated it.</p>
+      ${!readonly && monsters ? '<button type="button" class="btn" data-action="scenario-slay-all">Mark all monsters slain</button>' : ""}
       <div class="scenario-monsters">${monsters}</div>
       ${extras}
       <h4>Party and survival</h4>
@@ -1114,7 +1122,7 @@
       <h4>Other rewards</h4>
       <p class="muted small">${readonly
         ? "Resource gains are shown below; previously completed scenarios were not updated."
-        : "Enter resource gains here; completing or recording the scenario applies any changes to the campaign board. Clear any gains already applied manually."}</p>
+        : "Known gains are filled in automatically until edited. Dice rolls, ongoing bonuses and losses must be handled manually. Completing or recording applies changes to the campaign board; clear gains already applied manually."}</p>
       <div class="scenario-fields">${rewards}</div>
       ${oldNotes.length ? `<details><summary>Previous manual XP notes</summary>${oldNotes.map(([key, value]) => `<p>${esc(key)}: ${esc(value)}</p>`).join("")}</details>` : ""}
       <details><summary>Victory, failure and aftermath</summary>
@@ -1698,6 +1706,25 @@
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const action = btn.dataset.action;
+    if (campaign && parseRoute().scenario && ["scenario-slay-all", "scenario-survived"].includes(action)) {
+      const round = strategicState().round;
+      const scenario = scenarioFor(round);
+      const id = btn.dataset.heroId;
+      if (!scenario || (action === "scenario-survived" &&
+        !scenarioHeroes(round).some((hero) => slugify(hero.name) === id))) {
+        toast("Choose a valid scenario and participating hero.");
+        return;
+      }
+      const error = changeScenario(round, (next) => {
+        if (action === "scenario-survived") next.survivalTurns[id] = 6;
+        else scenarioMonsters(scenario, next).forEach(({ key, monster }) => {
+          if (!next.kills[key]) next.kills[key] = { hero: "", xp: monster.xp };
+        });
+      });
+      if (error) toast(error);
+      refreshStrategy();
+      return;
+    }
     if (campaign && parseRoute().scenario && action === "complete-scenario") {
       const s = strategicState();
       if (!["opening", "scenario", "resolve", "end"].includes(s.phase)) {
