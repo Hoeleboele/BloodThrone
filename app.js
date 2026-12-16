@@ -115,6 +115,13 @@
   let campaign = null;
   let strategyError = "";
   let levelUpHero = null;
+  let savedCampaigns = new Map();
+  let lastInputTarget = null;
+  let filterCampaign = null;
+  let heroFilters = { state: "", attention: "", archetype: "" };
+  let campaignSearch = "";
+  let pendingTabFocus = "";
+  let setupCampaignId = null;
 
   const app = document.getElementById("app");
   const titleEl = document.getElementById("title");
@@ -127,6 +134,11 @@
   const referenceResults = document.getElementById("reference-results");
   const referenceAll = document.getElementById("reference-all");
   const referenceStatus = document.getElementById("reference-status");
+  const actionDialog = document.getElementById("action-dialog");
+  const actionForm = document.getElementById("action-form");
+  const actionInput = document.getElementById("action-input");
+  const setupDialog = document.getElementById("setup-dialog");
+  const setupForm = document.getElementById("setup-form");
   const referenceEntries = RULE_REFERENCE.flatMap((group) => group.entries.map((entry) => ({
     ...entry, category: group.category, source: entry.source || group.source,
   })));
@@ -160,6 +172,36 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => { toastEl.hidden = true; }, 2200);
   }
+
+  let actionCallback = null;
+  function askAction({ title, message, confirmLabel, value }, callback) {
+    document.getElementById("action-title").textContent = title;
+    document.getElementById("action-message").textContent = message;
+    document.getElementById("action-confirm").textContent = confirmLabel;
+    document.getElementById("action-input-label").hidden = value === undefined;
+    actionInput.required = value !== undefined;
+    actionInput.value = value === undefined ? "" : value;
+    actionCallback = { callback, hash: location.hash };
+    actionDialog.showModal();
+    if (value !== undefined) actionInput.focus();
+    else document.getElementById("action-cancel").focus();
+  }
+
+  actionForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const action = actionCallback;
+    const value = actionInput.value;
+    if (actionInput.required && !value.trim()) {
+      actionInput.focus();
+      return;
+    }
+    actionCallback = null;
+    actionDialog.close();
+    if (action && action.hash !== location.hash) toast("The page changed. Please try the action again.");
+    else if (action) action.callback(value);
+  });
+  document.getElementById("action-cancel").addEventListener("click", () => actionDialog.close());
+  actionDialog.addEventListener("close", () => { actionCallback = null; });
 
   function referencesInText(text) {
     const matches = [];
@@ -433,14 +475,75 @@
     return db.campaigns.find((c) => c.id === id) || null;
   }
 
-  function save() {
+  function campaignSnapshot(c) {
+    const { undo, ...snapshot } = c;
+    return JSON.parse(JSON.stringify(snapshot));
+  }
+
+  function comparableCampaign(c) {
+    const { updated, ...content } = campaignSnapshot(c);
+    const savedHeroes = content.heroes || {};
+    const normalized = {};
+    heroes.forEach((hero) => {
+      const id = slugify(hero.name);
+      normalized[id] = Object.assign(defaultState(hero), savedHeroes[id] || {});
+    });
+    Object.keys(savedHeroes).filter((id) => !normalized[id]).sort().forEach((id) => { normalized[id] = savedHeroes[id]; });
+    content.heroes = normalized;
+    if (!content.strategic) content.strategic = newStrategicState();
+    const round = content.strategic.round;
+    if (round && round.scenarioSheets) {
+      Object.keys(round.scenarioSheets).forEach((key) => {
+        if (!Object.keys(round.scenarioSheets[key]).length) delete round.scenarioSheets[key];
+      });
+      if (!Object.keys(round.scenarioSheets).length) delete round.scenarioSheets;
+    }
+    return JSON.stringify(content);
+  }
+
+  function rememberCampaigns() {
+    savedCampaigns = new Map(db.campaigns.map((c) => [c.id, campaignSnapshot(c)]));
+  }
+
+  function save(inputTarget = null, restoring = false) {
     if (campaign) campaign.updated = Date.now();
     if (campaign && campaign.strategic) ScenarioFlow.observeMorale(campaign.strategic);
+    db.campaigns.forEach((c) => {
+      const previous = savedCampaigns.get(c.id);
+      if (!restoring && previous && comparableCampaign(previous) !== comparableCampaign(c) &&
+          (!inputTarget || inputTarget !== lastInputTarget)) {
+        c.undo = previous;
+      }
+    });
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      rememberCampaigns();
+      lastInputTarget = inputTarget;
+      renderMenu();
+      return true;
     } catch (err) {
       toast("Could not save – storage is unavailable.");
+      return false;
     }
+  }
+
+  function undoLastChange() {
+    if (!campaign || !campaign.undo) return;
+    const index = db.campaigns.findIndex((c) => c.id === campaign.id);
+    if (index < 0 || campaign.undo.id !== campaign.id) {
+      toast("The saved undo state is invalid.");
+      return;
+    }
+    const current = campaign;
+    campaign = campaignSnapshot(current.undo);
+    db.campaigns[index] = campaign;
+    if (!save(null, true)) {
+      db.campaigns[index] = current;
+      campaign = current;
+      return;
+    }
+    route();
+    toast("Last campaign change undone.");
   }
 
   function load() {
@@ -617,13 +720,69 @@
 
   // ---------- rendering: hero list ----------
 
+  function heroMatches(hero) {
+    const state = stateFor(hero);
+    const status = (campaign.strategic && (campaign.strategic.heroStates || {})[slugify(hero.name)]) || "Available";
+    const needsAttention = xpLevel(state.xp) > state.level || pendingChoices(hero, state) > 0;
+    return (!heroFilters.state || status === heroFilters.state) &&
+      (!heroFilters.archetype || hero.archetype === heroFilters.archetype) &&
+      (!heroFilters.attention || (heroFilters.attention === "needs" ? needsAttention : !needsAttention));
+  }
+
+  function renderHeroFilters() {
+    const select = (key, label, options) => `<label>${label}<select data-hero-filter="${key}">
+      ${options.map(([value, text]) => `<option value="${esc(value)}" ${heroFilters[key] === value ? "selected" : ""}>${esc(text)}</option>`).join("")}
+    </select></label>`;
+    return `<div class="hero-filters">
+      ${select("state", "State", [["", "All states"], ...["Available", "Tired", "Exhausted", "Injured"].map((item) => [item, item])])}
+      ${select("attention", "Level-up", [["", "All heroes"], ["needs", "Needs attention"], ["done", "No pending choices"]])}
+      ${select("archetype", "Archetype", [["", "All archetypes"], ...[...new Set(heroes.map((hero) => hero.archetype))].map((item) => [item, item])])}
+    </div>`;
+  }
+
+  function renderHistoryEntry(entry) {
+    return `<li><strong>${esc(entry.label)}: ${esc(entry.scenario)}</strong>${entry.outcome ? ` · ${esc(entry.outcome)}` : ""}
+      ${entry.event ? `<div>Event: ${esc(entry.event)}</div>` : ""}
+      ${entry.allHeroesScenario ? '<div>All heroes participated, including any crisis responders.</div>' : ""}
+      ${entry.assignments ? `<div>${esc(entry.assignments)}</div>` : ""}
+      ${entry.notes ? `<div class="preserve-lines">${esc(entry.notes)}</div>` : ""}
+      ${entry.resources ? `<div class="muted small">Clock ${esc(entry.resources.clock)} · Morale ${esc(entry.resources.morale)} · Gold ${esc(entry.resources.gold === null ? "—" : entry.resources.gold)} · Supplies ${esc(entry.resources.supplies === null ? "—" : entry.resources.supplies)}</div>` : ""}
+      ${entry.scenarioSheet && scenarioFor(entry)
+        ? `<details><summary>Recorded scenario sheet</summary>${renderScenarioSheet(scenarioFor(entry), entry.scenarioSheet, true, null, entry.outcome)}</details>` : ""}
+    </li>`;
+  }
+
+  function renderCampaignSearch(s) {
+    const query = campaignSearch.trim().toLowerCase();
+    if (!query) return "";
+    const contains = (text) => String(text || "").toLowerCase().includes(query);
+    const notes = [
+      ["Campaign notes", s.boardNotes],
+      ["Current event", s.round.event],
+      ["Current turn notes", s.round.notes],
+    ].filter(([, text]) => contains(text)).map(([label, text]) =>
+      `<li><strong>${esc(label)}</strong><div class="preserve-lines">${esc(text)}</div></li>`);
+    const history = [...s.history].reverse().filter((entry) =>
+      [entry.label, entry.scenario, entry.outcome, entry.event, entry.notes, entry.assignments].some(contains))
+      .map(renderHistoryEntry);
+    const results = [...notes, ...history];
+    return results.length ? `<p>${results.length} ${results.length === 1 ? "result" : "results"}</p><ul class="strategy-history">${results.join("")}</ul>`
+      : '<p class="muted small">No matching campaign notes or history.</p>';
+  }
+
+  function campaignSearchMarkup(s) {
+    return `<section class="card"><h2><label for="campaign-search">Search campaign notes &amp; history</label></h2>
+      <input id="campaign-search" type="search" data-campaign-search value="${esc(campaignSearch)}" placeholder="Search notes, scenarios, events...">
+      <div id="campaign-search-results" aria-live="polite">${renderCampaignSearch(s)}</div></section>`;
+  }
+
   function renderList() {
     titleEl.textContent = campaign.name;
     backBtn.hidden = false;
     backBtn.setAttribute("aria-label", "Back to campaigns");
     document.title = `${campaign.name} – Blood Throne`;
 
-    const cards = heroes.map((hero) => {
+    const cards = heroes.filter(heroMatches).map((hero) => {
       const state = stateFor(hero);
       const c = compute(hero, state);
       const pct = Math.round((c.currentHp / c.maxHp) * 100);
@@ -656,7 +815,8 @@
         <div class="hero-meta">Resources, scenarios, turn steps and campaign history</div>
       </a>
       <h2 class="section-title">Heroes</h2>
-      <ul class="hero-list">${cards}</ul>`;
+      ${renderHeroFilters()}
+      ${cards ? `<ul class="hero-list">${cards}</ul>` : '<p class="muted">No heroes match these filters.</p>'}`;
   }
 
   // ---------- rendering: campaign board ----------
@@ -761,7 +921,7 @@
       phaseContent = '<p class="error">This campaign has an unrecognized strategic phase.</p>';
     }
 
-    const heroRows = heroes.map((hero) => {
+    const heroRows = heroes.filter(heroMatches).map((hero) => {
       const slug = slugify(hero.name);
       const state = s.heroStates[slug] || "Available";
       const assignment = round.assignments[slug] || "";
@@ -816,16 +976,7 @@
         assignmentWarnings.push(`${hero.name} must be available for an archetype idle task.`);
       }
     });
-    const history = [...s.history].reverse().map((entry) => `
-      <li><strong>${esc(entry.label)}: ${esc(entry.scenario)}</strong>${entry.outcome ? ` · ${esc(entry.outcome)}` : ""}
-        ${entry.event ? `<div>Event: ${esc(entry.event)}</div>` : ""}
-        ${entry.allHeroesScenario ? '<div>All heroes participated, including any crisis responders.</div>' : ""}
-        ${entry.assignments ? `<div>${esc(entry.assignments)}</div>` : ""}
-        ${entry.notes ? `<div class="preserve-lines">${esc(entry.notes)}</div>` : ""}
-        ${entry.resources ? `<div class="muted small">Clock ${esc(entry.resources.clock)} · Morale ${esc(entry.resources.morale)} · Gold ${esc(entry.resources.gold === null ? "—" : entry.resources.gold)} · Supplies ${esc(entry.resources.supplies === null ? "—" : entry.resources.supplies)}</div>` : ""}
-        ${entry.scenarioSheet && scenarioFor(entry)
-          ? `<details><summary>Recorded scenario sheet</summary>${renderScenarioSheet(scenarioFor(entry), entry.scenarioSheet, true, null, entry.outcome)}</details>` : ""}
-      </li>`).join("");
+    const history = [...s.history].reverse().map(renderHistoryEntry).join("");
     const selectedScenario = scenarios.find((item) => item.id === round.scenarioId);
     const tracking = s.scenarioAvailability || {};
     const availability = ScenarioFlow.availability(s, scenarios);
@@ -841,6 +992,9 @@
       `<option value="${item.id}" ${tracking.requiredId === item.id ? "selected" : ""}>${esc(item.title)}</option>`).join("");
     const tabs = [...STRATEGY_TABS, ...(levelUpHeroes.length ? [["levelups", `Level-ups (${levelUpHeroes.length})`]] : [])];
     const activeTabLabel = tabs.find(([id]) => id === activeTab)[1];
+    const tabIndex = tabs.findIndex(([id]) => id === activeTab);
+    const previousTab = tabs[(tabIndex - 1 + tabs.length) % tabs.length];
+    const nextTab = tabs[(tabIndex + 1) % tabs.length];
 
     app.innerHTML = `
       <div class="strategy-board">
@@ -848,6 +1002,8 @@
           ${tabs.map(([id, label]) => `<a href="#/c/${esc(campaign.id)}/strategy/${id}"
             ${activeTab === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
         </nav>
+        <div class="strategy-mobile-nav">
+        <a class="strategy-tab-arrow" data-tab-direction="previous" href="#/c/${esc(campaign.id)}/strategy/${previousTab[0]}" aria-label="Previous tab: ${esc(previousTab[1])}">&#8592;</a>
         <button type="button" class="strategy-menu-toggle" aria-expanded="false" aria-controls="strategy-tabs">
           <span>${esc(activeTabLabel)}</span>
           <span class="strategy-menu-indicator">
@@ -856,6 +1012,8 @@
           </span>
           <span class="sr-only">Toggle campaign board sections</span>
         </button>
+        <a class="strategy-tab-arrow" data-tab-direction="next" href="#/c/${esc(campaign.id)}/strategy/${nextTab[0]}" aria-label="Next tab: ${esc(nextTab[1])}">&#8594;</a>
+        </div>
         ${activeTab === "levelups" ? renderLevelUps(levelUpHeroes) : ""}
         ${activeTab === "resources" ? `<section class="card">
           <h2>Strategic resources</h2>
@@ -935,9 +1093,10 @@
           ${partyLevel === null ? "" : `<p class="small">Selected party average level: <strong>${partyLevel}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>`}
           ${strategyError ? `<p class="strategy-warning" role="alert">${esc(strategyError)}</p>` : ""}
           ${["prepare", "scenario"].includes(s.phase) ? assignmentWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("") : ""}
-          <div class="strategy-heroes">${heroRows}</div>
+          ${renderHeroFilters()}
+          ${heroRows ? `<div class="strategy-heroes">${heroRows}</div>` : '<p class="muted">No heroes match these filters.</p>'}
         </section>` : ""}
-        ${activeTab === "notes" ? `<section class="card">
+        ${activeTab === "notes" ? `${campaignSearchMarkup(s)}<section class="card">
           <h2><label for="board-notes">Siege camp &amp; campaign notes</label></h2>
           <p class="muted small">Track inventory and other ongoing campaign effects here.</p>
           <textarea id="board-notes" rows="5" data-strategy-field="boardNotes">${esc(s.boardNotes)}</textarea>
@@ -946,7 +1105,7 @@
           ${s.phase !== "opening" ? `<label class="strategy-field">Random event / crisis<input type="text" maxlength="160" data-strategy-round="event" value="${esc(round.event)}"></label>` : ""}
           <label class="strategy-field">Turn notes<textarea rows="3" data-strategy-round="notes" placeholder="Rewards, idle effects, mandatory next scenario...">${esc(round.notes)}</textarea></label>
         </section>` : ""}
-        ${activeTab === "history" ? `<section class="card">
+        ${activeTab === "history" ? `${campaignSearchMarkup(s)}<section id="campaign-history-list" class="card" ${campaignSearch.trim() ? "hidden" : ""}>
           <h2>Scenario history</h2>
           ${history ? `<ol class="strategy-history">${history}</ol>` : '<p class="muted small">No scenarios recorded yet.</p>'}
         </section>` : ""}
@@ -1588,12 +1747,17 @@
       location.replace("#/");
       return;
     }
+    if (filterCampaign !== campaignId) {
+      filterCampaign = campaignId;
+      heroFilters = { state: "", attention: "", archetype: "" };
+      campaignSearch = "";
+    }
     renderMenu();
     if (!campaign) return renderStart();
     if (campaign.strategic && campaign.strategic.round && scenarioFor(campaign.strategic.round)) {
       const round = campaign.strategic.round;
       const sheet = (round.scenarioSheets || {})[scenarioKey(round)];
-      if (sheet && !sheet.xpVersion) {
+      if (sheet && Object.keys(sheet).length && !sheet.xpVersion) {
         const error = changeScenario(round);
         if (error) toast(error);
         else {
@@ -1640,6 +1804,8 @@
   }
 
   window.addEventListener("click", (e) => {
+    const arrow = e.target.closest(".strategy-tab-arrow");
+    if (arrow) pendingTabFocus = arrow.dataset.tabDirection;
     const toggle = e.target.closest(".strategy-menu-toggle");
     if (toggle) {
       const tabs = app.querySelector(".strategy-tabs");
@@ -1730,7 +1896,7 @@
     state.xp = value;
   }
 
-  function handleStrategyAction(action) {
+  function handleStrategyAction(action, confirmed = false) {
     if (!campaign || !parseRoute().strategy) return false;
     const s = strategicState();
     const index = STRATEGIC_STEPS.findIndex((step) => step.id === s.phase);
@@ -1752,7 +1918,11 @@
         toast("Remove the current scenario's applied rewards before skipping the opening.");
         return true;
       }
-      if (!confirm("Skip the remaining opening scenarios? Use this for a campaign that has already finished them.")) return true;
+      if (!confirmed) {
+        askAction({ title: "Skip opening scenarios?", message: "Use this only if the remaining opening scenarios have already been played.", confirmLabel: "Skip opening" },
+          () => handleStrategyAction(action, true));
+        return true;
+      }
       s.openingCompleted = 2;
       s.phase = "ready";
       s.round = newStrategicRound();
@@ -1837,7 +2007,11 @@
         toast(resourceUpdate.error);
         return true;
       }
-      if (!confirm("Finish this turn and reduce morale by 2 and the reinforcement clock by 1?")) return true;
+      if (!confirmed) {
+        askAction({ title: "Finish turn?", message: "Morale will decrease by 2 and the reinforcement clock by 1.", confirmLabel: "Finish turn" },
+          () => handleStrategyAction(action, true));
+        return true;
+      }
       const xpError = changeScenario(s.round);
       if (xpError) {
         toast(xpError);
@@ -1889,10 +2063,12 @@
       const building = StrategicFlow.buildings.find((item) => item.id === btn.dataset.building);
       if (!building || !s.buildings || !s.buildings[building.id] || !s.buildings[building.id].completed) {
         toast("Choose a completed building to destroy.");
-      } else if (confirm(`Destroy ${building.name}? Supplies will not be refunded.`)) {
-        delete s.buildings[building.id];
+      } else {
+        askAction({ title: `Destroy ${building.name}?`, message: "Supplies will not be refunded.", confirmLabel: "Destroy building" }, () => {
+          delete s.buildings[building.id];
+          refreshStrategy();
+        });
       }
-      refreshStrategy();
       return;
     }
     if (campaign && parseRoute().scenario && ["scenario-slay-all", "scenario-survived"].includes(action)) {
@@ -2035,12 +2211,12 @@
           toast("Remove this hero's current scenario XP awards before resetting them.");
           break;
         }
-        if (hero && confirm(`Reset all progress for ${hero.name}?`)) {
+        if (hero) askAction({ title: `Reset ${hero.name}?`, message: "All of this hero's progress will be reset.", confirmLabel: "Reset hero" }, () => {
           campaign.heroes[slugify(hero.name)] = defaultState(hero);
           save();
           rerenderSheet();
           toast(`${hero.name} reset.`);
-        }
+        });
         break;
       }
       case "rename-campaign":
@@ -2059,6 +2235,17 @@
 
   app.addEventListener("change", (e) => {
     const el = e.target;
+    if (campaign && el.dataset.heroFilter) {
+      const key = el.dataset.heroFilter;
+      if (Object.prototype.hasOwnProperty.call(heroFilters, key)) {
+        heroFilters[key] = el.value;
+        if (parseRoute().strategy) renderStrategy();
+        else renderList();
+        const filter = app.querySelector(`[data-hero-filter="${key}"]`);
+        if (filter) filter.focus();
+      }
+      return;
+    }
     if (campaign && ((parseRoute().strategy && parseRoute().strategyTab !== "levelups") || parseRoute().scenario)) {
       const s = strategicState();
       if ("ghorgantus" in el.dataset || "scenarioAvailability" in el.dataset ||
@@ -2312,7 +2499,19 @@
   }, { passive: true });
   app.addEventListener("touchcancel", () => { levelUpTouch = null; }, { passive: true });
 
+  app.addEventListener("focusout", (event) => {
+    if (event.target === lastInputTarget) lastInputTarget = null;
+  });
+
   app.addEventListener("input", (e) => {
+    if (campaign && "campaignSearch" in e.target.dataset) {
+      campaignSearch = e.target.value;
+      const results = document.getElementById("campaign-search-results");
+      if (results) results.innerHTML = renderCampaignSearch(strategicState());
+      const historyList = document.getElementById("campaign-history-list");
+      if (historyList) historyList.hidden = Boolean(campaignSearch.trim());
+      return;
+    }
     if (campaign && (parseRoute().strategy || parseRoute().scenario)) {
       const el = e.target;
       if (el.dataset.strategyRound) {
@@ -2347,14 +2546,14 @@
       }
       else if (el.dataset.strategyField === "boardNotes") strategicState().boardNotes = el.value;
       else return;
-      save();
+      save(el);
       return;
     }
     if (e.target.dataset.field !== "notes") return;
     const hero = currentHero();
     if (!hero) return;
     stateFor(hero).notes = e.target.value;
-    save();
+    save(e.target);
   });
 
   app.addEventListener("submit", (e) => {
@@ -2362,8 +2561,13 @@
       e.preventDefault();
       const c = newCampaign(e.target.elements.name.value);
       db.campaigns.push(c);
-      save();
+      if (!save()) {
+        db.campaigns.pop();
+        return;
+      }
       location.hash = `#/c/${c.id}`;
+      campaign = c;
+      openSetup(c);
       return;
     }
     const form = e.target.closest(".custom-form");
@@ -2380,22 +2584,96 @@
 
   // ---------- campaigns & menu ----------
 
+  function openSetup(c) {
+    setupCampaignId = c.id;
+    setupForm.reset();
+    document.getElementById("setup-error").textContent = "";
+    document.getElementById("setup-heroes").innerHTML = heroes.map((hero) =>
+      `<label class="strategy-check"><input type="checkbox" name="party" value="${esc(slugify(hero.name))}"><span>${esc(hero.name)} <span class="muted small">${esc(hero.archetype)}</span></span></label>`).join("");
+    setupDialog.showModal();
+  }
+
+  document.getElementById("setup-skip").addEventListener("click", () => setupDialog.close());
+  setupForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const opening = Number(setupForm.elements.opening.value);
+    const board = newStrategicState();
+    board.openingCompleted = opening;
+    if (opening === 2) board.phase = "ready";
+    else {
+      const selected = scenarios.find((item) => item.plot === opening + 1);
+      if (!selected) {
+        document.getElementById("setup-error").textContent = "The opening scenario could not be found.";
+        return;
+      }
+      board.round.scenarioId = selected.id;
+      board.round.scenario = selected.title;
+      if (opening === 1) board.scenarioAvailability = { overrides: { [selected.id]: "available" } };
+    }
+    for (const key of ["clock", "morale", "gold", "supplies"]) {
+      const value = setupForm.elements[key].value;
+      if (value !== "" && (!Number.isSafeInteger(Number(value)) || Number(value) < 0)) {
+        document.getElementById("setup-error").textContent = "Enter non-negative whole numbers for resources.";
+        return;
+      }
+      board.resources[key] = value === "" ? null : Number(value);
+    }
+    const selectedIds = [...document.getElementById("setup-heroes").querySelectorAll('input[name="party"]:checked')].map((input) => input.value);
+    for (const id of selectedIds) {
+      const hero = heroes.find((item) => slugify(item.name) === id);
+      if (!hero) {
+        document.getElementById("setup-error").textContent = "Choose valid heroes for the party.";
+        return;
+      }
+      const error = StrategicFlow.assignmentError(board, heroes, hero, "scenario");
+      if (error) {
+        document.getElementById("setup-error").textContent = error;
+        return;
+      }
+      board.round.assignments[id] = "scenario";
+    }
+    const target = findCampaign(setupCampaignId);
+    if (!target) {
+      document.getElementById("setup-error").textContent = "The campaign is no longer available.";
+      return;
+    }
+    const previousCampaign = campaign;
+    const previousBoard = target.strategic;
+    const previousUndo = target.undo;
+    campaign = target;
+    target.strategic = board;
+    if (!save()) {
+      if (previousBoard === undefined) delete target.strategic;
+      else target.strategic = previousBoard;
+      if (previousUndo === undefined) delete target.undo;
+      else target.undo = previousUndo;
+      campaign = previousCampaign;
+      document.getElementById("setup-error").textContent = "Could not save setup. Try again when storage is available.";
+      return;
+    }
+    setupDialog.close();
+    location.hash = `#/c/${campaign.id}/strategy/phase`;
+  });
+
   function renameCampaign(c) {
     if (!c) return;
-    const name = prompt("Campaign name", c.name);
-    if (name === null || !name.trim()) return;
-    c.name = name.trim().slice(0, 60);
-    save();
-    route();
+    askAction({ title: "Rename campaign", message: "Enter a new campaign name.", confirmLabel: "Save name", value: c.name }, (name) => {
+      c.name = name.trim().slice(0, 60);
+      save();
+      route();
+    });
   }
 
   function deleteCampaign(c) {
-    if (!c || !confirm(`Delete the campaign "${c.name}" and all its progress? This cannot be undone.`)) return;
-    db.campaigns = db.campaigns.filter((x) => x !== c);
-    save();
-    toast(`"${c.name}" deleted.`);
-    if (location.hash === "#/" || !location.hash) route();
-    else location.hash = "#/";
+    if (!c) return;
+    askAction({ title: `Delete "${c.name}"?`, message: "The campaign and all its progress will be permanently deleted. This cannot be undone.", confirmLabel: "Delete campaign" }, () => {
+      db.campaigns = db.campaigns.filter((x) => x !== c);
+      if (campaign === c) campaign = null;
+      save();
+      toast(`"${c.name}" deleted.`);
+      if (location.hash === "#/" || !location.hash) route();
+      else location.hash = "#/";
+    });
   }
 
   function exportCampaign(c) {
@@ -2416,6 +2694,7 @@
     const items = campaign
       ? [
         ["switch", "Switch campaign"],
+        ...(campaign.undo ? [["undo-last", "Undo last campaign change"]] : []),
         ["export", "Export this campaign"],
         ["import", "Import campaign"],
         ["rename", "Rename campaign"],
@@ -2449,6 +2728,8 @@
     closeMenu();
     if (action === "switch") {
       location.hash = "#/";
+    } else if (action === "undo-last") {
+      undoLastChange();
     } else if (action === "import") {
       importInput.click();
     } else if (action === "export") {
@@ -2462,12 +2743,12 @@
         toast("Remove current scenario XP awards before resetting heroes.");
         return;
       }
-      if (confirm(`Reset ALL heroes in "${campaign.name}"? This cannot be undone.`)) {
+      askAction({ title: "Reset all heroes?", message: `All hero progress in "${campaign.name}" will be reset.`, confirmLabel: "Reset heroes" }, () => {
         campaign.heroes = {};
         save();
         route();
         toast("All heroes reset.");
-      }
+      });
     }
   });
 
@@ -2498,6 +2779,13 @@
   window.addEventListener("hashchange", () => {
     route();
     window.scrollTo(0, 0);
+    if (pendingTabFocus) {
+      const arrow = app.querySelector(`[data-tab-direction="${pendingTabFocus}"]`);
+      if (arrow) {
+        arrow.focus({ preventScroll: true });
+        pendingTabFocus = "";
+      }
+    }
   });
 
   // ---------- boot ----------
@@ -2512,6 +2800,7 @@
     sheetData = extra || {};
     scenarios = scenarioData;
     load();
+    rememberCampaigns();
     route();
   }).catch(() => {
     app.innerHTML = '<p class="error">Could not load the app data. If you opened the file directly, serve the folder over HTTP (e.g. <code>python -m http.server</code>).</p>';

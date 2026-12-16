@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#140d0f">
   <meta name="description" content="Track Blood Throne hero sheets: levels, XP, HP, feats, stat boosts and equipment upgrades.">
   <title>Blood Throne Hero Tracker</title>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <header class="topbar">
@@ -25,6 +25,49 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
+  <dialog id="action-dialog" aria-labelledby="action-title" aria-describedby="action-message">
+    <form id="action-form">
+      <h2 id="action-title"></h2>
+      <p id="action-message"></p>
+      <label id="action-input-label" hidden>Campaign name
+        <input id="action-input" type="text" maxlength="60">
+      </label>
+      <div class="dialog-actions">
+        <button id="action-cancel" class="btn" type="button">Cancel</button>
+        <button id="action-confirm" class="btn accent" type="submit">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="setup-dialog" aria-labelledby="setup-title">
+    <form id="setup-form">
+      <h2 id="setup-title">Set up your campaign</h2>
+      <p class="muted small">All fields are optional. You can change them later on the campaign board.</p>
+      <label class="strategy-field">Opening progress
+        <select name="opening">
+          <option value="0">Start with the first opening scenario</option>
+          <option value="1">First opening scenario already completed</option>
+          <option value="2">Both opening scenarios already completed</option>
+        </select>
+      </label>
+      <div class="strategy-resources">
+        <label>Reinforcement clock<input type="number" name="clock" min="0" step="1" inputmode="numeric"></label>
+        <label>Morale<input type="number" name="morale" min="0" step="1" inputmode="numeric"></label>
+        <label>Gold<input type="number" name="gold" min="0" step="1" inputmode="numeric"></label>
+        <label>Supplies<input type="number" name="supplies" min="0" step="1" inputmode="numeric"></label>
+      </div>
+      <fieldset><legend>Opening scenario party (optional)</legend>
+        <p class="muted small">Choose up to two heroes of each archetype.</p>
+        <div id="setup-heroes" class="setup-heroes"></div>
+      </fieldset>
+      <p id="setup-error" class="strategy-warning" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="setup-skip" class="btn" type="button">Skip setup</button>
+        <button class="btn accent" type="submit">Save setup</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="reference-dialog" aria-labelledby="reference-title">
     <div class="reference-header">
       <h2 id="reference-title">Rules reference</h2>
@@ -41,6 +84,6 @@
   <script src="official-rules.js"></script>
   <script src="strategic-flow.js?v=6"></script>
   <script src="scenario-flow.js?v=6"></script>
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

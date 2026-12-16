@@ -4,21 +4,23 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-async function appWithCampaign(heroStates = {}, strategic) {
+async function appWithCampaign(heroStates = {}, strategic, initialDb) {
   const root = path.join(__dirname, "..");
   const elements = {};
   function element(id) {
     if (!elements[id]) {
       elements[id] = {
-        listeners: {}, dataset: {}, hidden: false, value: "", innerHTML: "",
+        listeners: {}, dataset: {}, hidden: false, value: "", innerHTML: "", open: false,
         addEventListener(name, fn) { this.listeners[name] = fn; },
         setAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; }, contains() { return false; },
+        focus() {}, showModal() { this.open = true; }, close() { this.open = false; if (this.listeners.close) this.listeners.close(); },
       };
     }
     return elements[id];
   }
   const campaign = { id: "test", name: "Test", heroes: heroStates, strategic, created: 1, updated: 1 };
-  let saved = JSON.stringify({ version: 2, campaigns: [campaign] });
+  let saved = initialDb || JSON.stringify({ version: 2, campaigns: [campaign] });
+  let storageAvailable = true;
   const location = {
     hash: "#/c/test/strategy/phase",
     replace(hash) { this.hash = hash; },
@@ -27,7 +29,10 @@ async function appWithCampaign(heroStates = {}, strategic) {
   const context = vm.createContext({
     document: { getElementById: element, title: "" },
     window, location, console, confirm() { return true; }, clearTimeout() {}, setTimeout() {},
-    localStorage: { getItem() { return saved; }, setItem(key, value) { saved = value; } },
+    localStorage: { getItem() { return saved; }, setItem(key, value) {
+      if (!storageAvailable) throw new Error("storage unavailable");
+      saved = value;
+    } },
     fetch: async (url) => ({
       ok: true,
       json: async () => JSON.parse(fs.readFileSync(path.join(root, url.split("?")[0]), "utf8")),
@@ -41,14 +46,28 @@ async function appWithCampaign(heroStates = {}, strategic) {
   return {
     app, location, window,
     route(hash) { location.hash = hash; window.listeners.hashchange(); },
-    click(action, dataset = {}) {
+    click(action, dataset = {}, confirmAction = true) {
       const target = { dataset: { action, ...dataset }, closest(selector) { return selector === "[data-action]" ? this : null; } };
       app.listeners.click({ target });
+      if (confirmAction && element("action-dialog").open) element("action-form").listeners.submit({ preventDefault() {} });
+    },
+    menu(action) { element("menu").listeners.click({ target: { dataset: { action } } }); },
+    confirm() { element("action-form").listeners.submit({ preventDefault() {} }); },
+    cancel() { element("action-cancel").listeners.click(); },
+    element,
+    input(dataset, value, target) {
+      const el = target || { dataset, value };
+      el.value = value;
+      app.listeners.input({ target: el });
+      return el;
     },
     change(dataset, value) { app.listeners.change({ target: { dataset, value } }); },
     check(key, checked = true) { app.listeners.change({ target: { dataset: { strategyCheck: key }, checked } }); },
     saved() { return JSON.parse(saved).campaigns[0].heroes; },
     savedStrategic() { return JSON.parse(saved).campaigns[0].strategic; },
+    savedCampaign() { return JSON.parse(saved).campaigns[0]; },
+    savedDb() { return saved; },
+    setStorageAvailable(value) { storageAvailable = value; },
   };
 }
 
@@ -462,4 +481,186 @@ test("horizontal swipes navigate while vertical gestures and controls do not", a
   assert.match(app.app.innerHTML, /Amara/);
   swipe(150, 100);
   assert.match(app.app.innerHTML, /Amara/);
+});
+
+test("confirmation dialogs cancel without mutation and confirm destructive actions", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "base",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    buildings: { tavern: { startedTurn: 0, completed: true } },
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  };
+  const ui = await appWithCampaign({ "ajax-aurelius": { xp: 0, damage: 0 } }, strategic);
+  ui.route("#/c/test/strategy/resources");
+  ui.click("destroy-building", { building: "tavern" }, false);
+  assert.equal(ui.element("action-dialog").open, true);
+  assert.equal(ui.element("action-confirm").textContent, "Destroy building");
+  ui.cancel();
+  assert.ok(ui.savedStrategic().buildings.tavern);
+  ui.click("destroy-building", { building: "tavern" }, false);
+  ui.confirm();
+  assert.equal(ui.savedStrategic().buildings.tavern, undefined);
+  ui.menu("undo-last");
+  assert.ok(ui.savedStrategic().buildings.tavern);
+});
+
+test("undo restores the latest HP, XP, resources and construction change, including after reload", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "base",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  };
+  const ui = await appWithCampaign({ "ajax-aurelius": { xp: 0, damage: 0 } }, strategic);
+  ui.route("#/c/test/hero/ajax-aurelius");
+  ui.click("hp", { delta: "-5" });
+  assert.equal(ui.saved()["ajax-aurelius"].damage, 5);
+  ui.menu("undo-last");
+  assert.equal(ui.saved()["ajax-aurelius"].damage, 0);
+  ui.click("xp", { delta: "10" });
+  assert.equal(ui.saved()["ajax-aurelius"].xp, 10);
+  ui.menu("undo-last");
+  assert.equal(ui.saved()["ajax-aurelius"].xp, 0);
+  ui.route("#/c/test/strategy/resources");
+  ui.change({ strategyResource: "morale" }, "15");
+  const reloaded = await appWithCampaign({}, undefined, ui.savedDb());
+  reloaded.route("#/c/test/strategy/resources");
+  reloaded.menu("undo-last");
+  assert.equal(reloaded.savedStrategic().resources.morale, 20);
+  reloaded.click("start-construction", { building: "library" });
+  assert.equal(reloaded.savedStrategic().resources.supplies, 6);
+  reloaded.menu("undo-last");
+  assert.equal(reloaded.savedStrategic().resources.supplies, 10);
+  assert.equal(reloaded.savedStrategic().buildings, undefined);
+  assert.equal(reloaded.savedCampaign().undo, undefined);
+});
+
+test("a failed undo reports the save failure and can be retried", async () => {
+  const ui = await appWithCampaign({ "ajax-aurelius": { xp: 0 } });
+  ui.route("#/c/test/hero/ajax-aurelius");
+  ui.click("xp", { delta: "10" });
+  ui.setStorageAvailable(false);
+  ui.menu("undo-last");
+  assert.equal(ui.saved()["ajax-aurelius"].xp, 10);
+  assert.match(ui.element("toast").textContent, /Could not save/);
+  ui.setStorageAvailable(true);
+  ui.menu("undo-last");
+  assert.equal(ui.saved()["ajax-aurelius"].xp, 0);
+});
+
+test("undo restores scenario completion and linked XP and resource rewards together", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 1, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "Victory", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, crisis: "no",
+      knockedOut: { "ajax-aurelius": "no" }, automationVersion: 1,
+      scenarioSheets: { custom: { xpVersion: 1, appliedXp: {}, fields: { gold: "3" }, survivalTurns: { "ajax-aurelius": 6 } } } },
+  };
+  const ui = await appWithCampaign({ "ajax-aurelius": { xp: 0, damage: 0 } }, strategic);
+  ui.route("#/c/test/scenario");
+  ui.click("complete-scenario");
+  assert.equal(ui.saved()["ajax-aurelius"].xp, 36);
+  assert.equal(ui.savedStrategic().resources.gold, 4);
+  assert.equal(ui.savedStrategic().phase, "resolve");
+  ui.route(ui.location.hash);
+  ui.menu("undo-last");
+  assert.equal(ui.saved()["ajax-aurelius"].xp, 0);
+  assert.equal(ui.savedStrategic().resources.gold, 1);
+  assert.equal(ui.savedStrategic().phase, "scenario");
+  assert.notEqual(ui.savedStrategic().round.checks["scenario-0"], true);
+});
+
+test("text edits are grouped for undo without reverting earlier campaign changes", async () => {
+  const ui = await appWithCampaign({}, {
+    openingCompleted: 0, turn: 0, phase: "opening",
+    resources: { supplies: null, gold: null, morale: null, clock: null },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  });
+  ui.route("#/c/test/strategy/notes");
+  const input = ui.input({ strategyField: "boardNotes" }, "A");
+  ui.input(input.dataset, "A longer note", input);
+  assert.equal(ui.savedStrategic().boardNotes, "A longer note");
+  ui.menu("undo-last");
+  assert.equal(ui.savedStrategic().boardNotes, "");
+});
+
+test("a rejected edit and viewing an empty scenario sheet do not replace the previous undo", async () => {
+  const ui = await appWithCampaign({}, {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  });
+  ui.route("#/c/test/strategy/resources");
+  ui.change({ strategyResource: "morale" }, "15");
+  ui.route("#/c/test/scenario");
+  ui.route("#/c/test/strategy/resources");
+  ui.change({ strategyResource: "morale" }, "-1");
+  ui.menu("undo-last");
+  assert.equal(ui.savedStrategic().resources.morale, 20);
+});
+
+test("new campaign setup validates party limits and saves the selected opening and resources", async () => {
+  const ui = await appWithCampaign();
+  ui.route("#/");
+  const setup = ui.element("setup-form");
+  setup.reset = () => {};
+  setup.elements = {
+    opening: { value: "1" }, clock: { value: "10" }, morale: { value: "25" },
+    gold: { value: "" }, supplies: { value: "8" },
+  };
+  let party = ["ajax-aurelius", "dalnon-the-dashing", "grey-wolf"];
+  ui.element("setup-heroes").querySelectorAll = () => party.map((value) => ({ value }));
+  ui.app.listeners.submit({ preventDefault() {}, target: {
+    classList: { contains: () => true }, elements: { name: { value: "New campaign" } },
+  } });
+  assert.equal(ui.element("setup-dialog").open, true);
+  setup.listeners.submit({ preventDefault() {} });
+  assert.match(ui.element("setup-error").textContent, /At most two Martial heroes/);
+  party = ["ajax-aurelius"];
+  ui.setStorageAvailable(false);
+  setup.listeners.submit({ preventDefault() {} });
+  assert.match(ui.element("setup-error").textContent, /Could not save setup/);
+  assert.equal(JSON.parse(ui.savedDb()).campaigns[1].strategic, undefined);
+  ui.setStorageAvailable(true);
+  setup.listeners.submit({ preventDefault() {} });
+  const created = JSON.parse(ui.savedDb()).campaigns[1];
+  assert.equal(created.strategic.openingCompleted, 1);
+  assert.equal(created.strategic.round.scenarioId, 2);
+  assert.equal(created.strategic.round.assignments["ajax-aurelius"], "scenario");
+  assert.equal(created.strategic.resources.morale, 25);
+  assert.equal(created.strategic.resources.gold, null);
+  assert.equal(ui.element("setup-dialog").open, false);
+});
+
+test("hero filters, campaign search and mobile arrows reflect available content", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "prepare",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "Hidden cache", heroStates: { amara: "Injured" },
+    history: [{ label: "Turn 1", scenario: "The raid", event: "Storm", notes: "Found a map" }],
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  };
+  const ui = await appWithCampaign({}, strategic);
+  ui.route("#/c/test/strategy/heroes");
+  ui.change({ heroFilter: "state" }, "Injured");
+  assert.match(ui.app.innerHTML, /Amara/);
+  assert.doesNotMatch(ui.app.innerHTML, /data-strategy-hero-state="ajax-aurelius"/);
+  ui.change({ heroFilter: "archetype" }, "Martial");
+  assert.match(ui.app.innerHTML, /No heroes match these filters/);
+  ui.route("#/c/test/strategy/resources");
+  assert.match(ui.app.innerHTML, /aria-label="Previous tab: Level-ups \(1\)"/);
+  ui.route("#/c/test/strategy/levelups");
+  assert.match(ui.app.innerHTML, /aria-label="Next tab: Strategic resources"/);
+  ui.route("#/c/test/strategy/history");
+  ui.input({ campaignSearch: "" }, "CACHE");
+  assert.match(ui.element("campaign-search-results").innerHTML, /Hidden cache/);
+  ui.input({ campaignSearch: "" }, "map");
+  assert.match(ui.element("campaign-search-results").innerHTML, /The raid/);
+  ui.input({ campaignSearch: "" }, "missing");
+  assert.match(ui.element("campaign-search-results").innerHTML, /No matching/);
 });
