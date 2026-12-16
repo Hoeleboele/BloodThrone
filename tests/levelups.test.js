@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-async function appWithCampaign(heroStates = {}, strategic, initialDb) {
+async function appWithCampaign(heroStates = {}, strategic, sharedSession, initialDb) {
   const root = path.join(__dirname, "..");
   const elements = {};
   function element(id) {
@@ -25,17 +25,18 @@ async function appWithCampaign(heroStates = {}, strategic, initialDb) {
     hash: "#/c/test/strategy/phase",
     replace(hash) { this.hash = hash; },
   };
-  const window = { listeners: {}, scrollY: 0, scrollTo() {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
+  const sessionValues = {};
+  const window = { listeners: {}, scrollY: 0, scrollTo(x, y) { this.scrollY = y; }, addEventListener(name, fn) { this.listeners[name] = fn; },
+    sessionStorage: { getItem(key) { return sessionValues[key] || null; }, setItem(key, value) { sessionValues[key] = value; }, removeItem(key) { delete sessionValues[key]; } } };
   const context = vm.createContext({
     document: { getElementById: element, title: "" },
-    window, location, console, confirm() { return true; }, clearTimeout() {}, setTimeout() {},
+    window, location, console, SharedSession: sharedSession, confirm() { return true; }, clearTimeout() {}, setTimeout() {}, setInterval() { return 1; }, clearInterval() {},
     localStorage: { getItem() { return saved; }, setItem(key, value) {
       if (!storageAvailable) throw new Error("storage unavailable");
       saved = value;
     } },
     fetch: async (url) => ({
-      ok: true,
-      json: async () => JSON.parse(fs.readFileSync(path.join(root, url.split("?")[0]), "utf8")),
+      ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(root, url.split("?")[0]), "utf8")),
     }),
   });
   for (const file of ["rules-reference.js", "official-rules.js", "strategic-flow.js", "scenario-flow.js", "app.js"]) {
@@ -105,7 +106,7 @@ test("construction decision checkbox requires a choice and resets when that choi
   assert.match(app.app.innerHTML, /Start construction or choose not to build/);
 });
 
-test("building effects apply when checked and upkeep shortages let the player choose destruction", async () => {
+test("building effects apply with unpaid upkeep and undo without destroying buildings", async () => {
   const strategic = {
     openingCompleted: 2, turn: 2, phase: "base",
     resources: { supplies: 3, gold: 0, morale: 10, clock: 10 },
@@ -120,18 +121,14 @@ test("building effects apply when checked and upkeep shortages let the player ch
   };
   const app = await appWithCampaign({}, strategic);
   app.check("base-0");
-  assert.match(app.app.innerHTML, /Destroy 2 of these buildings.*Barracks.*Library/);
-  assert.equal(app.savedStrategic().resources.morale, 10);
-  assert.notEqual(app.savedStrategic().round.checks["base-0"], true);
-  app.route("#/c/test/strategy/resources");
-  app.click("destroy-building", { building: "library" });
-  app.click("destroy-building", { building: "barracks" });
-  app.route("#/c/test/strategy/phase");
-  app.check("base-0");
+  assert.equal(app.savedStrategic().round.checks["base-0"], true);
   assert.equal(app.savedStrategic().resources.morale, 12);
   assert.equal(app.savedStrategic().resources.gold, 0);
+  assert.ok(app.savedStrategic().buildings.barracks);
+  assert.ok(app.savedStrategic().buildings.library);
   app.check("base-0", false);
   assert.equal(app.savedStrategic().resources.morale, 10);
+  assert.equal(app.savedStrategic().resources.gold, 0);
   app.check("base-0");
   assert.equal(app.savedStrategic().resources.morale, 12);
 });
@@ -243,7 +240,46 @@ test("completing a scenario checks its task before advancing", async () => {
   assert.equal(app.savedStrategic().round.checks["scenario-0"], true);
 });
 
-test("scenario hero references show current party abilities and calculated stats", async () => {
+test("hosting shares only the scenario party snapshot and completion closes its session", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "Victory", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, crisis: "no", knockedOut: {}, automationVersion: 1,
+      scenarioSheets: { custom: { survivalTurns: { "ajax-aurelius": 6 } } } },
+  };
+  let snapshot;
+  let closed = false;
+  const app = await appWithCampaign({
+    "ajax-aurelius": { level: 4, feats: { level_4: "Shield Specialist" }, boosts: {},
+      upgrades: { off_hand: ["Shield Spikes"] }, custom: {} },
+  }, strategic, {
+    host: async (data) => {
+      snapshot = data;
+      return { code: "0042", close() { closed = true; } };
+    },
+  });
+  app.route("#/c/test/scenario");
+  app.click("host-session");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(snapshot.heroes.map((hero) => hero.id), ["ajax-aurelius"]);
+  assert.ok(snapshot.heroes[0].stats.some((stat) => stat.label === "Accuracy"));
+  assert.ok(!snapshot.heroes[0].stats.some((stat) => stat.label === "HP"));
+  const abilities = snapshot.heroes[0].abilities;
+  assert.ok(abilities.some((ability) => ability.name === "Shield Specialist" && ability.text.includes("re-roll")));
+  const spikes = abilities.find((ability) => ability.name === "Shield Spikes");
+  assert.equal(spikes.label, "Off Hand");
+  assert.ok(spikes.details.some((detail) => detail.text.includes("melee attack")));
+  assert.equal(spikes.references, undefined);
+  assert.ok(!abilities.some((ability) => ability.name.includes("Untiring")));
+  assert.match(app.app.innerHTML, /0042/);
+  app.click("complete-scenario");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(closed, true);
+});
+
+test("scenario hero cards show each participant's abilities and calculated stats without HP controls", async () => {
   const strategic = {
     openingCompleted: 2, turn: 1, phase: "scenario",
     resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
@@ -258,20 +294,49 @@ test("scenario hero references show current party abilities and calculated stats
     "dalnon-the-dashing": { level: 1, damage: 0, feats: {}, boosts: {}, upgrades: {}, custom: {} },
   }, strategic);
   app.route("#/c/test/scenario");
-  const rules = app.app.innerHTML.split("<summary>Hero special rules</summary>")[1].split("</details>")[0];
-  const stats = app.app.innerHTML.split("<summary>Hero stats</summary>")[1].split("</details>")[0];
-  assert.match(rules, /Untiring: This model heals/);
-  assert.match(rules, /Shield Specialist<\/strong>: This model may re-roll/);
-  assert.match(rules, /Shield Spikes<\/strong>/);
-  assert.match(rules, /Blinding Speed<\/strong>: Initiative \+2; may rotate/);
-  assert.match(rules, /Dual Wield<\/strong>: Use these weapons/);
-  assert.doesNotMatch(rules, /Shield Adept|Weapon Master|Swift Gladius|Weapon Focus|Amara/);
-  assert.match(stats, /<dt>HP<\/dt><dd>20 \/ 25<\/dd>/);
-  assert.match(stats, /<dt>Accuracy<\/dt><dd>4<\/dd>/);
-  assert.match(stats, /<dt>Evasion<\/dt><dd>8<\/dd>/);
-  assert.match(stats, /<dt>Initiative<\/dt><dd>3<\/dd>/);
-  assert.match(stats, /Dalnon the Dashing/);
-  assert.doesNotMatch(stats, /Amara/);
+  const cards = [...app.app.innerHTML.matchAll(/<article class="table-hero">[\s\S]*?<\/article>/g)].map((match) => match[0]);
+  assert.equal(cards.length, 2);
+  const [ajax, dalnon] = cards;
+  assert.match(ajax, /href="#\/c\/test\/hero\/ajax-aurelius">Ajax Aurelius/);
+  assert.match(ajax, /data-scenario-detail="hero-ajax-aurelius-stats">\s*<summary>Stats/);
+  assert.match(ajax, /data-scenario-detail="hero-ajax-aurelius-abilities">\s*<summary>Abilities and upgrades/);
+  assert.doesNotMatch(ajax, /Class ability:|Untiring: This model heals/);
+  assert.match(ajax, /Shield Specialist<\/strong>: This model may re-roll/);
+  assert.match(ajax, /Shield Spikes<\/strong>/);
+  assert.match(dalnon, /Blinding Speed<\/strong>: Initiative \+2; may rotate/);
+  assert.match(dalnon, /Dual Wield<\/strong>: Use these weapons/);
+  assert.doesNotMatch(ajax, /Shield Adept|Weapon Master|Swift Gladius|Weapon Focus|Amara/);
+  assert.match(ajax, /<dt>Accuracy<\/dt><dd class="changed">4/);
+  assert.match(ajax, /<dt>Evasion<\/dt><dd class="changed">8/);
+  assert.match(ajax, /<dt>Initiative<\/dt><dd class="changed">3/);
+  assert.doesNotMatch(cards.join(""), /<dt>HP<\/dt>|data-action="scenario-hp"/);
+  app.route("#/c/test/hero/ajax-aurelius");
+  assert.match(app.app.innerHTML, /Hit Points/);
+  assert.match(app.app.innerHTML, /Untiring: This model heals/);
+  assert.equal(app.saved()["ajax-aurelius"].damage, 5);
+});
+
+test("scenario hero cards mark net changes and additional bonuses against level-one values", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({
+    "ajax-aurelius": { level: 5, feats: {}, boosts: { level_5: "perception" }, upgrades: {},
+      custom: { accuracy: [{ label: "Penalty", value: -1 }], evasion: [{ label: "Penalty", value: -1 }],
+        dr: [{ label: "Armor", value: 2 }] } },
+  }, strategic);
+  app.route("#/c/test/scenario");
+  const card = app.app.innerHTML.match(/<article class="table-hero">[\s\S]*?<\/article>/)[0];
+  assert.match(card, /<dt>Accuracy<\/dt><dd>2<\/dd>/);
+  assert.match(card, /<dt>Finesse<\/dt><dd class="changed">1<span aria-hidden="true"> ★<\/span><span class="sr-only"> \(level-1 value 0\)<\/span>/);
+  assert.match(card, /<dt>Perception<\/dt><dd class="changed">1/);
+  assert.match(card, /<dt>Evasion<\/dt><dd class="changed">6/);
+  assert.match(card, /<dt>Damage Reduction<\/dt><dd class="changed">\+2/);
+  assert.match(card, /<dt>Might<\/dt><dd>3<\/dd>/);
 });
 
 test("scenario hero references handle an empty party and all-heroes scenarios", async () => {
@@ -287,11 +352,150 @@ test("scenario hero references handle an empty party and all-heroes scenarios", 
   strategic.round.allHeroesScenario = true;
   const all = await appWithCampaign({}, strategic);
   all.route("#/c/test/scenario");
-  const rules = all.app.innerHTML.split("<summary>Hero special rules</summary>")[1].split("</details>")[0];
-  assert.match(rules, /Ajax Aurelius/);
-  assert.match(rules, /Tatianne/);
-  assert.match(rules, /Combat Casting<\/strong> <span class="muted">\(rules text not available in tracker\)/);
-  assert.doesNotMatch(rules, /<strong>Tough<\/strong>|<strong>Gifted<\/strong>/);
+  const cards = [...all.app.innerHTML.matchAll(/<article class="table-hero">[\s\S]*?<\/article>/g)].map((match) => match[0]).join("");
+  assert.match(cards, /Ajax Aurelius/);
+  assert.match(cards, /Tatianne/);
+  assert.match(cards, /Combat Casting<\/strong> <span class="muted">\(rules text not available in tracker\)/);
+  assert.doesNotMatch(cards, /<strong>Tough<\/strong>|<strong>Gifted<\/strong>/);
+});
+
+test("party level guidance rounds up and follows selected heroes and level changes", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "prepare",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "",
+      assignments: {}, checks: {}, knockedOut: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({
+    "ajax-aurelius": { level: 3, xp: 300 },
+    amara: { level: 4 },
+    "kar-bjornson": { boosts: { level_1: "might" } },
+  }, strategic);
+  app.route("#/c/test/strategy/heroes");
+  assert.match(app.app.innerHTML, /Select participating heroes to calculate average party level/);
+  app.change({ strategyAssignment: "ajax-aurelius" }, "scenario");
+  assert.match(app.app.innerHTML, /AvPL\): <strong>3<\/strong>/);
+  assert.match(app.app.innerHTML, /use the AvPL 1–3 values/);
+  app.change({ strategyAssignment: "amara" }, "scenario");
+  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong> \(2 heroes, rounded up\)/);
+  assert.match(app.app.innerHTML, /up to level 4/);
+  assert.match(app.app.innerHTML, /use the AvPL 4–6 values/);
+  app.route("#/c/test/scenario");
+  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong>/);
+  app.route("#/c/test/strategy/levelups");
+  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong>/);
+  app.click("level-up");
+  assert.equal(app.saved()["ajax-aurelius"].level, 4);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong>/);
+  app.route("#/c/test/strategy/heroes");
+  app.change({ strategyAssignment: "amara" }, "");
+  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong> \(1 hero, rounded up\)/);
+});
+
+test("leveling a party hero updates the level 7 monster HP reminder", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "resolve",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "",
+      assignments: {}, completedAssignments: { "ajax-aurelius": "scenario" }, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({
+    "ajax-aurelius": { level: 6, xp: 600 },
+    "kar-bjornson": { boosts: { level_1: "might" } },
+  }, strategic);
+  app.route("#/c/test/strategy/levelups");
+  assert.match(app.app.innerHTML, /AvPL\): <strong>6<\/strong>/);
+  assert.match(app.app.innerHTML, /use the AvPL 4–6 values/);
+  app.click("level-up");
+  assert.match(app.app.innerHTML, /AvPL\): <strong>7<\/strong>/);
+  assert.match(app.app.innerHTML, /use the AvPL 7\+ values/);
+  assert.match(app.app.innerHTML, /cards up to level 7/);
+});
+
+test("party level guidance shows the level 7 monster tier and handles all-heroes scenarios", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({ "ajax-aurelius": { level: 7 } }, strategic);
+  app.route("#/c/test/scenario");
+  assert.match(app.app.innerHTML, /AvPL\): <strong>7<\/strong>/);
+  assert.match(app.app.innerHTML, /use the AvPL 7\+ values/);
+  strategic.round.allHeroesScenario = true;
+  const all = await appWithCampaign({ "ajax-aurelius": { level: 7 } }, strategic);
+  all.route("#/c/test/scenario");
+  assert.match(all.app.innerHTML, /AvPL\): <strong>2<\/strong> \(12 heroes, rounded up\)/);
+});
+
+test("continue playing opens the current scenario or the appropriate campaign phase", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/");
+  assert.match(app.app.innerHTML, /Continue playing/);
+  assert.match(app.app.innerHTML, /Phase: Play the tactical scenario/);
+  assert.match(app.app.innerHTML, /Scenario: Custom scenario/);
+  assert.match(app.app.innerHTML, /href="#\/c\/test\/scenario">Continue scenario/);
+  strategic.phase = "base";
+  const base = await appWithCampaign({}, strategic);
+  base.route("#/");
+  assert.match(base.app.innerHTML, /href="#\/c\/test\/strategy\/phase">Continue campaign/);
+});
+
+test("scenario sections remain available and slain controls save and undo", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Save the Caravan", scenarioId: 1, outcome: "", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/c/test/scenario");
+  assert.match(app.app.innerHTML, /data-scenario-panel="setup">/);
+  assert.match(app.app.innerHTML, /data-scenario-panel="play" hidden>/);
+  app.click("scenario-stage", { stage: "play" });
+  assert.match(app.app.innerHTML, /data-scenario-panel="play">/);
+  assert.match(app.app.innerHTML, /data-scenario-panel="aftermath" hidden>/);
+  const key = /data-action="scenario-toggle-monster" data-monster-key="([^"]+)"/.exec(app.app.innerHTML)[1];
+  app.click("scenario-toggle-monster", { monsterKey: key });
+  assert.equal(app.savedStrategic().round.scenarioSheets["1"].kills[key].xp, 12);
+  app.menu("undo-last");
+  assert.equal((app.savedStrategic().round.scenarioSheets || {})["1"], undefined);
+  assert.equal((app.saved()["ajax-aurelius"] || {}).xp || 0, 0);
+  app.click("scenario-toggle-monster", { monsterKey: key });
+  app.click("scenario-toggle-monster", { monsterKey: key });
+  assert.equal(app.savedStrategic().round.scenarioSheets["1"].kills[key], undefined);
+  app.click("scenario-stage", { stage: "aftermath" });
+  assert.match(app.app.innerHTML, /data-scenario-panel="aftermath">/);
+});
+
+test("returning from a hero restores the scenario section and scroll position", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "",
+      assignments: { "ajax-aurelius": "scenario" }, checks: {}, automationVersion: 1 },
+  };
+  const app = await appWithCampaign({}, strategic);
+  app.route("#/c/test/scenario");
+  app.click("scenario-stage", { stage: "play" });
+  app.window.scrollY = 350;
+  app.route("#/c/test/hero/ajax-aurelius");
+  assert.match(app.app.innerHTML, /href="#\/c\/test\/scenario">Scenario/);
+  app.route("#/c/test/scenario");
+  assert.match(app.app.innerHTML, /data-scenario-panel="play">/);
+  assert.equal(app.window.scrollY, 350);
 });
 
 test("prepare, scenario, resolve and end enforce their manual tasks", async () => {
@@ -524,7 +728,7 @@ test("undo restores the latest HP, XP, resources and construction change, includ
   assert.equal(ui.saved()["ajax-aurelius"].xp, 0);
   ui.route("#/c/test/strategy/resources");
   ui.change({ strategyResource: "morale" }, "15");
-  const reloaded = await appWithCampaign({}, undefined, ui.savedDb());
+  const reloaded = await appWithCampaign({}, undefined, undefined, ui.savedDb());
   reloaded.route("#/c/test/strategy/resources");
   reloaded.menu("undo-last");
   assert.equal(reloaded.savedStrategic().resources.morale, 20);

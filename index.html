@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#140d0f">
   <meta name="description" content="Track Blood Throne hero sheets: levels, XP, HP, feats, stat boosts and equipment upgrades.">
   <title>Blood Throne Hero Tracker</title>
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <header class="topbar">
@@ -73,17 +73,19 @@
       <h2 id="reference-title">Rules reference</h2>
       <button id="reference-close" class="icon-btn" type="button" aria-label="Close rules reference">&times;</button>
     </div>
-    <label class="reference-search" for="reference-search">Search rules, effects, keywords and upgrades</label>
-    <input id="reference-search" type="search" placeholder="Search rules" autocomplete="off">
+    <label class="reference-search" for="reference-search">Search actions, effects, keywords and upgrades</label>
+    <input id="reference-search" type="search" placeholder="Search rules" autocomplete="off" aria-describedby="reference-status">
+    <div id="reference-recent" class="reference-recent" role="group" aria-label="Recent searches" hidden></div>
     <button id="reference-all" class="link" type="button" hidden>Show all rules</button>
-    <p id="reference-status" class="muted small" role="status"></p>
-    <div id="reference-results" aria-live="polite"></div>
+    <p id="reference-status" class="muted small" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="reference-results" aria-live="polite" aria-busy="false"></div>
   </dialog>
 
-  <script src="rules-reference.js"></script>
-  <script src="official-rules.js"></script>
-  <script src="strategic-flow.js?v=6"></script>
+  <script src="rules-reference.js?v=2"></script>
+  <script src="official-rules.js?v=2"></script>
+  <script src="strategic-flow.js?v=7"></script>
   <script src="scenario-flow.js?v=6"></script>
-  <script src="app.js?v=18"></script>
+  <script src="shared-session.js?v=3"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

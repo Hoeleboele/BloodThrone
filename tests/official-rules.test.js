@@ -1,5 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const rules = require("../official-rules.js");
 
 function fixture() {
@@ -37,6 +40,7 @@ test("searches official entries, aliases and section text", () => {
   assert.equal(rules.matches(entries, "", ["Dual Wield"])[0].id, "kw-duel-wield");
   assert.equal(rules.matches(entries, "", ["HoTs and DoTs"])[0].id, "reference-hots-and-dots");
   assert.equal(rules.matches(entries, "difficult terrain", null)[0].id, "tactical-movement");
+  assert.equal(rules.matches(entries, "", ["Movement"])[0].id, "tactical-movement");
   assert.equal(rules.matches(entries, "", null).some((entry) => entry.section), false);
 });
 
@@ -101,4 +105,80 @@ test("cancelled lookups stop rather than retrying", async () => {
   controller.abort();
   await assert.rejects(pending);
   assert.equal(calls, 1);
+});
+
+test("shows local results immediately, adds official results and safely retains recent searches", async () => {
+  const root = path.join(__dirname, "..");
+  const elements = {};
+  function element(id) {
+    if (!elements[id]) {
+      elements[id] = {
+        listeners: {}, dataset: {}, hidden: false, value: "", innerHTML: "", textContent: "",
+        addEventListener(name, fn) { this.listeners[name] = fn; },
+        setAttribute() {}, focus() {}, showModal() { this.open = true; }, close() { this.open = false; },
+      };
+    }
+    return elements[id];
+  }
+  const storage = new Map();
+  const officialRequests = [];
+  const document = {
+    getElementById: element, title: "", documentElement: { dataset: {} },
+  };
+  const window = { addEventListener() {}, scrollY: 0, scrollTo() {} };
+  const context = vm.createContext({
+    document, window, location: { hash: "" }, console, AbortController, DOMException,
+    setTimeout, clearTimeout,
+    localStorage: {
+      getItem(key) { return storage.get(key) || null; },
+      setItem(key, value) { storage.set(key, value); },
+    },
+    fetch(url, options = {}) {
+      if (!url.startsWith("http")) {
+        return Promise.resolve({
+          ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(root, url.split("?")[0]), "utf8")),
+        });
+      }
+      return new Promise((resolve, reject) => {
+        officialRequests.push({ resolve, signal: options.signal });
+        options.signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+      });
+    },
+  });
+  for (const file of ["rules-reference.js", "official-rules.js", "strategic-flow.js", "scenario-flow.js", "app.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+  }
+  await new Promise((resolve) => setImmediate(resolve));
+
+  element("reference-btn").listeners.click();
+  assert.match(element("reference-results").innerHTML, /<h4>Armored<\/h4>/);
+  assert.equal(officialRequests.length, 1);
+  officialRequests[0].resolve(response(fixture()));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(element("reference-results").innerHTML, /Official Blood Throne rules/);
+  assert.match(element("reference-results").innerHTML, /<h4>Armored<\/h4>/);
+  assert.match(element("reference-results").innerHTML, /<h4>Hasted<\/h4>/);
+
+  element("reference-dialog").listeners.click({ target: { closest(selector) {
+    return selector === "[data-reference]" ? { dataset: { reference: "dual-wield" } } : null;
+  } } });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(element("reference-all").hidden, false);
+  assert.match(element("reference-results").innerHTML, /<h4>Dual Wield<\/h4>/);
+  assert.match(element("reference-results").innerHTML, /<h4>Duel Wield<\/h4>/);
+
+  const search = element("reference-search");
+  search.value = '<img src=x onerror="alert(1)">';
+  search.listeners.input();
+  assert.match(element("reference-results").innerHTML, /No matching local rules found; checking official rules/);
+  await new Promise((resolve) => setTimeout(resolve, 320));
+  assert.match(element("reference-recent").innerHTML, /&lt;img/);
+  assert.doesNotMatch(element("reference-recent").innerHTML, /<img/);
+  assert.deepEqual(JSON.parse(storage.get("blood-throne-recent-rule-searches")), [search.value]);
+
+  element("reference-recent").listeners.click({ target: { closest(selector) {
+    return selector === "[data-reference-query]" ? { dataset: { referenceQuery: search.value } } : null;
+  } } });
+  assert.equal(search.value, '<img src=x onerror="alert(1)">');
+  element("reference-dialog").listeners.close();
 });

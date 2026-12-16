@@ -63,7 +63,7 @@ const OfficialRules = (() => {
   function matches(entries, query, selectedNames) {
     if (selectedNames) {
       const names = selectedNames.map(slug);
-      return entries.filter((entry) => !entry.section &&
+      return entries.filter((entry) =>
         [entry.name, ...entry.aliases].some((name) => names.includes(slug(name))));
     }
     const term = query.trim().toLowerCase();

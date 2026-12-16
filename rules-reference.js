@@ -1,4 +1,18 @@
 const RULE_REFERENCE = [
+  { category: "Common actions", source: "Core Rulebook pp.46–51", entries: [
+    { name: "Move Action", text: "Spend the model's movement points to move; it may end facing any direction." },
+    { name: "Attack Action", text: "Use Accuracy to attack an opposing model with a weapon. Melee and ranged attacks share the Attack keyword." },
+    { name: "Charge Action", text: "A combined Move and melee Attack Action. Follow the charge restrictions; the attack gains one Advantage and one Damage Die." },
+    { name: "Casting Action", text: "Use Metaphysics to cast a spell. Casting while engaged can trigger an Attack of Opportunity." },
+    { name: "Throw Action", text: "Use Accuracy to throw an item. A model engaged by an opponent cannot attempt a Throw Action." },
+    { name: "Mechanics Action", text: "Use Finesse to interact with an object or use a Mechanics-based skill." },
+    { name: "Defense Action", text: "Gain 2 Evasion, Fortitude and Will, and become Braced." },
+    { name: "Block Action", text: "A shield can Block successful damage from the front arc. Roll half the non-Raw damage pool in Block Dice, rounding up; Blocking causes Hobbled." },
+    { name: "Parry Action", text: "An eligible melee weapon can Parry melee attacks from one opposing model in the front arc. Roll half the non-Raw damage pool in Block Dice, rounding up; the weapon becomes Disarmed afterward unless a rule says otherwise." },
+    { name: "Dodge Action", text: "Use Finesse against AT 9 to negate a successful Physical Action. A successful Dodge causes Dodged." },
+    { name: "Resist Action", text: "Use Denial against AT 9 to negate a successful Metaphysical Action. A successful Resist causes Resisted." },
+    { name: "Attack of Opportunity", aliases: ["Attacks of Opportunity"], text: "A reactive attack made after its trigger is declared but before it is performed. See the full rules for qualifying triggers." },
+  ] },
   { category: "Beneficial status effects", source: "Core Rulebook p.142; Tome of Adventure p.254", entries: [
     { name: "Armored", text: "Gain 1 Damage Reduction." },
     { name: "Berserk", text: "Gain 1 Power and 1 Advantage; damage dice may be rerolled. Charge if possible. At the end of the activation, take 2 Raw Dice damage." },

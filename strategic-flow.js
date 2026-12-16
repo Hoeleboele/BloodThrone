@@ -13,7 +13,7 @@ const StrategicFlow = (() => {
     { id: "library", name: "Library", cost: 4, effect: { gold: -1 } },
   ];
 
-  function adjustBuildingResources(resources, effects, direction) {
+  function adjustBuildingResources(resources, effects, direction, floorGold = false) {
     const deltas = {};
     for (const effect of effects) {
       for (const [resource, amount] of Object.entries(effect)) {
@@ -26,7 +26,7 @@ const StrategicFlow = (() => {
       if (!Number.isSafeInteger(current) || current < 0) {
         return { error: `Set the current ${resource} before adjusting building effects.` };
       }
-      const value = current + delta;
+      const value = floorGold && resource === "gold" ? Math.max(0, current + delta) : current + delta;
       if (!Number.isSafeInteger(value) || value < 0) {
         return { error: `Cannot adjust building effects: the ${resource} total would be invalid.` };
       }
@@ -45,21 +45,22 @@ const StrategicFlow = (() => {
         return state && state.completed && (!state.effectsStartTurn || state.effectsStartTurn <= board.turn);
       })
       .map((building) => [building.id, { startedTurn: board.buildings[building.id].startedTurn, effect: building.effect }])) : applied;
-    if (checked) {
-      const upkeep = buildings.filter((building) => effects[building.id] && building.effect.gold < 0);
-      if (upkeep.length && Number.isSafeInteger(board.resources.gold) && board.resources.gold >= 0) {
-        const goldGain = Object.values(effects).reduce((sum, entry) => sum + Math.max(0, entry.effect.gold || 0), 0);
-        const shortage = upkeep.length - board.resources.gold - goldGain;
-        if (shortage > 0) {
-          return `Not enough gold for upkeep. Destroy ${shortage} of these buildings in Strategic resources, then try again: ${upkeep.map((building) => building.name).join(", ")}.`;
-        }
-      }
+    let resourceEffects = Object.values(effects).map((entry) => entry.effect);
+    if (!checked && board.round.buildingGoldDelta !== undefined) {
+      resourceEffects = resourceEffects.map(({ gold, ...other }) => other);
+      resourceEffects.push({ gold: board.round.buildingGoldDelta });
     }
-    const update = adjustBuildingResources(board.resources, Object.values(effects).map((entry) => entry.effect), checked ? 1 : -1);
+    const update = adjustBuildingResources(board.resources, resourceEffects, checked ? 1 : -1, checked);
     if (update.error) return update.error;
+    if (checked && resourceEffects.some((effect) => Object.prototype.hasOwnProperty.call(effect, "gold"))) {
+      board.round.buildingGoldDelta = update.resources.gold - board.resources.gold;
+    }
     board.resources = update.resources;
     if (checked) board.round.buildingEffects = effects;
-    else delete board.round.buildingEffects;
+    else {
+      delete board.round.buildingEffects;
+      delete board.round.buildingGoldDelta;
+    }
     return "";
   }
 
