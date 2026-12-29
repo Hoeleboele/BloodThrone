@@ -91,7 +91,14 @@ p { margin: 0.4rem 0; }
   cursor: pointer;
 }
 .reference-open:hover, .reference-open:focus-visible { border-color: var(--accent-2); }
-.feedback-actions { display: flex; gap: 0.5rem; }
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.75rem 0.75rem 0;
+}
 
 /* ---------- rules reference ---------- */
 
@@ -226,10 +233,7 @@ main { padding: 0.75rem; max-width: 1100px; margin: 0 auto; }
 .strategy-tabs a[aria-current="page"] { background: var(--accent); border-color: var(--accent); font-weight: 600; }
 .strategy-mobile-nav { display: none; }
 @media (max-width: 639px) {
-  .topbar { flex-wrap: wrap; }
-  .feedback-actions { flex-basis: 100%; }
   .feedback-actions button { flex: 1; }
-  .menu { max-height: calc(100dvh - 7.75rem - env(safe-area-inset-top)); }
   .strategy-board { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
   .strategy-tabs {
     position: fixed;

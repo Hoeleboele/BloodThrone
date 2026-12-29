@@ -107,6 +107,7 @@ test("feedback buttons prepare separate bug and change requests for GitHub", asy
 
 test("feedback form opens a prefilled issue on the project repository", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /<\/header>\s*<div class="feedback-actions">/);
   assert.match(html, /<button id="report-bug"[^>]*>Report a bug<\/button>/);
   assert.match(html, /<button id="request-change"[^>]*>Request a change<\/button>/);
   assert.match(html, /<form id="feedback-form" action="https:\/\/github\.com\/Hoeleboele\/BloodThrone\/issues\/new" method="get" target="_blank" rel="noopener">/);

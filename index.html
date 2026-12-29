@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#140d0f">
   <meta name="description" content="Track Blood Throne hero sheets: levels, XP, HP, feats, stat boosts and equipment upgrades.">
   <title>Blood Throne Hero Tracker</title>
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
   <header class="topbar">
@@ -14,12 +14,13 @@
     <h1 id="title">Blood Throne</h1>
     <button id="reference-btn" class="reference-open" type="button">Rules</button>
     <button id="menu-btn" class="icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#8942;</button>
-    <div class="feedback-actions">
-      <button id="report-bug" class="reference-open" type="button">Report a bug</button>
-      <button id="request-change" class="reference-open" type="button">Request a change</button>
-    </div>
     <nav id="menu" class="menu" hidden></nav>
   </header>
+
+  <div class="feedback-actions">
+    <button id="report-bug" class="reference-open" type="button">Report a bug</button>
+    <button id="request-change" class="reference-open" type="button">Request a change</button>
+  </div>
 
   <input type="file" id="import-file" accept="application/json,.json" hidden>
 
