@@ -130,6 +130,8 @@ input[type="search"] {
 .reference-entry { padding: 0.6rem 0; border-top: 1px solid var(--line); }
 .reference-entry h4 { margin: 0; color: var(--gold); }
 .rule-icon { display: inline-block; width: auto; height: 1.25em; max-width: 1.5em; vertical-align: -0.25em; margin: 0 0.08em; object-fit: contain; }
+.rule-symbol { display: inline-flex; vertical-align: -0.25em; }
+.rule-symbol .rule-icon { margin: 0; }
 .related-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-top: 0.35rem; font-size: 0.9rem; color: var(--muted); }
 .reference-link {
   min-height: var(--tap);

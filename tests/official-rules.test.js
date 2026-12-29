@@ -156,6 +156,12 @@ test("shows local results immediately, adds official results and safely retains 
   assert.equal(officialRequests.length, 1);
   const official = fixture();
   official.terms.beneficial[0].text = '#Damage Dice, #move action and #Standard Actions; #Unknown and #42. <img src=x onerror="alert(1)">';
+  const resultTokens = ["ExplosionDice", "BlckExplosionDice", "SkullDice", "ANCHOR", "SwirlDice", "UnluckyDice",
+    "SwordDice", "TwoSwordDice", "TwoSwordDice_REDIcon", "ThreeSwordDice", "ShieldDice", "TwoShieldDice",
+    "TwoShieldsDice", "ThreeShieldDice", "DamageDice", "ActionDice", "RawDice"];
+  official.sections[0].blocks.push(...resultTokens.map((token) => ({ t: "li", x: `#${token} = Result.` })));
+  official.sections[0].blocks.push({ t: "p",
+    x: "Result. Roll 2 #ActionDice and 1 #DamageDice. Replace 3 #DamageDice with #RawDice. #TwoShieldsDice negates #TwoSwordDice or #TwoSwordDice_REDIcon." });
   officialRequests[0].resolve(response(official));
   await new Promise((resolve) => setImmediate(resolve));
   assert.match(element("reference-results").innerHTML, /Official Blood Throne rules/);
@@ -163,6 +169,21 @@ test("shows local results immediately, adds official results and safely retains 
   assert.match(element("reference-results").innerHTML, /<h4>Hasted<\/h4>/);
   assert.match(element("reference-results").innerHTML, /<p><img class="rule-icon" src="icons\/Damage%20Dice\.png" alt="Damage Dice" title="Damage Dice">, <img class="rule-icon" src="icons\/Move%20Action\.png" alt="move action" title="move action"> and <img class="rule-icon" src="icons\/Standard%20Action\.png" alt="Standard Actions" title="Standard Actions">; #Unknown and #42\. &lt;img/);
   assert.doesNotMatch(element("reference-results").innerHTML, /<img src=x/);
+
+  element("reference-search").value = "Result.";
+  element("reference-search").listeners.input();
+  await new Promise((resolve) => setTimeout(resolve, 320));
+  const results = element("reference-results").innerHTML;
+  for (const token of resultTokens) assert.ok(!results.includes(`#${token}`), token);
+  for (const file of ["Explosion.png", "Black%20Explosion.png", "Skull.png", "Swirl.png", "Unlucky.png",
+    "anchor.svg", "sword.svg", "sword-red.svg", "shield.svg", "Damage%20Dice.png", "Action%20Dice.png", "Raw%20Dice.png"]) {
+    assert.ok(results.includes(`src="icons/${file}"`), file);
+    assert.ok(fs.existsSync(path.join(root, "icons", decodeURIComponent(file))), file);
+  }
+  assert.match(results, /aria-label="Two red swords"/);
+  assert.match(results, /aria-label="Three shields"/);
+  assert.match(results, /Roll 2 <img class="rule-icon" src="icons\/Action%20Dice\.png"/);
+  assert.match(results, /Replace 3 <img class="rule-icon" src="icons\/Damage%20Dice\.png"/);
 
   element("reference-dialog").listeners.click({ target: { closest(selector) {
     return selector === "[data-reference]" ? { dataset: { reference: "dual-wield" } } : null;
@@ -179,7 +200,7 @@ test("shows local results immediately, adds official results and safely retains 
   await new Promise((resolve) => setTimeout(resolve, 320));
   assert.match(element("reference-recent").innerHTML, /&lt;img/);
   assert.doesNotMatch(element("reference-recent").innerHTML, /<img/);
-  assert.deepEqual(JSON.parse(storage.get("blood-throne-recent-rule-searches")), [search.value]);
+  assert.deepEqual(JSON.parse(storage.get("blood-throne-recent-rule-searches")), [search.value, "Result."]);
 
   element("reference-recent").listeners.click({ target: { closest(selector) {
     return selector === "[data-reference-query]" ? { dataset: { referenceQuery: search.value } } : null;

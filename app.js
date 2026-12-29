@@ -208,9 +208,26 @@
     ...RULE_ICON_NAMES.map((name) => [name.toLowerCase(), name]),
     ...Object.keys(RULE_ICON_ASSETS).map((name) => [name.toLowerCase(), name]),
   ]);
+  const RULE_ICON_TOKENS = Object.fromEntries([
+    ...RULE_ICON_NAMES.map((name) => [name.replace(/ /g, "").toLowerCase(), name]),
+    ["explosiondice", "Explosion"], ["blckexplosiondice", "Black Explosion"],
+    ["blackexplosiondice", "Black Explosion"], ["skulldice", "Skull"],
+    ["swirldice", "Swirl"], ["unluckydice", "Unlucky"],
+  ]);
+  const RULE_RESULT_TOKENS = {
+    anchor: { file: "anchor.svg", label: "No result", count: 1 },
+    sworddice: { file: "sword.svg", label: "One sword", count: 1 },
+    twosworddice: { file: "sword.svg", label: "Two swords", count: 2 },
+    twosworddice_redicon: { file: "sword-red.svg", label: "Two red swords", count: 2 },
+    threesworddice: { file: "sword.svg", label: "Three swords", count: 3 },
+    shielddice: { file: "shield.svg", label: "One shield", count: 1 },
+    twoshielddice: { file: "shield.svg", label: "Two shields", count: 2 },
+    twoshieldsdice: { file: "shield.svg", label: "Two shields", count: 2 },
+    threeshielddice: { file: "shield.svg", label: "Three shields", count: 3 },
+  };
   const RULE_ICON_PATTERN = new RegExp(
-    `(^|[^A-Za-z0-9])(${[...RULE_ICON_NAMES, ...Object.keys(RULE_ICON_ASSETS)].map((name) =>
-      name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(s?)(?=$|[^A-Za-z0-9])`,
+    `(^|[^A-Za-z0-9_])(?:#(${[...Object.keys(RULE_ICON_TOKENS), ...Object.keys(RULE_RESULT_TOKENS)].join("|")})(?=$|[^A-Za-z0-9_])|#?(${[...RULE_ICON_NAMES, ...Object.keys(RULE_ICON_ASSETS)].map((name) =>
+      name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(s?)|#([A-Za-z][A-Za-z0-9_]*))(?=$|[^A-Za-z0-9_])`,
     "gi",
   );
 
@@ -221,15 +238,28 @@
     RULE_ICON_PATTERN.lastIndex = 0;
     let match;
     while ((match = RULE_ICON_PATTERN.exec(text))) {
-      const label = RULE_ICON_LABELS[match[2].toLowerCase()] || match[2];
       const start = match.index;
       const labelStart = start + match[1].length;
-      const marker = match[1] === "#" && (start === 0 || !/[A-Za-z0-9_]/.test(text[start - 1]));
-      html += esc(text.slice(cursor, marker ? labelStart - 1 : labelStart));
+      html += esc(text.slice(cursor, labelStart));
+      cursor = start + match[0].length;
+      if (match[2] || match[5]) {
+        const token = (match[2] || match[5]).toLowerCase();
+        const result = Object.hasOwn(RULE_RESULT_TOKENS, token) ? RULE_RESULT_TOKENS[token] : null;
+        const label = Object.hasOwn(RULE_ICON_TOKENS, token) ? RULE_ICON_TOKENS[token] : null;
+        if (result) {
+          html += `<span class="rule-symbol" role="img" aria-label="${result.label}" title="${result.label}">${Array.from({ length: result.count }, () =>
+            `<img class="rule-icon" src="icons/${result.file}" alt="">`).join("")}</span>`;
+        } else if (label) {
+          html += `<img class="rule-icon" src="icons/${encodeURIComponent(label)}.png" alt="${esc(label)}" title="${esc(label)}">`;
+        } else {
+          html += esc(text.slice(labelStart, cursor));
+        }
+        continue;
+      }
+      const label = RULE_ICON_LABELS[match[3].toLowerCase()] || match[3];
       const icon = RULE_ICON_ASSETS[label] || label;
-      const originalLabel = text.slice(labelStart, labelStart + label.length + match[3].length);
+      const originalLabel = text.slice(labelStart, cursor).replace(/^#/, "");
       html += `<img class="rule-icon" src="icons/${encodeURIComponent(icon)}.png" alt="${esc(originalLabel)}" title="${esc(originalLabel)}">`;
-      cursor = labelStart + label.length + match[3].length;
     }
     return html + esc(text.slice(cursor));
   }

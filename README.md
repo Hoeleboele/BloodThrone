@@ -52,6 +52,8 @@ A mobile-first web app for tracking the 12 Blood Throne heroes through a campaig
 | `scenarios.json`, `scenario-maps/` | Predefined scenario data and deployment diagrams |
 | `tools/extract_scenarios.py` | Regenerates scenario data and diagrams from the three scenario sheet PDFs |
 
+Official rule codes such as `#ExplosionDice` are rendered as inline symbols. Sword and shield results show their number of symbols, including the red two-sword result; unknown codes retain their text.
+
 The source hero and scenario PDFs are not included in the repository (see `.gitignore`).
 To update the overview PDF, open `rules-overview.html` in a browser and print to PDF on A4 paper with browser headers and footers disabled.
 
