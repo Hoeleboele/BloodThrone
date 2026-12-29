@@ -23,6 +23,10 @@
     .status { line-height: 1.16; }
     .status p { margin-bottom: .8mm; }
     .rule-icon { display: inline-block; width: auto; height: 1.2em; max-width: 1.5em; vertical-align: -.22em; margin: 0 .08em; object-fit: contain; }
+    .icon-key h2 { margin: 0 0 1mm; }
+    .icon-key-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3mm 1mm; font-size: 6pt; line-height: 1.05; }
+    .icon-key-item { display: flex; align-items: center; gap: .6mm; min-width: 0; white-space: nowrap; }
+    .icon-key-item img { flex: none; width: 3.2mm; height: 3.2mm; object-fit: contain; }
     footer { border-top: 1px solid #c8b9ad; padding-top: 1.5mm; margin-top: auto; color: #64584f; font-size: 7.5pt; display: flex; justify-content: space-between; gap: 4mm; }
     a { color: inherit; text-decoration: none; }
     @media screen {
@@ -57,13 +61,14 @@
         <p>Inspirations and Afflictions normally end when their source would next activate; specific rules can change this. A self-inflicted Affliction lasts until after your first full activation.</p>
         <p>Only one Blessing and one Curse may be active; a new one replaces the previous one of its kind. Duplicate effects do not stack: the new effect replaces the old one.</p>
         <p><strong>Healing / damage over time.</strong> On the affected model's first activation, heal / take 2 Raw Dice; on its second, heal / take 1 Raw Dice and remove the effect. Different effects can coexist. Resolve healing before damage when both trigger on activation.</p>
-        <h2>When you gain Advantage</h2>
+        <h2>Advantage &amp; Disadvantage</h2>
         <p><strong>Rear arc:</strong> Your action originates in the target's rear arc. <strong>Flanking:</strong> Your melee attack targets an opponent also engaged by an ally. <strong>Charge:</strong> Your Charge attack gains 1 Advantage. Each applies separately.</p>
         <p><strong>Other rules:</strong> Abilities or effects can grant or remove Advantage; Berserk grants +1.</p>
+        <p><strong>Example:</strong> A Charge attack from the target's rear arc gains 2 Advantage. Spend 1 Advantage on a Black Explosion for a critical hit: replace 1 Damage Die with a Raw Die in the damage pool.</p>
+        <p><strong>Disadvantage:</strong> It does not cancel Advantage. Unlucky symbols count as Critical Failures on actions with Disadvantage.</p>
         <h2>Action roll dice</h2>
         <p>Roll 2 Action Dice plus the difference between your action modifier (Damage Dice) and the target's defense or Action Threshold (Block Dice). Roll only the remaining modifier dice type.</p>
         <p><strong>Focus:</strong> Spend a Focus token before a roll for +1 Damage Die in that Action Dice Pool. Abilities may grant other modifiers.</p>
-        <p><strong>Critical hit:</strong> Spend 1 Advantage on a Black Explosion to replace 1 Damage Die with a Raw Die in the damage pool.</p>
       </div>
       <div>
         <h2>Harmful</h2>
@@ -90,7 +95,6 @@
         <h2>When you have Disadvantage</h2>
         <p><strong>Distant target:</strong> An action with Long Range targets a model beyond Medium Range. <strong>Firing into combat:</strong> A ranged attack targets an opponent engaging or engaged by an ally; a miss hits the nearest ally engaged with or by the target.</p>
         <p><strong>Mobile Casting:</strong> Always has Disadvantage. <strong>Other rules:</strong> Abilities and effects can impose it; Unlucky applies it to all actions.</p>
-        <p><strong>Both can apply:</strong> Advantage and Disadvantage do not cancel each other. With Disadvantage, Unlucky symbols count as Critical Failures.</p>
         <h2>Damage dice and cover</h2>
         <p>After a hit, add weapon / ability Damage Dice and Power (unless the ability omits + Power). <strong>Charge:</strong> +1 Damage Die. <strong>High ground:</strong> a ranged attack from at least 2 levels above the target gains +1 Damage Die.</p>
         <p><strong>Cover:</strong> Within 1 square of terrain between you and the attacker, gain +1 Damage Reduction (DR). Each DR removes 1 Damage Die per successful action roll, to a minimum pool of 1 Damage Die. Raw Dice ignore DR.</p>
@@ -145,6 +149,10 @@
         <p>Class skills, items and other abilities specify their effects, action type and conditions. The same Special Action normally cannot be attempted more than once per activation; observe any once-per-game or one-time-use limit.</p>
       </div>
     </div>
+    <section class="icon-key" aria-labelledby="icon-key-title">
+      <h2 id="icon-key-title">Icon reference</h2>
+      <div class="icon-key-grid"></div>
+    </section>
     <footer><span>Source: <a href="https://cdn.shopify.com/s/files/1/0491/7225/0789/files/rules.json">official connected rules</a>, Core Rulebook pp. 46-53. Ability text and specific rules take precedence.</span><span>2 / 2</span></footer>
   </section>
   <script>
@@ -191,7 +199,7 @@
           const image = document.createElement("img");
           image.className = "rule-icon";
           const label = iconLabels[match[2].toLowerCase()] || match[2];
-          image.src = `${encodeURIComponent(iconAssets[label] || label)}.png`;
+          image.src = `icons/${encodeURIComponent(iconAssets[label] || label)}.png`;
           image.alt = label;
           image.title = label;
           fragment.append(image);
@@ -199,6 +207,16 @@
         }
         fragment.append(document.createTextNode(node.nodeValue.slice(cursor)));
         node.replaceWith(fragment);
+      });
+      const key = document.querySelector(".icon-key-grid");
+      names.slice().sort((a, b) => a.localeCompare(b)).forEach((name) => {
+        const item = document.createElement("span");
+        item.className = "icon-key-item";
+        const image = document.createElement("img");
+        image.src = `icons/${encodeURIComponent(name)}.png`;
+        image.alt = "";
+        item.append(image, document.createTextNode(name));
+        key.append(item);
       });
     })();
   </script>

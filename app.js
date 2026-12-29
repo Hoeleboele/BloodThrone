@@ -226,7 +226,7 @@
       const labelStart = start + match[1].length;
       html += esc(text.slice(cursor, labelStart));
       const icon = RULE_ICON_ASSETS[label] || label;
-      html += `<img class="rule-icon" src="${encodeURIComponent(icon)}.png" alt="${esc(label)}" title="${esc(label)}">`;
+      html += `<img class="rule-icon" src="icons/${encodeURIComponent(icon)}.png" alt="${esc(label)}" title="${esc(label)}">`;
       cursor = labelStart + label.length + match[3].length;
     }
     return html + esc(text.slice(cursor));
