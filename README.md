@@ -101,4 +101,4 @@ python tools/extract_scenarios.py
 
 ## Deploying
 
-The site is served by GitHub Pages from the root of the `main` branch.
+The site is served by GitHub Pages from the root of the `main` branch. When changing a script or stylesheet, increment its version query in the HTML that loads it so browsers fetch the updated asset.
