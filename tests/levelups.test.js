@@ -13,6 +13,7 @@ async function appWithCampaign(heroStates = {}, strategic, sharedSession, initia
         listeners: {}, dataset: {}, hidden: false, value: "", innerHTML: "", open: false,
         addEventListener(name, fn) { this.listeners[name] = fn; },
         setAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; }, contains() { return false; },
+        setCustomValidity(message) { this.validationMessage = message; }, reportValidity() { this.reportedInvalid = true; },
         focus() {}, showModal() { this.open = true; }, close() { this.open = false; if (this.listeners.close) this.listeners.close(); },
       };
     }
@@ -71,6 +72,47 @@ async function appWithCampaign(heroStates = {}, strategic, sharedSession, initia
     setStorageAvailable(value) { storageAvailable = value; },
   };
 }
+
+test("feedback buttons prepare separate bug and change requests for GitHub", async () => {
+  const ui = await appWithCampaign();
+  assert.doesNotMatch(ui.element("menu").innerHTML, /data-action="(?:report-bug|request-change)"/);
+  ui.route("#/");
+  assert.doesNotMatch(ui.element("menu").innerHTML, /data-action="(?:report-bug|request-change)"/);
+  const title = ui.element("feedback-title");
+  const description = ui.element("feedback-description");
+  const form = ui.element("feedback-form");
+  let prevented = false;
+  const event = { preventDefault() { prevented = true; } };
+  ui.element("report-bug").listeners.click();
+  assert.equal(ui.element("feedback-dialog").open, true);
+  assert.match(description.placeholder, /steps to reproduce/);
+  title.value = "   ";
+  description.value = "Details";
+  form.listeners.submit(event);
+  assert.equal(prevented, true);
+  assert.equal(title.reportedInvalid, true);
+  title.value = "  Broken & stuck  ";
+  prevented = false;
+  form.listeners.submit(event);
+  assert.equal(prevented, false);
+  assert.equal(ui.element("feedback-issue-title").value, "[Bug] Broken & stuck");
+  ui.element("feedback-cancel").listeners.click();
+  assert.equal(ui.element("feedback-dialog").open, false);
+  ui.element("request-change").listeners.click();
+  assert.equal(ui.element("feedback-dialog").open, true);
+  assert.match(description.placeholder, /what would you like/i);
+  form.listeners.submit(event);
+  assert.equal(ui.element("feedback-issue-title").value, "[Change request] Broken & stuck");
+});
+
+test("feedback form opens a prefilled issue on the project repository", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /<button id="report-bug"[^>]*>Report a bug<\/button>/);
+  assert.match(html, /<button id="request-change"[^>]*>Request a change<\/button>/);
+  assert.match(html, /<form id="feedback-form" action="https:\/\/github\.com\/Hoeleboele\/BloodThrone\/issues\/new" method="get" target="_blank" rel="noopener">/);
+  assert.match(html, /id="feedback-issue-title" type="hidden" name="title"/);
+  assert.match(html, /id="feedback-description" name="body"[^>]*required/);
+});
 
 test("construction decision checkbox requires a choice and resets when that choice is undone", async () => {
   const strategic = {

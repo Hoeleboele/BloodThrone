@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#140d0f">
   <meta name="description" content="Track Blood Throne hero sheets: levels, XP, HP, feats, stat boosts and equipment upgrades.">
   <title>Blood Throne Hero Tracker</title>
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <header class="topbar">
@@ -14,9 +14,13 @@
     <h1 id="title">Blood Throne</h1>
     <button id="reference-btn" class="reference-open" type="button">Rules</button>
     <button id="menu-btn" class="icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#8942;</button>
+    <div class="feedback-actions">
+      <button id="report-bug" class="reference-open" type="button">Report a bug</button>
+      <button id="request-change" class="reference-open" type="button">Request a change</button>
+    </div>
+    <nav id="menu" class="menu" hidden></nav>
   </header>
 
-  <nav id="menu" class="menu" hidden></nav>
   <input type="file" id="import-file" accept="application/json,.json" hidden>
 
   <main id="app" aria-live="polite">
@@ -24,6 +28,24 @@
   </main>
 
   <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="feedback-dialog" aria-labelledby="feedback-heading">
+    <form id="feedback-form" action="https://github.com/Hoeleboele/BloodThrone/issues/new" method="get" target="_blank" rel="noopener">
+      <h2 id="feedback-heading" tabindex="-1">Bug report</h2>
+      <p class="muted small">Continue to GitHub to review and submit your issue. A GitHub account is required. Issues are public; do not include private information.</p>
+      <label>Title
+        <input id="feedback-title" type="text" maxlength="100" required>
+      </label>
+      <input id="feedback-issue-title" type="hidden" name="title">
+      <label>Description
+        <textarea id="feedback-description" name="body" rows="6" maxlength="4000" required></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button id="feedback-cancel" class="btn" type="button">Cancel</button>
+        <button class="btn accent" type="submit">Continue to GitHub</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="action-dialog" aria-labelledby="action-title" aria-describedby="action-message">
     <form id="action-form">
@@ -86,6 +108,6 @@
   <script src="strategic-flow.js?v=8"></script>
   <script src="scenario-flow.js?v=8"></script>
   <script src="shared-session.js?v=3"></script>
-  <script src="app.js?v=30"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>

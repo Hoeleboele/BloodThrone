@@ -144,6 +144,10 @@
   const actionInput = document.getElementById("action-input");
   const setupDialog = document.getElementById("setup-dialog");
   const setupForm = document.getElementById("setup-form");
+  const feedbackDialog = document.getElementById("feedback-dialog");
+  const feedbackTitle = document.getElementById("feedback-title");
+  const feedbackDescription = document.getElementById("feedback-description");
+  let feedbackType = "Bug";
   const referenceRecent = document.getElementById("reference-recent");
   const referenceEntries = RULE_REFERENCE.flatMap((group) => group.entries.map((entry) => ({
     ...entry, category: group.category, source: entry.source || group.source,
@@ -3134,6 +3138,35 @@
     menu.hidden = true;
     menuBtn.setAttribute("aria-expanded", "false");
   }
+
+  function openFeedback(isBug) {
+    closeMenu();
+    feedbackType = isBug ? "Bug" : "Change request";
+    const heading = document.getElementById("feedback-heading");
+    heading.textContent = isBug ? "Report a bug" : "Request a change";
+    feedbackDescription.placeholder = isBug
+      ? "What happened? Include steps to reproduce and what you expected."
+      : "What would you like to change, and why?";
+    feedbackDialog.showModal();
+    heading.focus();
+  }
+
+  document.getElementById("report-bug").addEventListener("click", () => openFeedback(true));
+  document.getElementById("request-change").addEventListener("click", () => openFeedback(false));
+  document.getElementById("feedback-cancel").addEventListener("click", () => feedbackDialog.close());
+  document.getElementById("feedback-form").addEventListener("submit", (e) => {
+    const title = feedbackTitle.value.trim();
+    const description = feedbackDescription.value.trim();
+    if (!title || !description) {
+      e.preventDefault();
+      const field = title ? feedbackDescription : feedbackTitle;
+      field.setCustomValidity("Please enter more than whitespace.");
+      field.reportValidity();
+      field.setCustomValidity("");
+      return;
+    }
+    document.getElementById("feedback-issue-title").value = `[${feedbackType}] ${title}`;
+  });
 
   menuBtn.addEventListener("click", () => {
     menu.hidden = !menu.hidden;
