@@ -294,7 +294,7 @@ test("scenario hero cards show each participant's abilities and calculated stats
     "dalnon-the-dashing": { level: 1, damage: 0, feats: {}, boosts: {}, upgrades: {}, custom: {} },
   }, strategic);
   app.route("#/c/test/scenario");
-  const cards = [...app.app.innerHTML.matchAll(/<article class="table-hero">[\s\S]*?<\/article>/g)].map((match) => match[0]);
+  const cards = [...app.app.innerHTML.matchAll(/<article class="table-hero[^"]*">[\s\S]*?<\/article>/g)].map((match) => match[0]);
   assert.equal(cards.length, 2);
   const [ajax, dalnon] = cards;
   assert.match(ajax, /href="#\/c\/test\/hero\/ajax-aurelius">Ajax Aurelius/);
@@ -330,7 +330,7 @@ test("scenario hero cards mark net changes and additional bonuses against level-
         dr: [{ label: "Armor", value: 2 }] } },
   }, strategic);
   app.route("#/c/test/scenario");
-  const card = app.app.innerHTML.match(/<article class="table-hero">[\s\S]*?<\/article>/)[0];
+  const card = app.app.innerHTML.match(/<article class="table-hero[^"]*">[\s\S]*?<\/article>/)[0];
   assert.match(card, /<dt>Accuracy<\/dt><dd>2<\/dd>/);
   assert.match(card, /<dt>Finesse<\/dt><dd class="changed">1<span aria-hidden="true"> ★<\/span><span class="sr-only"> \(level-1 value 0\)<\/span>/);
   assert.match(card, /<dt>Perception<\/dt><dd class="changed">1/);
@@ -352,7 +352,7 @@ test("scenario hero references handle an empty party and all-heroes scenarios", 
   strategic.round.allHeroesScenario = true;
   const all = await appWithCampaign({}, strategic);
   all.route("#/c/test/scenario");
-  const cards = [...all.app.innerHTML.matchAll(/<article class="table-hero">[\s\S]*?<\/article>/g)].map((match) => match[0]).join("");
+  const cards = [...all.app.innerHTML.matchAll(/<article class="table-hero[^"]*">[\s\S]*?<\/article>/g)].map((match) => match[0]).join("");
   assert.match(cards, /Ajax Aurelius/);
   assert.match(cards, /Tatianne/);
   assert.match(cards, /Combat Casting<\/strong> <span class="muted">\(rules text not available in tracker\)/);
@@ -430,6 +430,33 @@ test("party level guidance is the same for regular and all-heroes scenarios", as
   const all = await appWithCampaign({ "ajax-aurelius": { level: 7 } }, strategic);
   all.route("#/c/test/scenario");
   assert.match(all.app.innerHTML, /AvPL\): <strong>2<\/strong> \(12 heroes, rounded up\)/);
+});
+
+test("setup orders initiative with dexterity ties, and Play flags changed heroes", async () => {
+  const strategic = {
+    openingCompleted: 2, turn: 1, phase: "scenario",
+    resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenario: "Custom scenario", outcome: "", event: "", notes: "", checks: {}, automationVersion: 1,
+      // Initiative/Dex: Dalnon 10/2, Amara 6/2, Jib Job 6/2, Tatianne 6/0.
+      assignments: { tatianne: "scenario", amara: "scenario", "jib-job": "scenario", "dalnon-the-dashing": "scenario" },
+      scenarioSheets: { custom: { extraMonsters: [
+        { id: "1", name: "Assassin", group: "Assassin Mob (Initiative 9/1):", hp: "1", xp: 1 },
+        { id: "2", name: "Assassin", group: "Assassin Mob (Initiative 9/1):", hp: "1", xp: 1 },
+      ] } } },
+  };
+  const app = await appWithCampaign({ amara: { level: 3 } }, strategic);
+  app.route("#/c/test/scenario");
+  const order = app.app.innerHTML.match(/<ol class="initiative-order">([\s\S]*?)<\/ol>/)[1];
+  const rows = [...order.matchAll(/<li( class="initiative-tie")?><strong>(.*?)<\/strong>/g)]
+    .map((match) => [match[2], Boolean(match[1])]);
+  assert.deepEqual(rows, [["Dalnon the Dashing", false], ["Assassin", false],
+    ["Amara", true], ["Jib Job", true], ["Tatianne", false]]);
+  const cards = app.app.innerHTML.match(/<article class="table-hero[\s\S]*?<\/article>/g);
+  const amara = cards.find((card) => card.includes(">Amara<"));
+  assert.match(amara, /table-hero stats-changed/);
+  assert.match(amara, /Update stats on the table:<\/strong> Max HP 15 → 17/);
+  assert.doesNotMatch(cards.find((card) => card.includes(">Tatianne<")), /stats-changed/);
 });
 
 test("continue playing opens the current scenario or the appropriate campaign phase", async () => {

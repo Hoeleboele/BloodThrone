@@ -1459,8 +1459,10 @@
         return `<li><strong>${esc(ability.name)}</strong>${description} ${referenceLinks(ability.references)}</li>`;
       }).join("");
       const current = compute(hero, state);
+      const changes = current.maxHp === hero.stats.hp ? [] : [`Max HP ${hero.stats.hp} → ${current.maxHp}`];
       const statRow = (label, value, baseline) => {
         const changed = value !== baseline;
+        if (changed) changes.push(`${label} ${baseline} → ${value}`);
         return `<div><dt>${esc(label)}</dt><dd${changed ? ' class="changed"' : ""}>${esc(value)}${changed
           ? `<span aria-hidden="true"> ★</span><span class="sr-only"> (level-1 value ${esc(baseline)})</span>` : ""}</dd></div>`;
       };
@@ -1472,11 +1474,14 @@
         const attribute = current.attributes[key];
         return statRow(label, attribute.total, attribute.base);
       }).join("");
-      const extras = Object.entries(current.extras).filter(([, value]) => value.total !== 0).map(([key, value]) =>
-        `<div><dt>${esc(EXTRA_LABEL[key] || key)}</dt><dd class="changed">${esc(signed(value.total))}<span aria-hidden="true"> ★</span><span class="sr-only"> (additional bonus)</span></dd></div>`).join("");
-      return `<article class="table-hero">
+      const extras = Object.entries(current.extras).filter(([, value]) => value.total !== 0).map(([key, value]) => {
+        changes.push(`${EXTRA_LABEL[key] || key} ${signed(value.total)}`);
+        return `<div><dt>${esc(EXTRA_LABEL[key] || key)}</dt><dd class="changed">${esc(signed(value.total))}<span aria-hidden="true"> ★</span><span class="sr-only"> (additional bonus)</span></dd></div>`;
+      }).join("");
+      return `<article class="table-hero${changes.length ? " stats-changed" : ""}">
         <h3><a href="#/c/${esc(campaign.id)}/hero/${esc(id)}">${esc(hero.name)}</a></h3>
         <p class="muted small">Level ${esc(state.level)}</p>
+        ${changes.length ? `<p class="stat-changes small"><strong>★ Update stats on the table:</strong> ${esc(changes.join(", "))}</p>` : ""}
         <details data-scenario-detail="${esc(`hero-${id}-stats`)}">
           <summary>Stats</summary>
           <p class="muted small">★ Differs from the level-1 sheet or is an additional bonus.</p>
@@ -1488,6 +1493,32 @@
         </details>
       </article>`;
     }).join("")}</div>`;
+  }
+
+  function renderInitiativeOrder(scenario, sheet, party) {
+    const entries = party.map((hero) => {
+      const current = compute(hero, stateFor(hero));
+      return { name: hero.name, type: "Hero",
+        initiative: current.stats.initiative.total, dexterity: current.attributes.dexterity.total };
+    });
+    const groups = new Set();
+    scenarioMonsters(scenario, sheet).forEach(({ monster }) => {
+      // Monster groups are printed as "Name Mob (Initiative 8/1):", where the second number is Dexterity.
+      const match = /^(.*?)(?:\s+Mob)?\s*\(Initiative\s+(\d+)\/(\d+)\)/.exec(monster.group);
+      if (!match || groups.has(match[1])) return;
+      groups.add(match[1]);
+      entries.push({ name: match[1], type: "Monster", initiative: Number(match[2]), dexterity: Number(match[3]) });
+    });
+    const compare = (a, b) => b.initiative - a.initiative || b.dexterity - a.dexterity;
+    entries.sort(compare);
+    const rows = entries.map((entry) => {
+      const tied = entries.some((other) => other !== entry && compare(entry, other) === 0);
+      return `<li${tied ? ' class="initiative-tie"' : ""}><strong>${esc(entry.name)}</strong> <span class="muted small">${entry.type}</span>
+        · Initiative ${esc(entry.initiative)}, Dex ${esc(entry.dexterity)}${tied ? " <strong>⚠ Tie – you decide</strong>" : ""}</li>`;
+    }).join("");
+    return `<h4>Initiative order</h4>
+      ${party.length ? "" : '<p class="muted small">Select participating heroes on the campaign board to include them.</p>'}
+      ${rows ? `<ol class="initiative-order">${rows}</ol>` : ""}`;
   }
 
   function sessionSnapshot(round) {
@@ -1682,6 +1713,7 @@
       <h3>${esc(scenario.custom ? "" : scenario.plot ? `Plot scenario ${scenario.plot}: ` : "Side quest: ")}${esc(scenario.title)}</h3>
       ${scenarioPanel("setup", `
       ${round ? renderPartyLevel() : ""}
+      ${round ? renderInitiativeOrder(scenario, state, scenarioHeroes(round)) : ""}
       ${scenario.custom ? "" : `<p class="muted small">Source: scenario sheets, part ${scenario.part}, page ${scenario.page}.</p>`}
       <h4>Game board setup</h4>
       ${scenario.setup.map((text) => `<p>${esc(text)}</p>`).join("")}
