@@ -465,6 +465,7 @@ test("scenario sections remain available and slain controls save and undo", asyn
   assert.match(app.app.innerHTML, /data-scenario-panel="play" hidden>/);
   app.click("scenario-stage", { stage: "play" });
   assert.match(app.app.innerHTML, /data-scenario-panel="play">/);
+  assert.match(app.app.innerHTML, /src="Move%20Action\.png" alt="Move Action"/);
   assert.match(app.app.innerHTML, /data-scenario-panel="aftermath" hidden>/);
   const key = /data-action="scenario-toggle-monster" data-monster-key="([^"]+)"/.exec(app.app.innerHTML)[1];
   app.click("scenario-toggle-monster", { monsterKey: key });

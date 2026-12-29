@@ -152,6 +152,7 @@ test("shows local results immediately, adds official results and safely retains 
 
   element("reference-btn").listeners.click();
   assert.match(element("reference-results").innerHTML, /<h4>Armored<\/h4>/);
+  assert.match(element("reference-results").innerHTML, /src="Damage%20Reduction\.png"/);
   assert.equal(officialRequests.length, 1);
   officialRequests[0].resolve(response(fixture()));
   await new Promise((resolve) => setImmediate(resolve));

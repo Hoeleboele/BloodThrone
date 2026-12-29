@@ -22,6 +22,7 @@
     .status p, .actions p { margin-bottom: 1mm; }
     .status { line-height: 1.16; }
     .status p { margin-bottom: .8mm; }
+    .rule-icon { display: inline-block; width: auto; height: 1.2em; max-width: 1.5em; vertical-align: -.22em; margin: 0 .08em; object-fit: contain; }
     footer { border-top: 1px solid #c8b9ad; padding-top: 1.5mm; margin-top: auto; color: #64584f; font-size: 7.5pt; display: flex; justify-content: space-between; gap: 4mm; }
     a { color: inherit; text-decoration: none; }
     @media screen {
@@ -146,5 +147,60 @@
     </div>
     <footer><span>Source: <a href="https://cdn.shopify.com/s/files/1/0491/7225/0789/files/rules.json">official connected rules</a>, Core Rulebook pp. 46-53. Ability text and specific rules take precedence.</span><span>2 / 2</span></footer>
   </section>
+  <script>
+    (() => {
+      const names = [
+        "Melee Attack Action", "Ranged Attack Action", "Full Round Action", "Automatic Success",
+        "Damage Reduction", "Crafting Materials", "Magical Accessory", "Standard Action",
+        "Action Dice", "Damage Dice", "Block Dice", "Raw Dice", "Black Explosion",
+        "Attack Action", "Casting Action", "Charge Action", "Mechanics Action",
+        "Negation Action", "Reactive Action", "Defend Action", "Dodge Action",
+        "Parry Action", "Resist Action", "Ritual Action", "Simple Action",
+        "Throw Action", "Move Action", "Free Action", "Delay Action", "Block Action",
+        "Short Range", "Medium Range", "Long Range", "Reach Range", "Melee Range",
+        "Weapon Range", "Class Skills", "Metaphysics", "Metaphysical", "Initiative",
+        "Movement", "Accuracy", "Fortitude", "Dexterity", "Evasion", "Finesse",
+        "Denial", "Accessory", "Affliction", "Blessing", "Consumable", "Enchantment",
+        "Inspiration", "Physical", "Universal", "Explosion", "Swirl", "Unlucky",
+        "Power", "Will", "HP", "HoT", "DoT", "Aura", "Bomb", "Curse", "Shout Action",
+        "Line", "Loot", "None", "Passive", "Rune", "Scroll", "Skull", "Unlimited",
+        "Once Per Game", "One Time Use",
+      ];
+      const iconAssets = { "Action Die": "Action Dice", "Block Die": "Block Dice", "Damage Die": "Damage Dice" };
+      const iconLabels = Object.fromEntries([
+        ...names.map((name) => [name.toLowerCase(), name]),
+        ...Object.keys(iconAssets).map((name) => [name.toLowerCase(), name]),
+      ]);
+      const escapedNames = [...names, ...Object.keys(iconAssets)]
+        .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const pattern = new RegExp(`(^|[^A-Za-z0-9])(${escapedNames.join("|")})(s?)(?=$|[^A-Za-z0-9])`, "gi");
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        if (!node.nodeValue.trim() || node.parentElement.closest("script, style")) return;
+        pattern.lastIndex = 0;
+        if (!pattern.test(node.nodeValue)) return;
+        pattern.lastIndex = 0;
+        const fragment = document.createDocumentFragment();
+        let cursor = 0;
+        let match;
+        while ((match = pattern.exec(node.nodeValue))) {
+          const labelStart = match.index + match[1].length;
+          fragment.append(document.createTextNode(node.nodeValue.slice(cursor, labelStart)));
+          const image = document.createElement("img");
+          image.className = "rule-icon";
+          const label = iconLabels[match[2].toLowerCase()] || match[2];
+          image.src = `${encodeURIComponent(iconAssets[label] || label)}.png`;
+          image.alt = label;
+          image.title = label;
+          fragment.append(image);
+          cursor = labelStart + match[2].length + match[3].length;
+        }
+        fragment.append(document.createTextNode(node.nodeValue.slice(cursor)));
+        node.replaceWith(fragment);
+      });
+    })();
+  </script>
 </body>
 </html>

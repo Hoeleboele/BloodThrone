@@ -186,6 +186,52 @@
       .replace(/'/g, "&#39;");
   }
 
+  const RULE_ICON_NAMES = [
+    "Melee Attack Action", "Ranged Attack Action", "Full Round Action", "Automatic Success",
+    "Damage Reduction", "Crafting Materials", "Magical Accessory", "Standard Action",
+    "Action Dice", "Damage Dice", "Block Dice", "Raw Dice", "Black Explosion",
+    "Attack Action", "Casting Action", "Charge Action", "Mechanics Action",
+    "Negation Action", "Reactive Action", "Defend Action", "Dodge Action",
+    "Parry Action", "Resist Action", "Ritual Action", "Simple Action",
+    "Throw Action", "Move Action", "Free Action", "Delay Action", "Block Action",
+    "Short Range", "Medium Range", "Long Range", "Reach Range", "Melee Range",
+    "Weapon Range", "Class Skills", "Metaphysics", "Metaphysical", "Initiative",
+    "Movement", "Accuracy", "Fortitude", "Dexterity", "Evasion", "Finesse",
+    "Denial", "Accessory", "Affliction", "Blessing", "Consumable", "Enchantment",
+    "Inspiration", "Physical", "Universal", "Explosion", "Swirl", "Unlucky",
+    "Power", "Will", "HP", "HoT", "DoT", "Aura", "Bomb", "Curse", "Shout Action",
+    "Line", "Loot", "None", "Passive", "Rune", "Scroll", "Skull", "Unlimited",
+    "Once Per Game", "One Time Use",
+  ];
+  const RULE_ICON_ASSETS = { "Action Die": "Action Dice", "Block Die": "Block Dice", "Damage Die": "Damage Dice" };
+  const RULE_ICON_LABELS = Object.fromEntries([
+    ...RULE_ICON_NAMES.map((name) => [name.toLowerCase(), name]),
+    ...Object.keys(RULE_ICON_ASSETS).map((name) => [name.toLowerCase(), name]),
+  ]);
+  const RULE_ICON_PATTERN = new RegExp(
+    `(^|[^A-Za-z0-9])(${[...RULE_ICON_NAMES, ...Object.keys(RULE_ICON_ASSETS)].map((name) =>
+      name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(s?)(?=$|[^A-Za-z0-9])`,
+    "gi",
+  );
+
+  function iconizedRuleText(value) {
+    const text = String(value);
+    let html = "";
+    let cursor = 0;
+    RULE_ICON_PATTERN.lastIndex = 0;
+    let match;
+    while ((match = RULE_ICON_PATTERN.exec(text))) {
+      const label = RULE_ICON_LABELS[match[2].toLowerCase()] || match[2];
+      const start = match.index;
+      const labelStart = start + match[1].length;
+      html += esc(text.slice(cursor, labelStart));
+      const icon = RULE_ICON_ASSETS[label] || label;
+      html += `<img class="rule-icon" src="${encodeURIComponent(icon)}.png" alt="${esc(label)}" title="${esc(label)}">`;
+      cursor = labelStart + label.length + match[3].length;
+    }
+    return html + esc(text.slice(cursor));
+  }
+
   function toast(message) {
     toastEl.textContent = message;
     toastEl.hidden = false;
@@ -259,7 +305,7 @@
   function referenceLinks(entries) {
     if (!entries.length) return "";
     return `<div class="related-rules"><span>Rules:</span> ${entries.map((entry) =>
-      `<button type="button" class="reference-link" data-reference="${slugify(entry.name)}">${esc(entry.name)}</button>`).join(" ")}</div>`;
+      `<button type="button" class="reference-link" data-reference="${slugify(entry.name)}">${iconizedRuleText(entry.name)}</button>`).join(" ")}</div>`;
   }
 
   function renderLocalReference() {
@@ -272,7 +318,7 @@
       if (!entries.length) return "";
       return `<section class="reference-group"><h3>${esc(group.category)}</h3>${entries.map((entry) => {
         const related = referencesInText(entry.text).filter((other) => other.name !== entry.name);
-        return `<article class="reference-entry"><h4>${esc(entry.name)}</h4><p>${esc(entry.text)}</p>
+        return `<article class="reference-entry"><h4>${iconizedRuleText(entry.name)}</h4><p>${iconizedRuleText(entry.text)}</p>
           <p class="muted small">${esc(entry.source)}</p>${selectedReference ? referenceLinks(related) : ""}</article>`;
       }).join("")}</section>`;
     }).join("");
@@ -287,11 +333,11 @@
         if (block.type === "li") {
           if (!listOpen) html += "<ul>";
           listOpen = true;
-          html += `<li>${esc(block.text)}</li>`;
+          html += `<li>${iconizedRuleText(block.text)}</li>`;
         } else {
           if (listOpen) html += "</ul>";
           listOpen = false;
-          html += block.type === "h" ? `<h5>${esc(block.text)}</h5>` : `<p>${esc(block.text)}</p>`;
+          html += block.type === "h" ? `<h5>${iconizedRuleText(block.text)}</h5>` : `<p>${iconizedRuleText(block.text)}</p>`;
         }
       });
       return html + (listOpen ? "</ul>" : "");
@@ -304,7 +350,7 @@
     return [...groups].map(([category, items]) => `
       <section class="reference-group"><h3>${esc(category)}</h3>
         ${items.map((entry) => `<article class="reference-entry">
-          <h4>${esc(entry.name)}</h4>
+          <h4>${iconizedRuleText(entry.name)}</h4>
           ${renderBlocks(entry.blocks)}
           ${entry.badge && entry.badge !== "As printed" ? `<p class="muted small">${esc(entry.badge)}</p>` : ""}
           ${entry.page ? `<p class="muted small">${typeof entry.page === "number" ? `Core Rulebook p.${esc(entry.page)}` : esc(entry.page)}</p>` : ""}
