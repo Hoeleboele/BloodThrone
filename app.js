@@ -1187,7 +1187,7 @@
         </button>
         <a class="strategy-tab-arrow" data-tab-direction="next" href="#/c/${esc(campaign.id)}/strategy/${nextTab[0]}" aria-label="Next tab: ${esc(nextTab[1])}">&#8594;</a>
         </div>
-        ${activeTab === "levelups" ? `<section class="card">${renderPartyLevel(scenarioHeroes(round))}</section>${renderLevelUps(levelUpHeroes)}` : ""}
+        ${activeTab === "levelups" ? `<section class="card">${renderPartyLevel()}</section>${renderLevelUps(levelUpHeroes)}` : ""}
         ${activeTab === "resources" ? `<section class="card">
           <h2>Strategic resources</h2>
           <p class="muted small">Enter the values from your campaign board. Apply event effects manually; building effects and scenario rewards are added during their respective steps.</p>
@@ -1263,7 +1263,7 @@
           <p class="muted small">Assign crisis responders during the event and choose the party and idle tasks during preparation. Scenario and crisis heroes return at resolution; idle tasks finish next turn. Scenario XP is managed on the scenario screen; level-ups are managed on hero sheets.</p>
           ${round.allHeroesScenario ? '<p class="callout">All heroes participate regardless of state. Existing scenario and idle assignments are ignored; crisis responders still receive crisis XP, and no current-turn idle assignments are recorded.</p>' : ""}
           ${warningMarkup}
-          ${renderPartyLevel(party)}
+          ${renderPartyLevel()}
           ${strategyError ? `<p class="strategy-warning" role="alert">${esc(strategyError)}</p>` : ""}
           ${["prepare", "scenario"].includes(s.phase) ? assignmentWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("") : ""}
           ${renderHeroFilters()}
@@ -1357,12 +1357,12 @@
     return heroes.filter((hero) => assignments[slugify(hero.name)] === "scenario");
   }
 
-  function renderPartyLevel(party) {
-    if (!party.length) return '<p class="muted small">Select participating heroes to calculate average party level (AvPL).</p>';
-    const level = Math.ceil(party.reduce((sum, hero) => sum + stateFor(hero).level, 0) / party.length);
+  function renderPartyLevel() {
+    if (!heroes.length) return '<p class="muted small">No heroes available to calculate average party level (AvPL).</p>';
+    const level = Math.ceil(heroes.reduce((sum, hero) => sum + stateFor(hero).level, 0) / heroes.length);
     const monsterTier = level >= 7 ? "AvPL 7+" : level >= 4 ? "AvPL 4–6" : "AvPL 1–3";
     return `<div class="callout">
-      <p>Selected party average level (AvPL): <strong>${level}</strong> (${party.length} ${party.length === 1 ? "hero" : "heroes"}, rounded up).</p>
+      <p>Party average level (AvPL): <strong>${level}</strong> (${heroes.length} ${heroes.length === 1 ? "hero" : "heroes"}, rounded up).</p>
       <p class="small">Treasure deck: check that cards up to level ${level} are included; add any newly eligible cards when AvPL increases.</p>
       <p class="small">Monster HP: use the ${monsterTier} values on monster cards, unless the scenario says otherwise. HP improves at AvPL 4 and 7.</p>
     </div>`;
@@ -1681,7 +1681,7 @@
     return `<div class="scenario-sheet">
       <h3>${esc(scenario.custom ? "" : scenario.plot ? `Plot scenario ${scenario.plot}: ` : "Side quest: ")}${esc(scenario.title)}</h3>
       ${scenarioPanel("setup", `
-      ${round ? renderPartyLevel(scenarioHeroes(round)) : ""}
+      ${round ? renderPartyLevel() : ""}
       ${scenario.custom ? "" : `<p class="muted small">Source: scenario sheets, part ${scenario.part}, page ${scenario.page}.</p>`}
       <h4>Game board setup</h4>
       ${scenario.setup.map((text) => `<p>${esc(text)}</p>`).join("")}

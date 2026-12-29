@@ -359,7 +359,7 @@ test("scenario hero references handle an empty party and all-heroes scenarios", 
   assert.doesNotMatch(cards, /<strong>Tough<\/strong>|<strong>Gifted<\/strong>/);
 });
 
-test("party level guidance rounds up and follows selected heroes and level changes", async () => {
+test("party level guidance includes all heroes regardless of scenario assignments", async () => {
   const strategic = {
     openingCompleted: 2, turn: 1, phase: "prepare",
     resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
@@ -373,24 +373,23 @@ test("party level guidance rounds up and follows selected heroes and level chang
     "kar-bjornson": { boosts: { level_1: "might" } },
   }, strategic);
   app.route("#/c/test/strategy/heroes");
-  assert.match(app.app.innerHTML, /Select participating heroes to calculate average party level/);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>2<\/strong> \(12 heroes, rounded up\)/);
   app.change({ strategyAssignment: "ajax-aurelius" }, "scenario");
-  assert.match(app.app.innerHTML, /AvPL\): <strong>3<\/strong>/);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>2<\/strong> \(12 heroes, rounded up\)/);
   assert.match(app.app.innerHTML, /use the AvPL 1–3 values/);
   app.change({ strategyAssignment: "amara" }, "scenario");
-  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong> \(2 heroes, rounded up\)/);
-  assert.match(app.app.innerHTML, /up to level 4/);
-  assert.match(app.app.innerHTML, /use the AvPL 4–6 values/);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>2<\/strong> \(12 heroes, rounded up\)/);
+  assert.match(app.app.innerHTML, /up to level 2/);
   app.route("#/c/test/scenario");
-  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong>/);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>2<\/strong>/);
   app.route("#/c/test/strategy/levelups");
-  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong>/);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>2<\/strong>/);
   app.click("level-up");
   assert.equal(app.saved()["ajax-aurelius"].level, 4);
-  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong>/);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>2<\/strong>/);
   app.route("#/c/test/strategy/heroes");
   app.change({ strategyAssignment: "amara" }, "");
-  assert.match(app.app.innerHTML, /AvPL\): <strong>4<\/strong> \(1 hero, rounded up\)/);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>2<\/strong> \(12 heroes, rounded up\)/);
 });
 
 test("leveling a party hero updates the level 7 monster HP reminder", async () => {
@@ -401,10 +400,11 @@ test("leveling a party hero updates the level 7 monster HP reminder", async () =
     round: { scenario: "Custom scenario", outcome: "", event: "", notes: "",
       assignments: {}, completedAssignments: { "ajax-aurelius": "scenario" }, checks: {}, automationVersion: 1 },
   };
-  const app = await appWithCampaign({
-    "ajax-aurelius": { level: 6, xp: 600 },
-    "kar-bjornson": { boosts: { level_1: "might" } },
-  }, strategic);
+  const roster = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "heroes.json"), "utf8")).heroes;
+  const states = Object.fromEntries(roster.map((hero) =>
+    [hero.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), { level: 6 }]));
+  states["ajax-aurelius"].xp = 600;
+  const app = await appWithCampaign(states, strategic);
   app.route("#/c/test/strategy/levelups");
   assert.match(app.app.innerHTML, /AvPL\): <strong>6<\/strong>/);
   assert.match(app.app.innerHTML, /use the AvPL 4–6 values/);
@@ -414,7 +414,7 @@ test("leveling a party hero updates the level 7 monster HP reminder", async () =
   assert.match(app.app.innerHTML, /cards up to level 7/);
 });
 
-test("party level guidance shows the level 7 monster tier and handles all-heroes scenarios", async () => {
+test("party level guidance is the same for regular and all-heroes scenarios", async () => {
   const strategic = {
     openingCompleted: 2, turn: 1, phase: "scenario",
     resources: { supplies: 10, gold: 0, morale: 20, clock: 10 },
@@ -424,8 +424,8 @@ test("party level guidance shows the level 7 monster tier and handles all-heroes
   };
   const app = await appWithCampaign({ "ajax-aurelius": { level: 7 } }, strategic);
   app.route("#/c/test/scenario");
-  assert.match(app.app.innerHTML, /AvPL\): <strong>7<\/strong>/);
-  assert.match(app.app.innerHTML, /use the AvPL 7\+ values/);
+  assert.match(app.app.innerHTML, /AvPL\): <strong>2<\/strong>/);
+  assert.match(app.app.innerHTML, /use the AvPL 1–3 values/);
   strategic.round.allHeroesScenario = true;
   const all = await appWithCampaign({ "ajax-aurelius": { level: 7 } }, strategic);
   all.route("#/c/test/scenario");
