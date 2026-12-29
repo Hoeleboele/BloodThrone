@@ -224,9 +224,11 @@
       const label = RULE_ICON_LABELS[match[2].toLowerCase()] || match[2];
       const start = match.index;
       const labelStart = start + match[1].length;
-      html += esc(text.slice(cursor, labelStart));
+      const marker = match[1] === "#" && (start === 0 || !/[A-Za-z0-9_]/.test(text[start - 1]));
+      html += esc(text.slice(cursor, marker ? labelStart - 1 : labelStart));
       const icon = RULE_ICON_ASSETS[label] || label;
-      html += `<img class="rule-icon" src="icons/${encodeURIComponent(icon)}.png" alt="${esc(label)}" title="${esc(label)}">`;
+      const originalLabel = text.slice(labelStart, labelStart + label.length + match[3].length);
+      html += `<img class="rule-icon" src="icons/${encodeURIComponent(icon)}.png" alt="${esc(originalLabel)}" title="${esc(originalLabel)}">`;
       cursor = labelStart + label.length + match[3].length;
     }
     return html + esc(text.slice(cursor));

@@ -154,11 +154,15 @@ test("shows local results immediately, adds official results and safely retains 
   assert.match(element("reference-results").innerHTML, /<h4>Armored<\/h4>/);
   assert.match(element("reference-results").innerHTML, /src="icons\/Damage%20Reduction\.png"/);
   assert.equal(officialRequests.length, 1);
-  officialRequests[0].resolve(response(fixture()));
+  const official = fixture();
+  official.terms.beneficial[0].text = '#Damage Dice, #move action and #Standard Actions; #Unknown and #42. <img src=x onerror="alert(1)">';
+  officialRequests[0].resolve(response(official));
   await new Promise((resolve) => setImmediate(resolve));
   assert.match(element("reference-results").innerHTML, /Official Blood Throne rules/);
   assert.match(element("reference-results").innerHTML, /<h4>Armored<\/h4>/);
   assert.match(element("reference-results").innerHTML, /<h4>Hasted<\/h4>/);
+  assert.match(element("reference-results").innerHTML, /<p><img class="rule-icon" src="icons\/Damage%20Dice\.png" alt="Damage Dice" title="Damage Dice">, <img class="rule-icon" src="icons\/Move%20Action\.png" alt="move action" title="move action"> and <img class="rule-icon" src="icons\/Standard%20Action\.png" alt="Standard Actions" title="Standard Actions">; #Unknown and #42\. &lt;img/);
+  assert.doesNotMatch(element("reference-results").innerHTML, /<img src=x/);
 
   element("reference-dialog").listeners.click({ target: { closest(selector) {
     return selector === "[data-reference]" ? { dataset: { reference: "dual-wield" } } : null;
