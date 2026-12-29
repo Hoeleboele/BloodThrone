@@ -198,6 +198,30 @@ test("merchant income is spent on upkeep before the gold floor is applied", () =
   assert.equal(b.resources.gold, 0);
 });
 
+test("scenario income combines with building upkeep once and reverses the actual gold change", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { gold: 0, morale: 4, supplies: 2 },
+    buildings: { barracks: { startedTurn: 1, completed: true }, shrine: { startedTurn: 1, completed: true },
+      library: { startedTurn: 1, completed: true } } };
+  const bonuses = [{ effect: { gold: 2 } }, { effect: { supplies: 1 } }, { effect: { morale: 1 } }];
+  assert.equal(flow.setBuildingEffects(b, true, bonuses), "");
+  assert.deepEqual(b.resources, { gold: 0, morale: 5, supplies: 3 });
+  assert.equal(flow.setBuildingEffects(b, true, bonuses), "");
+  assert.deepEqual(b.resources, { gold: 0, morale: 5, supplies: 3 });
+  assert.equal(flow.setBuildingEffects(b, false), "");
+  assert.deepEqual(b.resources, { gold: 0, morale: 4, supplies: 2 });
+  b.round = board().round;
+  b.turn++;
+  assert.equal(flow.setBuildingEffects(b, true, bonuses), "");
+  assert.deepEqual(b.resources, { gold: 0, morale: 5, supplies: 3 });
+});
+
+test("scenario income requires valid resource totals without partially applying effects", () => {
+  const b = { ...board(), turn: 2, phase: "base", resources: { gold: 1, supplies: null } };
+  assert.match(flow.setBuildingEffects(b, true, [{ effect: { gold: 2, supplies: 1 } }]), /current supplies/);
+  assert.deepEqual(b.resources, { gold: 1, supplies: null });
+  assert.equal(b.round.buildingEffects, undefined);
+});
+
 test("building effects saved before gold-delta tracking still reverse correctly", () => {
   const b = { ...board(), turn: 2, phase: "base", resources: { gold: 2 } };
   b.round.buildingEffects = { barracks: { startedTurn: 1, effect: { gold: -1 } } };

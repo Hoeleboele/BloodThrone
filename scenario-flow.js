@@ -42,6 +42,23 @@ const ScenarioFlow = (() => {
     35: { morale: 100 },
   };
   const expansion = [[33, 20], [34, 60], [35, 100]];
+  const recurringRewards = {
+    7: { gold: 2 },
+    8: { supplies: 1 },
+    9: { morale: 1 },
+  };
+
+  function recordRecurringReward(board, scenarioId, outcome) {
+    if (!recurringRewards[scenarioId] || !isVictory(outcome)) return;
+    if (!board.scenarioBonuses) board.scenarioBonuses = {};
+    board.scenarioBonuses[scenarioId] = true;
+  }
+
+  function recurringBonuses(board) {
+    return Object.entries(recurringRewards)
+      .filter(([id]) => board.scenarioBonuses && board.scenarioBonuses[id])
+      .map(([id, effect]) => ({ id: Number(id), effect }));
+  }
 
   function observeMorale(board) {
     const tracking = board.scenarioAvailability;
@@ -56,11 +73,13 @@ const ScenarioFlow = (() => {
     const unlocked = new Set([1]);
     const pending = [];
     const played = new Set();
+    const victories = new Set();
     for (const [index, entry] of (board.history || []).entries()) {
       const scenario = scenarios.find((item) => item.id === entry.scenarioId) ||
         scenarios.find((item) => item.title.toLowerCase() === (entry.scenario || "").trim().toLowerCase());
       if (!scenario) continue;
       played.add(scenario.id);
+      if (isVictory(entry.outcome)) victories.add(scenario.id);
       unlocked.add(scenario.id);
       for (let i = pending.length - 1; i >= 0; i--) {
         if (pending[i].id === scenario.id) pending.splice(i, 1);
@@ -92,7 +111,7 @@ const ScenarioFlow = (() => {
     const required = [...expansionPending, ...otherPending].map((item) => ({
       ...item, dismissed: Boolean((tracking.dismissed || {})[item.key]),
     }));
-    return { unlocked, required };
+    return { unlocked, required, victories };
   }
 
   function scenarioWarnings(board, scenario, party, scenarios) {
@@ -253,7 +272,7 @@ const ScenarioFlow = (() => {
     return result;
   }
 
-  return { availability, observeMorale, scenarioWarnings, isVictory, hasKnownOutcome, previousAwards, calculate, resourceFields, applyResourceRewards, reconcile };
+  return { availability, observeMorale, scenarioWarnings, isVictory, hasKnownOutcome, previousAwards, calculate, resourceFields, applyResourceRewards, reconcile, recordRecurringReward, recurringBonuses };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = ScenarioFlow;

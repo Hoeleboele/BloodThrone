@@ -64,8 +64,8 @@
 
   const STRATEGIC_STEPS = [
     { id: "base", title: "Base management", tasks: [
-      "Complete last turn's construction and apply its building benefits and upkeep. Enter other ongoing gold income first.",
-      "Apply other ongoing scenario and idle-hero resource effects; enter gold income before applying building upkeep.",
+      "Complete last turn's construction and apply building effects and tracked scenario bonuses. Enter other gold income first.",
+      "Apply idle-hero and other untracked resource effects; enter gold income before applying building upkeep.",
       "Decide whether to start a construction project (at most one per turn).",
     ] },
     { id: "event", title: "Random event", tasks: [
@@ -1022,6 +1022,7 @@
     ].map(([key, label]) => `
       <label>${label}<input type="number" min="0" step="1" inputmode="numeric"
         data-strategy-resource="${key}" value="${s.resources[key] === null ? "" : esc(s.resources[key])}" placeholder="Not set"></label>`).join("");
+    const scenarioBonuses = ScenarioFlow.recurringBonuses(s);
     const lost = s.resources.clock === 0 || s.resources.morale === 0;
     const morale = s.resources.morale;
     const eventGuide = morale === null ? "Set morale to see event draw guidance."
@@ -1153,13 +1154,16 @@
     const selectedScenario = scenarios.find((item) => item.id === round.scenarioId);
     const tracking = s.scenarioAvailability || {};
     const availability = ScenarioFlow.availability(s, scenarios);
+    if (round.checks["scenario-0"] && selectedScenario && ScenarioFlow.isVictory(round.outcome)) {
+      availability.victories.add(selectedScenario.id);
+    }
     const scenarioWarnings = ScenarioFlow.scenarioWarnings(s, selectedScenario, party, scenarios);
     const warningMarkup = scenarioWarnings.map((warning) => `<p class="strategy-warning">${esc(warning)}</p>`).join("");
     const scenarioOptions = (items) => items.map((item) => {
       const override = (tracking.overrides || {})[item.id];
       const available = override === "available" || (!override && availability.unlocked.has(item.id));
       const label = item.plot ? `Plot ${item.plot}: ${item.title}` : item.title;
-      return `<option value="${item.id}" ${selectedScenario === item ? "selected" : ""}>${esc(label)} · ${available ? "Available" : "Not marked available"}</option>`;
+      return `<option value="${item.id}" ${selectedScenario === item ? "selected" : ""}>${esc(label)} · ${available ? "Available" : "Not marked available"}${availability.victories.has(item.id) ? " · Victory" : ""}</option>`;
     }).join("");
     const requiredOptions = scenarios.map((item) =>
       `<option value="${item.id}" ${tracking.requiredId === item.id ? "selected" : ""}>${esc(item.title)}</option>`).join("");
@@ -1193,6 +1197,13 @@
           <p class="muted small">Enter the values from your campaign board. Apply event effects manually; building effects and scenario rewards are added during their respective steps.</p>
           <div class="strategy-resources">${resourceFields}</div>
           ${lost ? '<p class="strategy-warning" role="alert">Morale or the reinforcement clock is zero: the campaign is lost unless a scenario has already won it.</p>' : ""}
+          <h3>Scenario bonuses per turn</h3>
+          ${scenarioBonuses.length ? `<ul>${scenarioBonuses.map(({ id, effect }) => {
+            const scenario = scenarios.find((item) => item.id === id);
+            const bonus = Object.entries(effect).map(([resource, amount]) => `+${amount} ${resource}`).join(", ");
+            return `<li>${esc(scenario ? scenario.title : `Scenario ${id}`)}: ${esc(bonus)}</li>`;
+          }).join("")}</ul>` : '<p class="muted small">No tracked scenario bonuses yet.</p>'}
+          <p class="muted small">Bonuses from newly recorded victories apply at the next base-management building-effects step. Previously recorded victories are not added automatically.</p>
         </section>
         <section class="card">
           <h2>Base construction</h2>
@@ -1230,8 +1241,9 @@
             <label>Predefined scenario
               <select data-scenario-select>
                 <option value="">Custom scenario</option>
-                <optgroup label="Plot scenarios">${scenarioOptions(scenarios.filter((item) => item.plot))}</optgroup>
-                <optgroup label="Side quests">${scenarioOptions(scenarios.filter((item) => !item.plot))}</optgroup>
+                <optgroup label="Plot scenarios">${scenarioOptions(scenarios.filter((item) => item.plot && !availability.victories.has(item.id)))}</optgroup>
+                <optgroup label="Side quests">${scenarioOptions(scenarios.filter((item) => !item.plot && !availability.victories.has(item.id)))}</optgroup>
+                ${availability.victories.size ? `<optgroup label="Victories">${scenarioOptions(scenarios.filter((item) => availability.victories.has(item.id)))}</optgroup>` : ""}
               </select>
             </label>
           </div>
@@ -2175,6 +2187,7 @@
     s.history.push({ label, scenario: r.scenario.trim(), outcome: r.outcome.trim(), event: r.event.trim(), notes: r.notes.trim(), assignments, idleHeroes, idleAssignments, idleXpResolved: Boolean(r.legacy), resources,
       allHeroesScenario: Boolean(r.allHeroesScenario),
       scenarioId: r.scenarioId || null, scenarioSheet: (r.scenarioSheets || {})[scenarioKey(r)] || null });
+    ScenarioFlow.recordRecurringReward(s, r.scenarioId, r.outcome);
     if (s.scenarioAvailability && s.scenarioAvailability.requiredId === r.scenarioId) {
       delete s.scenarioAvailability.requiredId;
     }
@@ -2812,7 +2825,7 @@
         s.round.legacyHeroStates = el.value;
       } else if (el.dataset.strategyCheck) {
         const key = el.dataset.strategyCheck;
-        const error = key === "base-0" ? StrategicFlow.setBuildingEffects(s, el.checked)
+        const error = key === "base-0" ? StrategicFlow.setBuildingEffects(s, el.checked, ScenarioFlow.recurringBonuses(s))
           : !el.checked ? ""
           : key === "base-2" ? StrategicFlow.constructionDecisionError(s)
             : key === "event-1" ? StrategicFlow.crisisError(s)

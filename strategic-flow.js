@@ -35,7 +35,7 @@ const StrategicFlow = (() => {
     return { error: "", resources: next };
   }
 
-  function setBuildingEffects(board, checked) {
+  function setBuildingEffects(board, checked, scenarioBonuses = []) {
     const applied = board.round.buildingEffects;
     if (checked && applied) return "";
     if (!checked && !applied) return "Previously recorded building effects cannot be undone automatically.";
@@ -45,7 +45,8 @@ const StrategicFlow = (() => {
         return state && state.completed && (!state.effectsStartTurn || state.effectsStartTurn <= board.turn);
       })
       .map((building) => [building.id, { startedTurn: board.buildings[building.id].startedTurn, effect: building.effect }])) : applied;
-    let resourceEffects = Object.values(effects).map((entry) => entry.effect);
+    const scenarioEffects = checked ? scenarioBonuses.map((bonus) => ({ ...bonus.effect })) : (board.round.scenarioEffects || []);
+    let resourceEffects = [...Object.values(effects).map((entry) => entry.effect), ...scenarioEffects];
     if (!checked && board.round.buildingGoldDelta !== undefined) {
       resourceEffects = resourceEffects.map(({ gold, ...other }) => other);
       resourceEffects.push({ gold: board.round.buildingGoldDelta });
@@ -56,10 +57,14 @@ const StrategicFlow = (() => {
       board.round.buildingGoldDelta = update.resources.gold - board.resources.gold;
     }
     board.resources = update.resources;
-    if (checked) board.round.buildingEffects = effects;
+    if (checked) {
+      board.round.buildingEffects = effects;
+      board.round.scenarioEffects = scenarioEffects;
+    }
     else {
       delete board.round.buildingEffects;
       delete board.round.buildingGoldDelta;
+      delete board.round.scenarioEffects;
     }
     return "";
   }

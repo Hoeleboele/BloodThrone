@@ -11,6 +11,20 @@ function setup() {
   return { states, stateFor: (hero) => states[hero.id] };
 }
 
+test("records recurring rewards only for new victories and never stacks the same token", () => {
+  const board = { history: [{ scenarioId: 7, outcome: "Victory" }] };
+  assert.deepEqual(flow.recurringBonuses(board), []);
+  flow.recordRecurringReward(board, 7, "Defeat");
+  flow.recordRecurringReward(board, 8, "Other");
+  assert.deepEqual(flow.recurringBonuses(board), []);
+  for (const id of [7, 8, 9, 7]) flow.recordRecurringReward(board, id, "Victory");
+  assert.deepEqual(flow.recurringBonuses(board), [
+    { id: 7, effect: { gold: 2 } },
+    { id: 8, effect: { supplies: 1 } },
+    { id: 9, effect: { morale: 1 } },
+  ]);
+});
+
 test("derives unlocks and outstanding follow-ups from recorded scenario history", () => {
   const board = {
     history: [

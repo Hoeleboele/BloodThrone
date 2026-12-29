@@ -91,6 +91,41 @@ async function scenarioApp(strategic) {
   };
 }
 
+test("newly recorded scenario victories show their recurring bonus in strategic resources", async () => {
+  const ui = await scenarioApp({
+    openingCompleted: 0, turn: 0, phase: "opening",
+    resources: { gold: 0, supplies: 0, morale: 10, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [{ scenarioId: 8, outcome: "Victory" }],
+    round: { scenarioId: 7, scenario: "Secure Smuggler's Bay", outcome: "Victory", event: "", notes: "",
+      assignments: { amara: "scenario" }, checks: {}, crisis: "", knockedOut: {}, automationVersion: 1,
+      scenarioSheets: { 7: { survivalTurns: { amara: 6 }, fields: {}, checks: {}, kills: {} } } },
+  });
+  ui.route("#/c/test/scenario");
+  ui.click("complete-scenario");
+  assert.deepEqual(ui.saved().scenarioBonuses, { 7: true });
+  ui.route("#/c/test/strategy/resources");
+  assert.match(ui.app.innerHTML, /Secure Smuggler&#39;s Bay: \+2 gold/);
+  assert.doesNotMatch(ui.app.innerHTML, /Revive the Grove: \+1 supplies/);
+});
+
+test("base management applies and reverses tracked scenario bonuses with building effects", async () => {
+  const ui = await scenarioApp({
+    openingCompleted: 2, turn: 2, phase: "base",
+    resources: { gold: 0, supplies: 3, morale: 10, clock: 5 },
+    boardNotes: "", heroStates: {}, history: [], scenarioBonuses: { 7: true, 8: true },
+    buildings: { barracks: { startedTurn: 1, completed: true } },
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {},
+      crisis: "", knockedOut: {}, automationVersion: 1 },
+  });
+  ui.change({ strategyCheck: "base-0" }, "", true);
+  assert.deepEqual(ui.saved().resources, { gold: 1, supplies: 4, morale: 10, clock: 5 });
+  ui.route("#/c/test/strategy/resources");
+  assert.match(ui.app.innerHTML, /Revive the Grove: \+1 supplies/);
+  ui.route("#/c/test/strategy/phase");
+  ui.change({ strategyCheck: "base-0" }, "", false);
+  assert.deepEqual(ui.saved().resources, { gold: 0, supplies: 3, morale: 10, clock: 5 });
+});
+
 test("current scenario card only selects and opens the scenario", async () => {
   const ui = await scenarioApp();
   const card = ui.app.innerHTML.match(/<h2>Current scenario<\/h2>[\s\S]*?<\/section>/)[0];
@@ -103,6 +138,44 @@ test("current scenario card only selects and opens the scenario", async () => {
   ui.route("#/c/test/scenario");
   assert.match(ui.app.innerHTML, new RegExp(scenario.title));
   assert.match(ui.app.innerHTML, /data-scenario-result/);
+});
+
+test("scenario selector groups recorded victories last while keeping them selectable", async () => {
+  const ui = await scenarioApp({
+    openingCompleted: 2, turn: 5, phase: "prepare",
+    resources: { gold: 0, supplies: 0, morale: 10, clock: 10 },
+    boardNotes: "", heroStates: {},
+    history: [
+      { scenarioId: 1, outcome: "Victory" },
+      { scenario: "  REVIVE THE GROVE ", outcome: "success" },
+      { scenarioId: 8, outcome: "Defeat" },
+      { scenarioId: 9, outcome: "Defeat" },
+    ],
+    round: { scenarioId: 1, scenario: "Save the Caravan", outcome: "", event: "", notes: "",
+      assignments: {}, checks: {}, crisis: "", knockedOut: {}, automationVersion: 1 },
+  });
+  const select = ui.app.innerHTML.match(/<select data-scenario-select>([\s\S]*?)<\/select>/)[1];
+  const plot = select.match(/<optgroup label="Plot scenarios">([\s\S]*?)<\/optgroup>/)[1];
+  const side = select.match(/<optgroup label="Side quests">([\s\S]*?)<\/optgroup>/)[1];
+  const victories = select.match(/<optgroup label="Victories">([\s\S]*?)<\/optgroup>/)[1];
+  assert.ok(select.indexOf('label="Victories"') > select.indexOf('label="Side quests"'));
+  assert.doesNotMatch(plot, /value="1"/);
+  assert.doesNotMatch(side, /value="8"/);
+  assert.match(side, /value="9"/);
+  assert.match(victories, /value="1" selected[^>]*>[^<]*Victory/);
+  assert.match(victories, /value="8"[^>]*>[^<]*Victory/);
+  assert.doesNotMatch(victories, /value="9"/);
+});
+
+test("a completed current victory is grouped before the turn is recorded", async () => {
+  const ui = await scenarioApp({
+    openingCompleted: 2, turn: 2, phase: "resolve",
+    resources: { gold: 0, supplies: 0, morale: 10, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenarioId: 8, scenario: "Revive the Grove", outcome: "Victory", event: "", notes: "",
+      assignments: {}, checks: { "scenario-0": true }, crisis: "", knockedOut: {}, automationVersion: 1 },
+  });
+  assert.match(ui.app.innerHTML, /<optgroup label="Victories">[\s\S]*value="8" selected[^>]*>[^<]*Victory/);
 });
 
 test("scenario availability controls save overrides, manual requirements and expansion settings", async () => {
