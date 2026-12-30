@@ -601,7 +601,7 @@
 
   function newStrategicState() {
     return {
-      openingCompleted: 0, turn: 0, phase: "opening",
+      openingCompleted: 0, openingTurnsVersion: 1, turn: 0, phase: "opening",
       resources: { gold: null, supplies: null, morale: null, clock: null },
       boardNotes: "", heroStates: {}, round: newStrategicRound(), history: [],
     };
@@ -615,6 +615,12 @@
   function strategicState() {
     if (!campaign.strategic) campaign.strategic = newStrategicState();
     const s = campaign.strategic;
+    if (!s.openingTurnsVersion) {
+      const recordedOpenings = (s.history || []).filter((entry) => /^Opening [12]$/.test(entry.label || "")).length;
+      const completedOpenings = Math.min(2, Math.max(Number.isSafeInteger(s.openingCompleted) ? s.openingCompleted : 0, recordedOpenings));
+      s.turn = (Number.isSafeInteger(s.turn) ? s.turn : 0) + completedOpenings;
+      s.openingTurnsVersion = 1;
+    }
     const r = s.round;
     if (!r.automationVersion) {
       r.legacy = !["opening", "ready"].includes(s.phase);
@@ -2273,6 +2279,7 @@
         return true;
       }
       s.openingCompleted = 2;
+      s.turn = Math.max(s.turn, 2);
       s.phase = "ready";
       s.round = newStrategicRound();
     } else if (action === "finish-opening" && s.phase === "opening") {
@@ -2302,6 +2309,7 @@
       applyScenarioResources(s, s.round, resourceUpdate);
       recordScenario(s, `Opening ${s.openingCompleted + 1}`, null);
       s.openingCompleted += 1;
+      s.turn += 1;
       if (s.openingCompleted === 2) s.phase = "ready";
     } else if (action === "start-turn" && s.phase === "ready") {
       s.turn += 1;
@@ -2549,6 +2557,7 @@
       if (s.phase === "opening") {
         recordScenario(s, `Opening ${s.openingCompleted + 1}`, null);
         s.openingCompleted += 1;
+        s.turn += 1;
         if (s.openingCompleted === 2) s.phase = "ready";
       } else if (s.phase === "scenario") {
         s.round.checks["scenario-0"] = true;
@@ -3025,6 +3034,7 @@
     const opening = Number(setupForm.elements.opening.value);
     const board = newStrategicState();
     board.openingCompleted = opening;
+    board.turn = opening;
     if (opening === 2) board.phase = "ready";
     else {
       const selected = scenarios.find((item) => item.plot === opening + 1);

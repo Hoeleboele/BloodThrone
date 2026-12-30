@@ -64,7 +64,7 @@ async function scenarioApp(strategic) {
     return elements[id];
   }
   const campaign = { id: "test", name: "Test", heroes: {}, created: 1, updated: 1 };
-  if (strategic) campaign.strategic = strategic;
+  if (strategic) campaign.strategic = { openingTurnsVersion: 1, ...strategic };
   let saved = JSON.stringify({ version: 2, campaigns: [campaign] });
   const location = { hash: "#/c/test/strategy/phase", replace(hash) { this.hash = hash; } };
   const window = { listeners: {}, scrollY: 0, scrollTo() {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
@@ -106,6 +106,32 @@ test("newly recorded scenario victories show their recurring bonus in strategic 
   ui.route("#/c/test/strategy/resources");
   assert.match(ui.app.innerHTML, /Secure Smuggler&#39;s Bay: \+2 gold/);
   assert.doesNotMatch(ui.app.innerHTML, /Revive the Grove: \+1 supplies/);
+});
+
+test("opening missions count as turns and older campaigns migrate their completed openings once", async () => {
+  const opening = await scenarioApp({
+    openingCompleted: 0, turn: 0, phase: "opening",
+    resources: { gold: 0, supplies: 0, morale: 10, clock: 10 },
+    boardNotes: "", heroStates: {}, history: [],
+    round: { scenarioId: 1, scenario: "Save the Caravan", outcome: "Victory", event: "", notes: "",
+      assignments: { amara: "scenario" }, checks: {}, crisis: "", knockedOut: {}, automationVersion: 1,
+      scenarioSheets: { 1: { survivalTurns: { amara: 6 }, fields: {}, checks: {}, kills: {} } } },
+  });
+  opening.click("finish-opening");
+  assert.equal(opening.saved().turn, 1);
+
+  const existing = await scenarioApp({
+    openingTurnsVersion: 0, openingCompleted: 2, turn: 1, phase: "ready",
+    resources: { gold: 0, supplies: 0, morale: 10, clock: 10 },
+    boardNotes: "", heroStates: {},
+    history: [{ label: "Opening 1" }, { label: "Opening 2" }],
+    round: { scenario: "", outcome: "", event: "", notes: "", assignments: {}, checks: {}, automationVersion: 1 },
+  });
+  existing.route("#/c/test/strategy/phase");
+  assert.match(existing.app.innerHTML, /value="3"/);
+  existing.route("#/c/test/strategy/resources");
+  existing.click("start-turn");
+  assert.equal(existing.saved().turn, 4);
 });
 
 test("base management applies and reverses tracked scenario bonuses with building effects", async () => {
@@ -222,6 +248,7 @@ test("recording a manually required scenario clears it and exposes the next foll
   const saved = ui.saved();
   assert.equal(saved.scenarioAvailability.requiredId, undefined);
   assert.equal(saved.history[0].scenarioId, 1);
+  assert.equal(saved.turn, 1);
   ui.route("#/c/test/strategy/phase");
   assert.match(ui.app.innerHTML, /Required next: Save the Commander/);
 });

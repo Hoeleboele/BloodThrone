@@ -19,7 +19,8 @@ async function appWithCampaign(heroStates = {}, strategic, sharedSession, initia
     }
     return elements[id];
   }
-  const campaign = { id: "test", name: "Test", heroes: heroStates, strategic, created: 1, updated: 1 };
+  const campaign = { id: "test", name: "Test", heroes: heroStates,
+    strategic: strategic && { openingTurnsVersion: 1, ...strategic }, created: 1, updated: 1 };
   let saved = initialDb || JSON.stringify({ version: 2, campaigns: [campaign] });
   let storageAvailable = true;
   const location = {
